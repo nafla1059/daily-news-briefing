@@ -1,16 +1,38 @@
 {
+  "id": "./",
   "name": "매일 아침 브리핑",
-  "short_name": "아침 브리핑",
-  "start_url": "./index.html",
+  "short_name": "NEWS",
+  "description": "매일 오전 07:00 국내외 핵심 뉴스·심층취재·오피니언 브리핑",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FBF7F0",
+  "orientation": "portrait-primary",
+  "background_color": "#161830",
   "theme_color": "#FBF7F0",
   "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
