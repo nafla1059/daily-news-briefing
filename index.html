@@ -22,6 +22,7 @@
       --surface: #FFFDF9;
       --surface-muted: #F4EDE1;
       --ink: #1A1816;
+      --ink-body: #34302C;
       --ink-secondary: #5B544C;
       --ink-tertiary: #7C7368;
       --border: #E5DCCD;
@@ -46,7 +47,8 @@
       --bg: #161412;
       --surface: #1F1C19;
       --surface-muted: #28231F;
-      --ink: #EFE9DF;
+      --ink: #F3EDE4;
+      --ink-body: #D6CFC4;
       --ink-secondary: #B5ACA0;
       --ink-tertiary: #8B8277;
       --border: #312C27;
@@ -113,6 +115,11 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      transition: transform 0.22s ease;
+    }
+
+    html.topbar-hidden .app-topbar {
+      transform: translateY(-100%);
     }
 
     .app-topbar-inner {
@@ -298,6 +305,11 @@
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
+      transition: top 0.22s ease;
+    }
+
+    html.topbar-hidden .section-pills {
+      top: 0;
     }
 
     .section-pills::-webkit-scrollbar {
@@ -318,11 +330,18 @@
       font-size: 0.79rem;
       font-weight: 600;
       white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
     }
 
     .pill:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .pill.is-active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
     }
 
     .pill-count {
@@ -331,10 +350,14 @@
       font-weight: 500;
     }
 
+    .pill.is-active .pill-count {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
     /* Sections */
     .briefing-section {
       margin-top: 24px;
-      scroll-margin-top: 102px;
+      scroll-margin-top: 64px;
     }
 
     .section-header {
@@ -507,9 +530,10 @@
 
     .story-title {
       font-family: var(--serif);
-      font-size: 1.07rem;
+      font-size: 1.11rem;
       font-weight: 700;
-      line-height: 1.44;
+      line-height: 1.42;
+      letter-spacing: -0.015em;
       margin: 0 0 8px;
       color: var(--ink);
       word-break: keep-all;
@@ -548,7 +572,7 @@
     .story-summary {
       margin: 0;
       font-size: 0.95rem;
-      color: var(--ink);
+      color: var(--ink-body);
       line-height: 1.72;
       word-break: keep-all;
     }
@@ -620,8 +644,13 @@
       margin: 0;
       font-size: 0.94rem;
       line-height: 1.72;
-      color: var(--ink);
+      color: var(--ink-body);
       word-break: keep-all;
+    }
+
+    .block-paras {
+      display: grid;
+      gap: 7px;
     }
 
     /* Deep-dive cards */
@@ -694,7 +723,7 @@
       margin: 0;
       font-size: 0.94rem;
       line-height: 1.76;
-      color: var(--ink);
+      color: var(--ink-body);
       word-break: keep-all;
     }
 
@@ -1016,7 +1045,6 @@
       <header class="masthead">
         <div class="masthead-top">
           <div>
-            <div class="masthead-kicker" id="masthead-kicker">매일 오전 07:00 KST · 국내외 주요 변화 · 심층취재 &amp; 오피니언</div>
             <h1 class="masthead-date" id="masthead-date">불러오는 중...</h1>
           </div>
           <div class="day-pager" aria-label="날짜 이동">
@@ -1366,13 +1394,68 @@
         showToast("저장한 기사를 모두 비웠습니다");
       });
 
+      function formatSourceLabel(raw) {
+        if (!raw) return "";
+        return String(raw)
+          .replace(/\bThe Wall Street Journal\b/g, "WSJ")
+          .replace(/\bWall Street Journal\b/g, "WSJ")
+          .replace(/\bThe New York Times\b/g, "NYT")
+          .replace(/\bNew York Times\b/g, "NYT")
+          .replace(/\bFinancial Times\b/g, "FT")
+          .replace(/\bMIT Technology Review\b/g, "MIT Tech Review");
+      }
+
       function renderAccessBadges(tags) {
         if (!Array.isArray(tags) || !tags.length) return "";
-        return tags
+        var hasSub = tags.indexOf("구독 필요") >= 0;
+        var hasPub = tags.indexOf("공개 정보 기반") >= 0;
+        var merged = [];
+        if (hasSub && hasPub) merged.push("유료·공개요약");
+        tags.forEach(function (t) {
+          if (hasSub && hasPub && (t === "구독 필요" || t === "공개 정보 기반")) return;
+          merged.push(t);
+        });
+        return merged
           .map(function (t) {
             return '<span class="badge badge-access">' + esc(t) + "</span>";
           })
           .join("");
+      }
+
+      function splitIntoParagraphs(text) {
+        var clean = String(text || "").trim();
+        if (!clean) return [];
+        if (clean.length < 170) return [clean];
+        var sentences = clean
+          .replace(/([.!?])\s+(?=[가-힣"'‘“(A-Z])/g, "$1\n")
+          .split("\n")
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        if (sentences.length <= 2) return [clean];
+        var paras = [];
+        for (var i = 0; i < sentences.length; i += 2) {
+          var chunk = sentences[i] + (sentences[i + 1] ? " " + sentences[i + 1] : "");
+          paras.push(chunk);
+        }
+        if (paras.length > 1 && paras[paras.length - 1].length < 55) {
+          var tail = paras.pop();
+          paras[paras.length - 1] += " " + tail;
+        }
+        return paras;
+      }
+
+      function renderBlockParagraphs(text, cls) {
+        var paras = splitIntoParagraphs(text);
+        if (!paras.length) return "";
+        return (
+          '<div class="block-paras">' +
+          paras
+            .map(function (p) {
+              return '<p class="' + cls + '">' + esc(p) + "</p>";
+            })
+            .join("") +
+          "</div>"
+        );
       }
 
       function renderSentimentBadge(sentiment) {
@@ -1438,8 +1521,9 @@
             .map(function (item) {
               var k = itemKey(item, day.date, label);
               registerSnapshot(k, day, label, item, item.summary);
-              var sourceHtml = item.source
-                ? '<span class="source-label">' + esc(item.source) + "</span>"
+              var srcText = formatSourceLabel(item.source);
+              var sourceHtml = srcText
+                ? '<span class="source-label">' + esc(srcText) + "</span>"
                 : "";
               var followupHtml = item.is_followup
                 ? '<span class="badge badge-followup">후속</span>'
@@ -1493,7 +1577,7 @@
         );
       }
 
-      function renderDeepdiveSection(day, items, windowLabel) {
+      function renderDeepdiveSection(day, items, numSymbol, windowLabel) {
         if (!Array.isArray(items) || !items.length) return "";
         var bodyHtml = items
           .map(function (item) {
@@ -1502,7 +1586,8 @@
             registerSnapshot(k, day, "심층취재", item, preview);
 
             var bylineParts = [];
-            if (item.source) bylineParts.push("<strong>" + esc(item.source) + "</strong>");
+            var srcText = formatSourceLabel(item.source);
+            if (srcText) bylineParts.push("<strong>" + esc(srcText) + "</strong>");
             if (item.author) bylineParts.push(esc(item.author));
             var bylineHtml = bylineParts.length
               ? '<span class="deepdive-byline">' + bylineParts.join(" · ") + "</span>"
@@ -1532,9 +1617,7 @@
                   '<span class="deepdive-label">' +
                   esc(pair[0]) +
                   "</span>" +
-                  '<p class="deepdive-text">' +
-                  esc(pair[1]) +
-                  "</p>" +
+                  renderBlockParagraphs(pair[1], "deepdive-text") +
                   "</div>"
                 );
               })
@@ -1578,7 +1661,9 @@
         return (
           '<section class="briefing-section" id="sec-deepdive">' +
           '<div class="section-header">' +
-          '<h2 class="section-title"><span class="section-num">④</span> 심층취재</h2>' +
+          '<h2 class="section-title"><span class="section-num">' +
+          esc(numSymbol || "④") +
+          "</span> 심층취재</h2>" +
           '<span class="section-sub">' +
           esc(subLabel) +
           "</span>" +
@@ -1599,7 +1684,8 @@
               registerSnapshot(k, day, "사설·오피니언", item, item.core_claim || item.arguments || "");
 
               var bylineParts = [];
-              if (item.source) bylineParts.push("<strong>" + esc(item.source) + "</strong>");
+              var srcText = formatSourceLabel(item.source);
+              if (srcText) bylineParts.push("<strong>" + esc(srcText) + "</strong>");
               if (item.author) bylineParts.push(esc(item.author));
               var bylineHtml = bylineParts.length
                 ? '<span class="opinion-byline">' + bylineParts.join(" · ") + "</span>"
@@ -1628,9 +1714,7 @@
                     '<span class="opinion-label">' +
                     esc(pair[0]) +
                     "</span>" +
-                    '<p class="opinion-text">' +
-                    esc(pair[1]) +
-                    "</p>" +
+                    renderBlockParagraphs(pair[1], "opinion-text") +
                     "</div>"
                   );
                 })
@@ -1676,6 +1760,33 @@
         );
       }
 
+      function estimateReadMinutes(day) {
+        var chars = 0;
+        var s = day.sections || {};
+        if (Array.isArray(day.executive_brief)) {
+          day.executive_brief.forEach(function (ln) { chars += String(ln || "").length; });
+        }
+        ["breaking", "domestic", "international"].forEach(function (k) {
+          (s[k] || []).forEach(function (it) {
+            chars += String(it.title || "").length + String(it.summary || "").length;
+          });
+        });
+        (s.deepdive || []).forEach(function (it) {
+          chars += String(it.title || "").length;
+          ["context", "evidence", "impact", "watch_points"].forEach(function (f) {
+            chars += String(it[f] || "").length;
+          });
+          (it.body_paragraphs || []).forEach(function (p) { chars += String(p || "").length; });
+        });
+        (s.opinion || []).forEach(function (it) {
+          chars += String(it.title || "").length;
+          ["core_claim", "arguments", "new_perspective", "significance_limits"].forEach(function (f) {
+            chars += String(it[f] || "").length;
+          });
+        });
+        return Math.max(1, Math.round(chars / 500));
+      }
+
       function renderDay(idx) {
         currentSnapshots = {};
         if (!archive.length) {
@@ -1692,56 +1803,60 @@
         document.title = (day.display_date || day.date) + " · 매일 아침 브리핑";
         document.getElementById("masthead-date").textContent = day.display_date || day.date;
 
-        var metaSpans = [];
-        if (day.reference_time) metaSpans.push("<span>" + esc(day.reference_time) + "</span>");
-        if (day.news_window) metaSpans.push("<span>뉴스 " + esc(day.news_window) + "</span>");
-        if (day.deepdive_window) metaSpans.push("<span>심층취재 " + esc(day.deepdive_window) + "</span>");
-        if (day.opinion_window) metaSpans.push("<span>오피니언 " + esc(day.opinion_window) + "</span>");
-        document.getElementById("masthead-meta").innerHTML = metaSpans.join("");
-
-        document.getElementById("prev-day").disabled = currentIdx >= archive.length - 1;
-        document.getElementById("next-day").disabled = currentIdx <= 0;
-
         var sec = day.sections || {};
         var breaking = sec.breaking || [];
         var domestic = sec.domestic || [];
         var international = sec.international || [];
         var deepdive = sec.deepdive || [];
         var opinion = sec.opinion || [];
-        var hasDeepdive = deepdive.length > 0;
-        var opinionNum = hasDeepdive ? "⑤" : "④";
 
-        var pills = [
-          ["breaking", "① 속보", breaking.length],
-          ["domestic", "② 국내", domestic.length],
-          ["international", "③ 해외", international.length],
-        ];
-        if (hasDeepdive) {
-          pills.push(["deepdive", "④ 심층취재", deepdive.length]);
-        }
-        pills.push(["opinion", opinionNum + " 오피니언", opinion.length]);
+        var newsTotal = breaking.length + domestic.length + international.length;
+        var estMin = estimateReadMinutes(day);
+        var metaSpans = ["<span>오전 07:00 기준</span>", "<span>뉴스 " + newsTotal + "</span>"];
+        if (deepdive.length) metaSpans.push("<span>심층 " + deepdive.length + "</span>");
+        if (opinion.length) metaSpans.push("<span>오피니언 " + opinion.length + "</span>");
+        metaSpans.push("<span>약 " + estMin + "분 읽기</span>");
+        document.getElementById("masthead-meta").innerHTML = metaSpans.join("");
 
-        document.getElementById("section-pills").innerHTML = pills
-          .map(function (p) {
+        document.getElementById("prev-day").disabled = currentIdx >= archive.length - 1;
+        document.getElementById("next-day").disabled = currentIdx <= 0;
+
+        var numSyms = ["①", "②", "③", "④", "⑤"];
+        var visibleDefs = [];
+        if (breaking.length > 0) visibleDefs.push({ id: "breaking", label: "속보", pillLabel: "속보", count: breaking.length, type: "news", items: breaking });
+        visibleDefs.push({ id: "domestic", label: "국내", pillLabel: "국내", count: domestic.length, type: "news", items: domestic });
+        visibleDefs.push({ id: "international", label: "해외", pillLabel: "해외", count: international.length, type: "news", items: international });
+        if (deepdive.length > 0) visibleDefs.push({ id: "deepdive", label: "심층취재", pillLabel: "심층취재", count: deepdive.length, type: "deepdive", items: deepdive });
+        visibleDefs.push({ id: "opinion", label: "사설·오피니언", pillLabel: "오피니언", count: opinion.length, type: "opinion", items: opinion });
+
+        document.getElementById("section-pills").innerHTML = visibleDefs
+          .map(function (def, i) {
+            var num = numSyms[i] || "";
             return (
-              '<a class="pill" href="#sec-' +
-              p[0] +
+              '<a class="pill" data-sec-id="' +
+              def.id +
+              '" href="#sec-' +
+              def.id +
               '">' +
-              esc(p[1]) +
+              esc(num + " " + def.pillLabel) +
               '<span class="pill-count">' +
-              p[2] +
+              def.count +
               "</span></a>"
             );
           })
           .join("");
 
+        var sectionsHtml = visibleDefs
+          .map(function (def, i) {
+            var num = numSyms[i] || "";
+            if (def.type === "news") return renderNewsSection(day, def.id, num, def.label, def.items, def.count + "건");
+            if (def.type === "deepdive") return renderDeepdiveSection(day, def.items, num, day.deepdive_window);
+            return renderOpinionSection(day, def.items, num, day.opinion_window);
+          })
+          .join("");
+
         document.getElementById("briefing-main").innerHTML =
-          renderExecutiveBrief(day.executive_brief) +
-          renderNewsSection(day, "breaking", "①", "속보", breaking, breaking.length + "건") +
-          renderNewsSection(day, "domestic", "②", "국내", domestic, domestic.length + "건") +
-          renderNewsSection(day, "international", "③", "해외", international, international.length + "건") +
-          renderDeepdiveSection(day, deepdive, day.deepdive_window) +
-          renderOpinionSection(day, opinion, opinionNum, day.opinion_window);
+          renderExecutiveBrief(day.executive_brief) + sectionsHtml;
 
         try {
           var url = new URL(window.location.href);
@@ -1749,7 +1864,9 @@
           window.history.replaceState({}, "", url.toString());
         } catch (e) {}
 
+        currentActiveSecId = "";
         updateScrollProgress();
+        updateActiveSectionPill();
       }
 
       function renderArchiveView() {
@@ -1815,7 +1932,8 @@
         listEl.innerHTML = entries
           .map(function (bm) {
             var metaLeft = [];
-            if (bm.source) metaLeft.push('<span class="source-label">' + esc(bm.source) + "</span>");
+            var srcText = formatSourceLabel(bm.source);
+            if (srcText) metaLeft.push('<span class="source-label">' + esc(srcText) + "</span>");
             if (bm.date) metaLeft.push('<span class="badge badge-access">' + esc(bm.date) + "</span>");
             if (bm.section) metaLeft.push('<span class="badge badge-access">' + esc(bm.section) + "</span>");
             var origHtml = bm.original_title
@@ -1844,7 +1962,13 @@
       }
 
       function switchTab(tab) {
+        if (tab === activeTab) {
+          document.documentElement.classList.remove("topbar-hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
         activeTab = tab;
+        document.documentElement.classList.remove("topbar-hidden");
         var views = ["today", "archive", "bookmarks", "settings"];
         views.forEach(function (v) {
           var el = document.getElementById("view-" + v);
@@ -1856,7 +1980,9 @@
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
         window.scrollTo(0, 0);
+        lastScrollY = 0;
         updateScrollProgress();
+        if (tab === "today") updateActiveSectionPill();
       }
 
       document.querySelectorAll(".nav-tab").forEach(function (btn) {
@@ -1927,6 +2053,44 @@
         }
       });
 
+      var lastScrollY = window.scrollY || 0;
+      var currentActiveSecId = "";
+      var swRegistration = null;
+      var hadController = Boolean("serviceWorker" in navigator && navigator.serviceWorker.controller);
+      var swReloaded = false;
+
+      function updateActiveSectionPill() {
+        if (activeTab !== "today") return;
+        var secs = document.querySelectorAll("#briefing-main .briefing-section");
+        if (!secs.length) return;
+        var chosenId = secs[0].id.replace(/^sec-/, "");
+        for (var i = 0; i < secs.length; i++) {
+          if (secs[i].getBoundingClientRect().top <= 118) {
+            chosenId = secs[i].id.replace(/^sec-/, "");
+          }
+        }
+        if (chosenId !== currentActiveSecId) {
+          currentActiveSecId = chosenId;
+          var activePill = null;
+          document.querySelectorAll("#section-pills .pill").forEach(function (p) {
+            var isMatch = p.getAttribute("data-sec-id") === chosenId;
+            p.classList.toggle("is-active", isMatch);
+            if (isMatch) activePill = p;
+          });
+          if (activePill && activePill.scrollIntoView) {
+            try {
+              activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            } catch (e) {}
+          }
+        }
+      }
+
+      document.getElementById("section-pills").addEventListener("click", function (e) {
+        if (e.target.closest(".pill")) {
+          document.documentElement.classList.remove("topbar-hidden");
+        }
+      });
+
       function updateScrollProgress() {
         var fill = document.getElementById("read-progress-fill");
         if (!fill) return;
@@ -1939,7 +2103,21 @@
         fill.style.width = pct.toFixed(1) + "%";
       }
 
-      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY || 0;
+        if (activeTab === "today") {
+          if (y > 88 && (y - lastScrollY) > 8) {
+            document.documentElement.classList.add("topbar-hidden");
+          } else if ((lastScrollY - y) > 6 || y <= 60) {
+            document.documentElement.classList.remove("topbar-hidden");
+          }
+          updateActiveSectionPill();
+        } else {
+          document.documentElement.classList.remove("topbar-hidden");
+        }
+        lastScrollY = y;
+        updateScrollProgress();
+      }, { passive: true });
 
       /* Horizontal swipe on Today view for prev/next day */
       var touchStartX = 0;
@@ -1984,6 +2162,9 @@
         }
         var btn = document.getElementById("refresh-btn");
         if (manual && btn) btn.classList.add("is-spinning");
+        if (manual && swRegistration && swRegistration.update) {
+          swRegistration.update().catch(function () {});
+        }
         var keepDate = archive[currentIdx] ? archive[currentIdx].date : "";
         fetch("./data/archive.json", { cache: "no-cache" })
           .then(function (r) {
@@ -2078,8 +2259,19 @@
       initApp();
 
       if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (hadController && !swReloaded) {
+            swReloaded = true;
+            window.location.reload();
+          }
+        });
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(function (reg) {
+              swRegistration = reg;
+            })
+            .catch(function () {});
         });
       }
     })();
