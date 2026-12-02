@@ -449,6 +449,81 @@
       color: var(--accent);
     }
 
+    .meta-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .skim-chevron {
+      display: none;
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+      transition: transform 0.16s ease, color 0.16s ease;
+      line-height: 1;
+    }
+
+    html.skim-mode .skim-chevron {
+      display: inline-block;
+    }
+
+    html.skim-mode .story-card.is-expanded .skim-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .story-summary strong,
+    .deepdive-text strong,
+    .opinion-text strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .skim-expand-btn {
+      display: none;
+      appearance: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 7px 10px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+
+    html.skim-mode .story-card {
+      padding: 12px 0;
+      cursor: pointer;
+    }
+
+    html.skim-mode .story-card .story-title {
+      margin-bottom: 0;
+    }
+
+    html.skim-mode .story-card .story-summary {
+      display: none;
+      margin-top: 7px;
+    }
+
+    html.skim-mode .story-card.is-expanded .story-summary {
+      display: block;
+    }
+
+    html.skim-mode .deepdive-card:not(.is-expanded) .deepdive-block:nth-child(n+2),
+    html.skim-mode .deepdive-card:not(.is-expanded) .deepdive-prose,
+    html.skim-mode .opinion-card:not(.is-expanded) .opinion-block:nth-child(n+2) {
+      display: none;
+    }
+
+    html.skim-mode .skim-expand-btn {
+      display: block;
+    }
+
     .is-read .story-title,
     .is-read .story-summary,
     .is-read .opinion-title,
@@ -1029,6 +1104,7 @@
       </div>
       <div class="topbar-actions">
         <button type="button" class="icon-btn is-accent" id="install-top-btn" hidden>앱 설치</button>
+        <button type="button" class="icon-btn" id="skim-toggle" aria-pressed="false" title="제목만 빠르게 훑는 속독 모드">속독</button>
         <button type="button" class="icon-btn" id="refresh-btn" aria-label="최신 브리핑 새로고침" title="새로고침">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"></polyline>
@@ -1444,6 +1520,10 @@
         return paras;
       }
 
+      function formatInlineBold(str) {
+        return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      }
+
       function renderBlockParagraphs(text, cls) {
         var paras = splitIntoParagraphs(text);
         if (!paras.length) return "";
@@ -1451,7 +1531,7 @@
           '<div class="block-paras">' +
           paras
             .map(function (p) {
-              return '<p class="' + cls + '">' + esc(p) + "</p>";
+              return '<p class="' + cls + '">' + formatInlineBold(p) + "</p>";
             })
             .join("") +
           "</div>"
@@ -1482,8 +1562,7 @@
         if (!Array.isArray(lines) || !lines.length) return "";
         var itemsHtml = lines
           .map(function (line) {
-            var formatted = esc(line).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-            return "<li>" + formatted + "</li>";
+            return "<li>" + formatInlineBold(line) + "</li>";
           })
           .join("");
         return (
@@ -1536,9 +1615,10 @@
                 followupHtml +
                 sentHtml +
                 accessHtml +
-                "</div>" +
+                '</div><div class="meta-actions">' +
+                '<span class="skim-chevron" aria-hidden="true">▾</span>' +
                 renderBookmarkButton(k) +
-                "</div>";
+                "</div></div>";
               return (
                 '<article class="story-card' +
                 (isRead(k) ? " is-read" : "") +
@@ -1550,7 +1630,7 @@
                 renderLinkedTitle(item.title, item.url, k) +
                 "</h3>" +
                 '<p class="story-summary">' +
-                esc(item.summary) +
+                formatInlineBold(item.summary) +
                 "</p>" +
                 "</article>"
               );
@@ -1602,15 +1682,15 @@
               renderBookmarkButton(k) +
               "</div>";
 
-            var blocks = [
+            var blockPairs = [
               ["핵심 의제와 배경", item.context],
               ["핵심 근거와 데이터", item.evidence],
               ["쟁점과 파급효과", item.impact],
               ["향후 관전 포인트", item.watch_points],
-            ]
-              .filter(function (pair) {
-                return Boolean(pair[1]);
-              })
+            ].filter(function (pair) {
+              return Boolean(pair[1]);
+            });
+            var blocks = blockPairs
               .map(function (pair) {
                 return (
                   '<div class="deepdive-block">' +
@@ -1629,7 +1709,7 @@
                 '<div class="deepdive-prose">' +
                 item.body_paragraphs
                   .map(function (p) {
-                    return '<p class="deepdive-text">' + esc(p) + "</p>";
+                    return '<p class="deepdive-text">' + formatInlineBold(p) + "</p>";
                   })
                   .join("") +
                 "</div>";
@@ -1637,6 +1717,9 @@
 
             var origTitleHtml = item.original_title
               ? '<div class="opinion-orig-title">' + esc(item.original_title) + "</div>"
+              : "";
+            var expandBtnHtml = (blockPairs.length > 1 || proseHtml)
+              ? '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기 ▾</button>'
               : "";
 
             return (
@@ -1652,6 +1735,7 @@
               origTitleHtml +
               (blocks ? '<div class="deepdive-grid">' + blocks + "</div>" : "") +
               proseHtml +
+              expandBtnHtml +
               "</article>"
             );
           })
@@ -1699,15 +1783,15 @@
                 renderBookmarkButton(k) +
                 "</div>";
 
-              var blocks = [
+              var blockPairs = [
                 ["핵심 주장", item.core_claim],
                 ["주요 논거", item.arguments],
                 ["새로운 관점", item.new_perspective],
                 ["의미와 한계", item.significance_limits],
-              ]
-                .filter(function (pair) {
-                  return Boolean(pair[1]);
-                })
+              ].filter(function (pair) {
+                return Boolean(pair[1]);
+              });
+              var blocks = blockPairs
                 .map(function (pair) {
                   return (
                     '<div class="opinion-block">' +
@@ -1722,6 +1806,9 @@
 
               var origTitleHtml = item.original_title
                 ? '<div class="opinion-orig-title">' + esc(item.original_title) + "</div>"
+                : "";
+              var expandBtnHtml = blockPairs.length > 1
+                ? '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기 ▾</button>'
                 : "";
 
               return (
@@ -1738,6 +1825,7 @@
                 '<div class="opinion-grid">' +
                 blocks +
                 "</div>" +
+                expandBtnHtml +
                 "</article>"
               );
             })
@@ -1954,7 +2042,7 @@
               renderLinkedTitle(bm.title, bm.url, bm.key) +
               "</h3>" +
               origHtml +
-              (bm.summary ? '<p class="story-summary">' + esc(bm.summary) + "</p>" : "") +
+              (bm.summary ? '<p class="story-summary">' + formatInlineBold(bm.summary) + "</p>" : "") +
               "</article>"
             );
           })
@@ -2049,6 +2137,25 @@
               var card = link.closest("[data-card-key]");
               if (card) card.classList.add("is-read");
             }
+          }
+          return;
+        }
+
+        var expBtn = e.target.closest(".skim-expand-btn");
+        if (expBtn) {
+          var parentCard = expBtn.closest(".deepdive-card, .opinion-card");
+          if (parentCard) {
+            var expanded = parentCard.classList.toggle("is-expanded");
+            expBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+            expBtn.textContent = expanded ? "간략히 접기 ▴" : "전체 분석 펼치기 ▾";
+          }
+          return;
+        }
+
+        if (skimMode && !e.target.closest("a, button")) {
+          var storyCard = e.target.closest("#briefing-main .story-card");
+          if (storyCard) {
+            storyCard.classList.toggle("is-expanded");
           }
         }
       });
@@ -2240,6 +2347,30 @@
       document.getElementById("install-top-btn").addEventListener("click", triggerInstall);
       document.getElementById("install-settings-btn").addEventListener("click", triggerInstall);
 
+      var SKIM_KEY = "briefing_skim_v1";
+      var skimMode = false;
+      try {
+        skimMode = localStorage.getItem(SKIM_KEY) === "1";
+      } catch (e) {}
+
+      function applySkimMode(enabled, notify) {
+        skimMode = Boolean(enabled);
+        document.documentElement.classList.toggle("skim-mode", skimMode);
+        var btn = document.getElementById("skim-toggle");
+        if (btn) {
+          btn.setAttribute("aria-pressed", skimMode ? "true" : "false");
+          btn.classList.toggle("is-accent", skimMode);
+        }
+        try { localStorage.setItem(SKIM_KEY, skimMode ? "1" : "0"); } catch (e) {}
+        if (notify) {
+          showToast(skimMode ? "속독 모드: 제목만 훑고 탭해 펼치기" : "기본 읽기 모드");
+        }
+      }
+
+      document.getElementById("skim-toggle").addEventListener("click", function () {
+        applySkimMode(!skimMode, true);
+      });
+
       function initApp() {
         var startIdx = 0;
         try {
@@ -2250,6 +2381,7 @@
           }
         } catch (e) {}
 
+        applySkimMode(skimMode, false);
         updateBadgesAndCounters();
         updateInstallUI();
         renderDay(startIdx);
