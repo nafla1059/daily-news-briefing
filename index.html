@@ -1136,7 +1136,7 @@
       <main id="briefing-main"></main>
 
       <footer class="site-footer" id="site-footer">
-        매일 오전 07:00(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7일 보관
+        매일 오전 06:30(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7일 보관
       </footer>
     </section>
 
@@ -1900,7 +1900,8 @@
 
         var newsTotal = breaking.length + domestic.length + international.length;
         var estMin = estimateReadMinutes(day);
-        var metaSpans = ["<span>오전 07:00 기준</span>", "<span>뉴스 " + newsTotal + "</span>"];
+        var refLabel = (day.reference_time || "오전 06:30 한국시간 기준").replace(/\s*한국시간\s*/, " ");
+        var metaSpans = ["<span>" + esc(refLabel) + "</span>", "<span>뉴스 " + newsTotal + "</span>"];
         if (deepdive.length) metaSpans.push("<span>심층 " + deepdive.length + "</span>");
         if (opinion.length) metaSpans.push("<span>오피니언 " + opinion.length + "</span>");
         metaSpans.push("<span>약 " + estMin + "분 읽기</span>");

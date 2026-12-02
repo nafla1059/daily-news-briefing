@@ -2,7 +2,7 @@
   "id": "./",
   "name": "매일 아침 브리핑",
   "short_name": "NEWS",
-  "description": "매일 오전 07:00 국내외 핵심 뉴스·심층취재·오피니언 브리핑",
+  "description": "매일 오전 06:30 국내외 핵심 뉴스·심층취재·오피니언 브리핑",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
