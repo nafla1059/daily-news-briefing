@@ -100,7 +100,8 @@ window.__BRIEFING_ARCHIVE__ = [
           "access_tags": []
         }
       ]
-    }
+    },
+    "issue": 17
   },
   {
     "date": "2026-12-11",
@@ -258,7 +259,8 @@ window.__BRIEFING_ARCHIVE__ = [
           ]
         }
       ]
-    }
+    },
+    "issue": 16
   },
   {
     "date": "2026-12-10",
@@ -413,7 +415,8 @@ window.__BRIEFING_ARCHIVE__ = [
           "access_tags": []
         }
       ]
-    }
+    },
+    "issue": 15
   },
   {
     "date": "2026-12-09",
@@ -553,7 +556,8 @@ window.__BRIEFING_ARCHIVE__ = [
           "access_tags": []
         }
       ]
-    }
+    },
+    "issue": 14
   },
   {
     "date": "2026-12-08",
@@ -696,6 +700,7 @@ window.__BRIEFING_ARCHIVE__ = [
           "access_tags": []
         }
       ]
-    }
+    },
+    "issue": 13
   }
 ];

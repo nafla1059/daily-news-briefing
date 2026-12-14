@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#FBF7F0" id="theme-meta" />
+  <meta name="theme-color" content="#F5F3EE" id="theme-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,52 +15,49 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FBF7F0;
-      --surface: #FFFDF9;
-      --surface-muted: #F4EDE1;
-      --ink: #1A1816;
-      --ink-body: #34302C;
-      --ink-secondary: #5B544C;
-      --ink-tertiary: #756C61;
-      --border: #E3DACB;
-      --border-strong: #2A2521;
-      --accent: #8B2635;
-      --deep-accent: #1E425E;
-      --deep-soft: #EAEFF2;
-      --opinion-accent: #8F3A12;
-      --opinion-soft: #FFD8B8;
-      --nav-bg: rgba(251, 247, 240, 0.94);
+      --bg: #F5F3EE;
+      --ink: #161412;
+      --ink-body: #221E1B;
+      --ink-secondary: #5A544C;
+      --ink-tertiary: #6E675E;
+      --border: #CFC9BF;
+      --border-strong: #161412;
+      --accent: #9B1C1F;
+      --deep-accent: #1B3A55;
+      --deep-soft: #DFE7EE;
+      --deep-line: #A3B4C3;
+      --opinion-accent: #7A3210;
+      --opinion-soft: #FBDCC0;
+      --opinion-line: #D3A27D;
       --pos-fg: #1D6B42;
-      --neg-fg: #A62C2B;
-      --access-fg: #665E55;
+      --nav-bg: #F5F3EE;
       --font-scale: 1;
       --page: 680px;
-      --serif: "Noto Serif KR", Georgia, "AppleMyungjo", serif;
-      --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --gutter: 20px;
+      --serif: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+      --sans: "Gothic A1", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #161412;
-      --surface: #1F1C19;
-      --surface-muted: #28231F;
-      --ink: #F3EDE4;
-      --ink-body: #D6CFC4;
-      --ink-secondary: #B5ACA0;
-      --ink-tertiary: #8B8277;
-      --border: #312C27;
-      --border-strong: #CFC4B4;
-      --accent: #D97B86;
-      --deep-accent: #83B4D9;
-      --deep-soft: #1B2630;
-      --opinion-accent: #F0A67A;
-      --opinion-soft: #3D2616;
-      --nav-bg: rgba(22, 20, 18, 0.94);
-      --pos-fg: #68C490;
-      --neg-fg: #EE837E;
-      --access-fg: #BEB4A7;
+      --bg: #161514;
+      --ink: #F1ECE4;
+      --ink-body: #DAD4CA;
+      --ink-secondary: #B3ABA0;
+      --ink-tertiary: #978F84;
+      --border: #37332E;
+      --border-strong: #D8D0C4;
+      --accent: #E58781;
+      --deep-accent: #9CC3E2;
+      --deep-soft: #1A2530;
+      --deep-line: #3B4F61;
+      --opinion-accent: #F0A97F;
+      --opinion-soft: #35241A;
+      --opinion-line: #6B4A35;
+      --pos-fg: #74C79A;
+      --nav-bg: #161514;
     }
 
     * {
@@ -71,125 +68,121 @@
     html {
       scroll-behavior: smooth;
       font-size: calc(16px * var(--font-scale));
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.72;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Reading progress bar */
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: var(--sans);
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* 장체: gothic headlines set at 90% width, as in Korean magazines */
+    .jang {
+      width: 111.1%;
+      transform: scaleX(0.9);
+      transform-origin: 0 50%;
+      font-family: var(--sans);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    /* Body text: tight 명조 with an indented first line */
+    .body-text,
+    .story-summary {
+      font-family: var(--serif);
+      font-size: 1.125rem;
+      line-height: 1.8;
+      letter-spacing: -0.05em;
+      text-align: justify;
+      text-indent: 1em;
+      color: var(--ink-body);
+      overflow-wrap: break-word;
+    }
+
+    .body-text strong,
+    .story-summary strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
     .read-progress {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2.5px;
+      inset: 0 0 auto;
+      height: 3px;
       z-index: 60;
       pointer-events: none;
-      background: transparent;
     }
 
     .read-progress-fill {
       height: 100%;
-      width: 0%;
+      width: 0;
       background: var(--accent);
-      transition: width 0.08s linear;
     }
 
-    /* Sticky app topbar */
-    .app-topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      transition: transform 0.22s ease;
-    }
-
-    html.topbar-hidden .app-topbar {
-      transform: translateY(-100%);
-    }
-
+    /* Utility row above the nameplate */
     .app-topbar-inner {
       max-width: var(--page);
       margin: 0 auto;
-      height: 52px;
-      padding: 0 20px;
+      padding: 0 var(--gutter);
+      height: 44px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      flex: 0 0 auto;
-      display: block;
-    }
-
-    .brand-title {
-      font-family: var(--serif);
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      justify-content: flex-end;
     }
 
     .topbar-actions {
       display: flex;
-      align-items: center;
-      gap: 2px;
-      flex: 0 0 auto;
-      margin-right: -8px;
+      margin-right: -10px;
     }
 
     .icon-btn {
-      appearance: none;
       border: none;
-      background: transparent;
-      color: var(--ink-secondary);
-      border-radius: 8px;
-      min-width: 40px;
-      height: 40px;
-      padding: 0 9px;
+      background: none;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      font-family: var(--sans);
-      cursor: pointer;
-      transition: color 0.15s ease;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
     }
 
-    .icon-btn:hover {
+    .icon-btn:hover,
+    .icon-btn.is-accent {
       color: var(--accent);
     }
 
     .icon-btn.is-accent {
-      color: var(--accent);
+      font-weight: 700;
       text-decoration: underline;
       text-decoration-thickness: 2px;
       text-underline-offset: 5px;
@@ -200,117 +193,107 @@
     }
 
     @keyframes spin {
-      from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
 
     .page-shell {
       max-width: var(--page);
       margin: 0 auto;
-      padding: 4px 20px calc(86px + env(safe-area-inset-bottom, 0px));
+      padding: 0 var(--gutter) calc(84px + env(safe-area-inset-bottom, 0px));
     }
 
     .app-view[hidden] {
       display: none !important;
     }
 
-    /* Masthead */
+    /* Nameplate */
     .masthead {
-      padding: 22px 0 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 2px;
     }
 
-    .masthead-top {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
+    .nameplate {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-strong);
     }
 
-    .masthead-kicker {
+    .nameplate svg {
       display: block;
-      font-family: var(--sans);
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      letter-spacing: 0;
-      line-height: 1.4;
-      margin-bottom: 4px;
+      margin: 0 auto 6px;
+      width: 106px;
+      height: auto;
     }
 
-    .masthead-date {
+    .nameplate h1 {
       font-family: var(--serif);
-      font-size: clamp(2.3rem, 10.5vw, 3.4rem);
-      font-weight: 900;
-      line-height: 1.12;
-      margin: 0;
-      letter-spacing: -0.035em;
-      color: var(--ink);
+      font-weight: 800;
+      font-size: clamp(36px, 11.6vw, 72px);
+      line-height: 1.16;
+      letter-spacing: -0.03em;
       white-space: nowrap;
     }
 
-    .day-pager {
+    .folio {
       display: flex;
-      flex: 0 0 auto;
-      margin-right: -10px;
+      align-items: center;
+      min-height: 44px;
+      font-family: var(--serif);
+      font-size: 0.94rem;
+      letter-spacing: -0.02em;
+    }
+
+    .masthead::after {
+      content: "";
+      grid-column: 1 / -1;
+      border-top: 4px solid var(--border-strong);
+    }
+
+    .folio-date {
+      white-space: nowrap;
+      margin-left: -12px;
+    }
+
+    .folio-info {
+      justify-content: flex-end;
+      color: var(--ink-secondary);
+    }
+
+    .folio-info .folio-wide {
+      display: none;
     }
 
     .pager-btn {
-      appearance: none;
-      width: 44px;
-      height: 44px;
       border: none;
-      background: transparent;
-      color: var(--ink);
-      font-size: 1.7rem;
-      font-weight: 400;
+      background: none;
+      width: 36px;
+      height: 44px;
+      font-family: var(--sans);
+      font-size: 1.4rem;
       line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .pager-btn:disabled {
       opacity: 0.25;
-      cursor: not-allowed;
+      cursor: default;
     }
 
-    .masthead-meta {
-      display: flex;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--ink-secondary);
-    }
-
-    .masthead-meta span::before {
-      content: "·";
-      margin: 0 7px;
-      color: var(--ink-tertiary);
-    }
-
-    .masthead-meta span:first-child::before {
-      content: none;
-    }
-
-    /* Sticky section pills */
+    /* Page tabs */
     .section-pills {
       position: sticky;
-      top: 52px;
+      top: 0;
       z-index: 25;
       display: flex;
-      gap: 20px;
+      justify-content: space-between;
+      gap: 14px;
       overflow-x: auto;
       background: var(--bg);
-      box-shadow: -20px 0 0 var(--bg), 20px 0 0 var(--bg);
-      border-top: 2px solid var(--border-strong);
+      box-shadow: calc(var(--gutter) * -1) 0 0 var(--bg), var(--gutter) 0 0 var(--bg);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
-      transition: top 0.22s ease;
-    }
-
-    html.topbar-hidden .section-pills {
-      top: 0;
     }
 
     .section-pills::-webkit-scrollbar {
@@ -319,17 +302,15 @@
 
     .pill {
       flex: 0 0 auto;
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-      padding: 10px 0 9px;
-      border-bottom: 2px solid transparent;
-      color: var(--ink-secondary);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
+      padding: 12px 0 9px;
+      border-bottom: 3px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 500;
       white-space: nowrap;
-      transition: color 0.15s ease;
+    }
+
+    .pill .pill-page {
+      display: none;
     }
 
     .pill:hover {
@@ -337,125 +318,314 @@
     }
 
     .pill.is-active {
+      font-weight: 700;
       border-bottom-color: var(--accent);
-      color: var(--ink);
     }
 
-    .pill-count {
-      font-size: 0.76rem;
-      color: var(--ink-tertiary);
-      font-weight: 500;
+    .pill.is-active[data-sec-id="deepdive"] {
+      border-bottom-color: var(--deep-accent);
     }
 
-    .pill.is-active .pill-count {
-      color: var(--accent);
+    .pill.is-active[data-sec-id="opinion"] {
+      border-bottom-color: var(--opinion-accent);
     }
 
     /* Sections */
     .briefing-section {
-      margin-top: 40px;
-      scroll-margin-top: 64px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 2px solid var(--border-strong);
+      padding-top: 30px;
+      scroll-margin-top: 44px;
     }
 
     .section-title {
-      font-family: var(--sans);
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 700;
-      margin: 0;
-      color: var(--ink);
+      padding-bottom: 8px;
+      border-bottom: 3px solid var(--accent);
     }
 
+    .briefing-section.is-front {
+      padding-top: 20px;
+    }
 
-    .section-sub {
-      font-size: 0.78rem;
-      color: var(--ink-tertiary);
+    .is-front .section-title {
+      border: none;
+      padding: 0;
+      color: var(--accent);
     }
 
     .empty-state {
-      padding: 20px 0;
-      color: var(--ink-tertiary);
-      font-size: 0.92rem;
-      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      font-family: var(--serif);
+      color: var(--ink-secondary);
     }
 
-    /* Cards & Bookmark / Read states */
+    /* Stories */
     .story-card {
-      padding: 20px 0;
-      border-bottom: 1px solid var(--border);
-      transition: opacity 0.2s ease;
+      padding: 20px 0 14px;
+      border-top: 1px solid var(--border);
     }
 
-    .story-card:last-child {
-      border-bottom: none;
+    .story-card:first-child {
+      border-top: none;
+      padding-top: 16px;
     }
 
-    .story-meta-top,
-    .opinion-meta-top,
-    .deepdive-meta-top {
+    .story-title {
+      font-size: 1.5rem;
+      line-height: 1.3;
+    }
+
+    .story-card:first-child .story-title {
+      font-size: 1.75rem;
+    }
+
+    .story-deck {
+      margin-top: 7px;
+      font-size: 1.1rem;
+      line-height: 1.45;
+      letter-spacing: -0.03em;
+    }
+
+    .story-summary {
+      margin-top: 12px;
+    }
+
+    .story-card.is-lead {
+      padding-top: 6px;
+    }
+
+    .is-lead .story-title {
+      font-size: clamp(2.1rem, 10.2vw, 3rem);
+      line-height: 1.18;
+    }
+
+    .is-lead.is-long .story-title {
+      font-size: clamp(1.8rem, 8.6vw, 2.6rem);
+    }
+
+    .is-lead .story-deck {
+      margin-top: 12px;
+      font-size: 1.2rem;
+    }
+
+    .title-link:hover,
+    .title-link:focus-visible {
+      color: var(--accent);
+    }
+
+    /* Source line */
+    .credit {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 14px;
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
     }
 
-    .meta-badges {
+    .credit-text {
+      padding-top: 11px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+
+    .credit-actions {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 2px 9px;
-      min-width: 0;
+      flex: 0 0 auto;
+    }
+
+    .badge {
+      margin-left: 7px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-followup,
+    .badge-neg {
+      color: var(--accent);
+    }
+
+    .badge-pos {
+      color: var(--pos-fg);
+    }
+
+    .badge-access {
+      font-weight: 500;
     }
 
     .bm-btn {
-      appearance: none;
       border: none;
-      background: transparent;
-      color: var(--ink-tertiary);
-      padding: 2px 4px;
-      margin: -2px -4px 0 0;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      border-radius: 6px;
-      transition: color 0.15s ease, transform 0.15s ease;
+      background: none;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0;
+      text-align: right;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
     }
 
-    .bm-btn:active {
-      transform: scale(0.9);
-    }
-
+    .bm-btn:hover,
     .bm-btn[aria-pressed="true"] {
       color: var(--accent);
     }
 
-    .meta-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
+    .is-read .jang,
+    .is-read .body-text,
+    .is-read .story-summary,
+    .is-read .opinion-claim {
+      opacity: 0.6;
     }
 
-    .skim-chevron {
+    /* Key points */
+    .exec-brief {
+      padding-top: 30px;
+    }
+
+    .exec-brief-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .exec-brief-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exec-brief-list li:last-child {
+      border-bottom: none;
+    }
+
+    .exec-brief-list span {
+      display: block;
+      font-size: 1.19rem;
+      line-height: 1.5;
+    }
+
+    /* In-depth: blue stock */
+    .band {
+      margin: 34px calc(var(--gutter) * -1) 0;
+      padding: 14px var(--gutter) 30px;
+    }
+
+    .band + .band {
+      margin-top: 0;
+    }
+
+    .band .section-title {
+      border: none;
+      padding: 0;
+    }
+
+    .band-deep {
+      background: var(--deep-soft);
+      border-top: 4px solid var(--deep-accent);
+    }
+
+    .band-deep .section-title,
+    .deepdive-label {
+      color: var(--deep-accent);
+    }
+
+    .band-opinion {
+      background: var(--opinion-soft);
+      border-top: 4px solid var(--opinion-accent);
+    }
+
+    .band-opinion .section-title,
+    .opinion-label,
+    .opinion-kicker {
+      color: var(--opinion-accent);
+    }
+
+    .band .credit,
+    .band .orig-title {
+      color: var(--ink-body);
+    }
+
+    .deepdive-title {
+      margin-top: 16px;
+      font-size: clamp(1.9rem, 8.5vw, 2.5rem);
+      line-height: 1.26;
+    }
+
+    .orig-title {
+      margin-top: 10px;
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+
+    .deepdive-grid,
+    .opinion-grid {
+      display: grid;
+      gap: 22px;
+      margin-top: 16px;
+    }
+
+    .deepdive-label,
+    .opinion-label {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .body-text + .body-text {
+      margin-top: 0;
+    }
+
+    /* Opinion: apricot stock */
+    .opinion-card + .opinion-card {
+      margin-top: 30px;
+      padding-top: 24px;
+      border-top: 1px solid var(--opinion-line);
+    }
+
+    .opinion-kicker {
+      margin-top: 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .opinion-title {
+      margin-top: 14px;
+      font-size: clamp(1.75rem, 7.9vw, 2.2rem);
+      line-height: 1.3;
+    }
+
+    .opinion-kicker + .opinion-title {
+      margin-top: 4px;
+    }
+
+    .opinion-claim {
+      margin-top: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--opinion-line);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.19rem;
+      line-height: 1.68;
+      letter-spacing: -0.045em;
+      word-break: keep-all;
+    }
+
+    /* Skim mode */
+    .skim-chevron,
+    .skim-expand-btn {
       display: none;
-      font-size: 0.72rem;
-      color: var(--ink-tertiary);
-      transition: transform 0.16s ease, color 0.16s ease;
-      line-height: 1;
     }
 
     html.skim-mode .skim-chevron {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      margin-right: 12px;
+      font-size: 0.75rem;
     }
 
     html.skim-mode .story-card.is-expanded .skim-chevron {
@@ -463,421 +633,79 @@
       color: var(--accent);
     }
 
-    .story-summary strong,
-    .deepdive-text strong,
-    .opinion-text strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .skim-expand-btn {
-      display: none;
-      appearance: none;
-      margin-top: 14px;
-      padding: 8px 0;
-      border: none;
-      background: transparent;
-      color: var(--ink-secondary);
-      font-size: 0.86rem;
-      font-weight: 600;
-      font-family: var(--sans);
-      cursor: pointer;
-    }
-
     html.skim-mode .story-card {
-      padding: 12px 0;
       cursor: pointer;
+      padding-bottom: 4px;
     }
 
-    html.skim-mode .story-card .story-title {
-      margin-bottom: 0;
-    }
-
-    html.skim-mode .story-card .story-summary {
-      display: none;
-      margin-top: 7px;
-    }
-
-    html.skim-mode .story-card.is-expanded .story-summary {
-      display: block;
-    }
-
+    html.skim-mode .story-card:not(.is-expanded) .story-summary,
     html.skim-mode .deepdive-card:not(.is-expanded) .deepdive-block:nth-child(n+2),
     html.skim-mode .deepdive-card:not(.is-expanded) .deepdive-prose,
-    html.skim-mode .opinion-card:not(.is-expanded) .opinion-block:nth-child(n+2) {
+    html.skim-mode .opinion-card:not(.is-expanded) .opinion-grid {
       display: none;
     }
 
     html.skim-mode .skim-expand-btn {
       display: block;
-    }
-
-    .is-read .story-title,
-    .is-read .story-summary,
-    .is-read .opinion-title,
-    .is-read .opinion-grid,
-    .is-read .deepdive-title,
-    .is-read .deepdive-grid {
-      opacity: 0.62;
-    }
-
-    .source-label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      line-height: 1.45;
-    }
-
-    .badge-pos {
-      color: var(--pos-fg);
-    }
-
-    .badge-neg {
-      color: var(--neg-fg);
-    }
-
-    .badge-access {
-      color: var(--access-fg);
-      font-weight: 500;
-    }
-
-    .badge-followup {
-      color: var(--accent);
-    }
-
-
-    /* Executive brief */
-    .exec-brief {
-      margin-top: 26px;
-    }
-
-    .exec-brief-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0 0 4px;
-    }
-
-    .exec-brief-list {
-      margin: 0;
+      min-height: 44px;
+      margin-top: 8px;
       padding: 0;
-      list-style: none;
-      font-family: var(--serif);
-      font-size: 1.02rem;
-      font-weight: 600;
-      line-height: 1.55;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      word-break: keep-all;
-    }
-
-    .exec-brief-list li {
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      text-wrap: pretty;
-    }
-
-    .exec-brief-list li:last-child {
-      border-bottom: none;
-    }
-
-    .story-title {
-      font-family: var(--serif);
-      font-size: 1.16rem;
+      border: none;
+      background: none;
+      font-size: 0.94rem;
       font-weight: 700;
-      line-height: 1.42;
-      letter-spacing: -0.02em;
-      margin: 0 0 8px;
-      color: var(--ink);
-      word-break: keep-all;
-      overflow-wrap: break-word;
-      text-wrap: pretty;
-    }
-
-    .title-link {
-      color: inherit;
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .title-link:hover,
-    .title-link:focus-visible {
-      color: var(--accent);
-      text-decoration: underline;
-      text-decoration-thickness: 1.5px;
-      text-underline-offset: 4px;
-    }
-
-    .title-arrow {
-      display: inline-block;
-      margin-left: 5px;
-      font-family: var(--sans);
-      font-size: 0.72em;
-      font-weight: 500;
-      color: var(--ink-tertiary);
-      vertical-align: 1px;
-      transition: color 0.15s ease;
-    }
-
-    .title-link:hover .title-arrow {
-      color: var(--accent);
-    }
-
-    .story-summary {
-      margin: 0;
-      font-size: 0.96rem;
-      color: var(--ink-body);
-      line-height: 1.74;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-    }
-
-    /* Lead story: first item of the day */
-    .story-card.is-lead {
-      padding: 18px 0 26px;
-    }
-
-    .is-lead .story-title {
-      font-size: clamp(1.62rem, 7.2vw, 2.5rem);
-      font-weight: 900;
-      line-height: 1.3;
-      letter-spacing: -0.035em;
-      margin-bottom: 14px;
-    }
-
-    .is-lead .title-arrow {
-      font-size: 0.55em;
-    }
-
-    .is-lead .story-summary {
-      font-size: 1.04rem;
-      line-height: 1.78;
-    }
-
-    /* Opinion cards */
-    .opinion-card {
-      padding: 18px 0 0;
-    }
-
-
-    .opinion-byline {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-    }
-
-    .opinion-byline strong {
-      color: var(--opinion-accent);
-      font-weight: 700;
-    }
-
-    .opinion-title {
-      font-family: var(--serif);
-      font-size: clamp(1.36rem, 5.8vw, 1.75rem);
-      font-weight: 600;
-      line-height: 1.38;
-      letter-spacing: -0.03em;
-      margin: 0 0 14px;
-      color: var(--ink);
-      word-break: keep-all;
-      text-wrap: pretty;
-    }
-
-    .opinion-orig-title {
-      font-size: 0.86rem;
-      color: var(--ink-tertiary);
-      line-height: 1.5;
-      margin: -6px 0 16px;
-      word-break: normal;
-    }
-
-    .opinion-bubble {
-      position: relative;
-      margin: 20px -20px 0;
-      padding: 24px 20px 28px;
-      background: var(--opinion-soft);
-    }
-
-    .opinion-bubble::before {
-      content: "";
-      position: absolute;
-      top: -19px;
-      left: 24px;
-      width: 34px;
-      height: 20px;
-      background: inherit;
-      clip-path: polygon(0 100%, 8% 0, 100% 100%);
-    }
-
-    .opinion-bubble .opinion-orig-title {
-      color: var(--ink-secondary);
-    }
-
-    /* The author's main claim reads as the headline statement */
-    .opinion-block.is-claim .opinion-text {
-      font-family: var(--serif);
-      font-size: 1.1rem;
-      font-weight: 600;
-      line-height: 1.66;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    /* Section colours carry over to the tabs */
-    .pill.is-active[data-sec-id="deepdive"] {
-      border-bottom-color: var(--deep-accent);
-    }
-
-    .pill.is-active[data-sec-id="deepdive"] .pill-count {
-      color: var(--deep-accent);
-    }
-
-    .pill.is-active[data-sec-id="opinion"] {
-      border-bottom-color: var(--opinion-accent);
-    }
-
-    .pill.is-active[data-sec-id="opinion"] .pill-count {
-      color: var(--opinion-accent);
-    }
-
-    .opinion-grid {
-      display: grid;
-      gap: 18px;
-    }
-
-
-
-    .opinion-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--opinion-accent);
-      margin-bottom: 4px;
-    }
-
-    .opinion-text {
-      margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.76;
-      color: var(--ink-body);
-      word-break: keep-all;
-    }
-
-    .block-paras {
-      display: grid;
-      gap: 7px;
-    }
-
-    /* Deep-dive cards */
-    .deepdive-card {
-      margin: 14px -20px 0;
-      padding: 22px 20px 26px;
-      background: var(--deep-soft);
-    }
-
-
-    .deepdive-byline {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-    }
-
-    .deepdive-byline strong {
-      color: var(--deep-accent);
-      font-weight: 700;
-    }
-
-    .deepdive-title {
-      font-family: var(--serif);
-      font-size: clamp(1.42rem, 6.2vw, 1.95rem);
-      font-weight: 900;
-      line-height: 1.36;
-      letter-spacing: -0.03em;
-      margin: 0 0 14px;
-      color: var(--ink);
-      word-break: keep-all;
-      text-wrap: pretty;
-    }
-
-    .deepdive-grid {
-      display: grid;
-      gap: 18px;
-    }
-
-
-
-    .deepdive-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--deep-accent);
-      margin-bottom: 4px;
-    }
-
-    .deepdive-text {
-      margin: 0;
-      font-size: 0.96rem;
-      line-height: 1.78;
-      color: var(--ink-body);
-      word-break: keep-all;
-    }
-
-    .deepdive-prose {
-      margin-top: 18px;
-      display: grid;
-      gap: 10px;
     }
 
     .site-footer {
       margin-top: 34px;
       padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.77rem;
-      color: var(--ink-tertiary);
-      text-align: center;
+      border-top: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
     }
 
-    /* Sub-view headers & cards (Archive, Bookmarks, Settings) */
+    /* Past papers, scrapbook, settings */
     .subview-header {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      padding: 22px 0 14px;
-      border-bottom: 2px solid var(--border-strong);
+      gap: 12px;
+      padding: 8px 0 12px;
+      border-bottom: 3px solid var(--accent);
     }
 
     .subview-title {
-      font-family: var(--serif);
-      font-size: 1.7rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin: 0;
-      color: var(--ink);
+      font-size: 2rem;
+      line-height: 1.2;
+      width: auto;
     }
 
     .subview-sub {
-      font-size: 0.78rem;
-      color: var(--ink-tertiary);
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
     }
 
     .archive-item {
-      appearance: none;
+      display: block;
       width: 100%;
+      padding: 18px 0;
       text-align: left;
-      font-family: var(--sans);
-      background: transparent;
       border: none;
       border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-      cursor: pointer;
-      display: grid;
-      gap: 5px;
+      background: none;
+    }
+
+    .archive-item-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .archive-item-date {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.04em;
     }
 
     .archive-item:hover .archive-item-date,
@@ -885,221 +713,150 @@
       color: var(--accent);
     }
 
-    .archive-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .archive-item-date {
-      font-family: var(--serif);
-      font-size: 1.14rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
     .archive-item-counts {
-      font-size: 0.8rem;
+      margin-top: 3px;
+      font-size: 0.88rem;
       color: var(--ink-secondary);
-      font-weight: 500;
     }
 
     .archive-item-preview {
-      margin: 0;
-      font-size: 0.87rem;
-      color: var(--ink-secondary);
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
+      margin-top: 7px;
+      font-family: var(--serif);
+      font-size: 1.03rem;
+      line-height: 1.6;
+      letter-spacing: -0.04em;
       word-break: keep-all;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .bm-card {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .bm-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
     }
 
     .setting-card {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
       display: grid;
       gap: 18px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
     }
 
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .setting-label {
+      font-size: 1.06rem;
       font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--ink);
     }
 
     .setting-desc {
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
       margin-top: 2px;
-      line-height: 1.45;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      word-break: keep-all;
     }
 
     .ctrl-group {
       display: flex;
-      align-items: center;
       gap: 6px;
     }
 
     .ctrl-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink-secondary);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 13px;
+      border: 1px solid var(--border-strong);
+      background: none;
+      font-size: 0.9rem;
       font-weight: 600;
-      font-family: var(--sans);
-      cursor: pointer;
     }
 
-    .ctrl-btn.is-active {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #FFFFFF;
+    .ctrl-btn.is-active,
+    .primary-btn {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
     }
 
     .primary-btn {
-      appearance: none;
-      border: none;
-      background: #161830;
-      color: #FFFFFF;
-      border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      font-family: var(--sans);
-      cursor: pointer;
       width: 100%;
+      min-height: 48px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
     }
 
-    html[data-theme="dark"] .primary-btn {
-      background: var(--accent);
+    .ctrl-btn[hidden],
+    .primary-btn[hidden] {
+      display: none;
     }
 
-    /* Bottom navigation */
+    /* Bottom menu */
     .bottom-nav {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: auto 0 0;
       z-index: 50;
       background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border-strong);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     .bottom-nav-inner {
       max-width: var(--page);
       margin: 0 auto;
-      height: 58px;
+      height: 54px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
     }
 
     .nav-tab {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--ink-tertiary);
-      font-family: var(--sans);
-      font-size: 0.69rem;
-      font-weight: 600;
-      cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      position: relative;
+      gap: 5px;
+      border: none;
+      background: none;
+      font-size: 0.92rem;
+      font-weight: 500;
     }
 
     .nav-tab.is-active {
+      font-weight: 700;
       color: var(--accent);
     }
 
-    .nav-icon-wrap {
-      position: relative;
-      display: inline-flex;
-    }
-
     .nav-badge {
-      position: absolute;
-      top: -5px;
-      right: -10px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.64rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      color: var(--accent);
     }
 
     .nav-badge[hidden] {
-      display: none !important;
+      display: none;
     }
 
-    /* Floating toast */
     .app-toast {
       position: fixed;
       left: 50%;
-      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(10px);
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 10px);
+      max-width: 90vw;
+      padding: 10px 16px;
       background: var(--ink);
       color: var(--bg);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
       z-index: 70;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .app-toast.is-visible {
-      opacity: 0.94;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1109,14 +866,15 @@
       }
     }
 
-    /* Wide screens: newspaper front page */
+    /* Broadsheet */
     @media (min-width: 960px) {
       :root {
-        --page: 1080px;
+        --page: 1240px;
+        --gutter: 32px;
       }
 
       .page-shell {
-        padding-bottom: 56px;
+        padding-bottom: 48px;
       }
 
       #view-archive,
@@ -1124,141 +882,292 @@
       #view-settings {
         max-width: 680px;
         margin: 0 auto;
+        padding-top: 24px;
       }
 
-      html.topbar-hidden .app-topbar {
-        transform: none;
-      }
-
-      html.topbar-hidden .section-pills {
-        top: 52px;
-      }
-
-      .briefing-section {
-        scroll-margin-top: 112px;
-      }
-
-      /* Tab bar moves into the top bar */
+      /* The menu joins the utility row */
       .bottom-nav {
-        top: 0;
-        bottom: auto;
-        height: 52px;
-        background: transparent;
+        position: absolute;
+        inset: 0 0 auto;
+        background: none;
         border: none;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
         pointer-events: none;
       }
 
       .bottom-nav-inner {
-        width: max-content;
-        height: 52px;
+        height: 44px;
+        padding: 0 var(--gutter);
         display: flex;
-        gap: 4px;
+        gap: 24px;
       }
 
       .nav-tab {
         pointer-events: auto;
-        flex-direction: row;
-        padding: 0 14px;
-        font-size: 0.9rem;
-      }
-
-      .nav-tab svg {
-        display: none;
-      }
-
-      .nav-badge {
-        position: static;
+        padding: 0;
       }
 
       .app-toast {
         bottom: 32px;
       }
 
-      .front {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 270px;
-        gap: 0 52px;
-        align-items: start;
+      .masthead {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        border-top: 1px solid var(--border-strong);
+        padding-top: 18px;
       }
 
-      .front .briefing-section {
-        grid-column: 1;
+      .masthead::after {
+        margin-top: 16px;
+      }
+
+      .nameplate {
+        grid-column: 2;
         grid-row: 1;
-        margin-top: 30px;
+        border: none;
+        padding: 0 28px;
+      }
+
+      .nameplate svg {
+        width: 132px;
+        margin-bottom: 8px;
+      }
+
+      .nameplate h1 {
+        font-size: clamp(64px, 7.2vw, 92px);
+      }
+
+      .folio {
+        border: none;
+        grid-row: 1;
+        font-size: 1rem;
+      }
+
+      .folio-info {
+        display: block;
+        text-align: right;
+        line-height: 1.65;
+      }
+
+      .folio-info .folio-wide {
+        display: block;
+      }
+
+      .folio-info .folio-short {
+        display: none;
+      }
+
+      .section-pills {
+        justify-content: flex-start;
+        gap: 28px;
+      }
+
+      .pill .pill-page {
+        display: inline;
+      }
+
+      .front {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        column-gap: 28px;
       }
 
       .front .exec-brief {
-        grid-column: 2;
-        grid-row: 1;
-        margin-top: 30px;
-        padding-top: 10px;
-        border-top: 2px solid var(--border-strong);
+        padding: 20px 0 0 28px;
+        border-left: 1px solid var(--border);
+        margin-top: 20px;
+        padding-top: 0;
+      }
+
+      .is-lead .story-title {
+        font-size: clamp(3.2rem, 5.2vw, 4.4rem);
+        line-height: 1.16;
+      }
+
+      .is-lead.is-long .story-title {
+        font-size: clamp(2.7rem, 4.2vw, 3.5rem);
+      }
+
+      .is-lead .story-deck {
+        font-size: 1.45rem;
+      }
+
+      .is-lead .story-summary,
+      .story-list[data-cols="1"] .story-card:not(.is-lead) .story-summary,
+      .story-card.is-wide .story-summary {
+        columns: 2 320px;
+        column-gap: 40px;
+        column-rule: 1px solid var(--border);
+      }
+
+      /* Columns separated by hairlines */
+      .story-clip {
+        overflow: hidden;
       }
 
       .story-list {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0 44px;
+        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        row-gap: 14px;
+        margin-left: -23px;
+      }
+
+      .story-list[data-cols="1"] { --cols: 1; }
+      .story-list[data-cols="2"] { --cols: 2; }
+      .story-list[data-cols="3"] { --cols: 3; }
+      .story-list[data-cols="4"] { --cols: 4; }
+
+      .story-list > .story-card {
+        border-top: none;
+        border-left: 1px solid var(--border);
+        padding: 18px 22px 8px;
       }
 
       .story-list > .is-wide {
         grid-column: 1 / -1;
       }
 
-      .story-card:not(.is-lead) .story-title {
-        font-size: 1.22rem;
+      .story-list .story-card .story-title {
+        font-size: 1.5rem;
       }
 
-      .deepdive-card {
-        margin: 14px 0 0;
-        padding: 34px 40px 40px;
+      .story-list[data-cols="2"] .story-card .story-title {
+        font-size: 1.85rem;
       }
 
-      .opinion-bubble {
-        margin: 20px 0 0;
-        padding: 34px 40px 40px;
-        border-radius: 14px;
+      .story-list[data-cols="1"] .story-card .story-title,
+      .story-list .story-card.is-wide .story-title {
+        font-size: 2.5rem;
+        line-height: 1.26;
       }
 
-      .opinion-bubble::before {
-        left: 44px;
-      }
-
-      .opinion-block.is-claim {
-        grid-column: 1 / -1;
-        max-width: 760px;
-      }
-
-      .opinion-block.is-claim .opinion-text {
-        font-size: 1.24rem;
-      }
-
-      .opinion-card .opinion-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 28px 36px;
-      }
-
-      .deepdive-title,
-      .deepdive-card .opinion-orig-title,
-      .opinion-title {
-        max-width: 760px;
-      }
-
-      .deepdive-title {
+      .front .story-card.is-wide:not(.is-lead) .story-title {
         font-size: 2.1rem;
       }
 
-      .opinion-title {
-        font-size: 1.9rem;
+      .front .story-card.is-wide:not(.is-lead) {
+        margin: 12px 22px 0;
+        padding: 22px 0 8px;
+        border-left: none;
+        border-top: 1px solid var(--border);
       }
 
-      .deepdive-grid,
-      .opinion-grid {
+      .story-list .story-card.is-lead {
+        padding-top: 6px;
+      }
+
+      .story-list .story-card.is-lead .story-title {
+        font-size: clamp(3.2rem, 5.2vw, 4.4rem);
+        line-height: 1.16;
+      }
+
+      .story-list .story-card.is-lead.is-long .story-title {
+        font-size: clamp(2.7rem, 4.2vw, 3.5rem);
+      }
+
+      .story-summary,
+      .body-text {
+        font-size: 1.08rem;
+      }
+
+      .band,
+      .band + .band {
+        margin: 30px 0 0;
+        padding: 18px 42px 36px;
+      }
+
+      .deepdive-title {
+        width: 111.1%;
+        margin: 18px 0 0 -5.55%;
+        transform-origin: 50% 50%;
+        padding: 0 8%;
+        font-size: clamp(2.6rem, 4vw, 3.3rem);
+        line-height: 1.24;
+        text-align: center;
+      }
+
+      .deepdive-card .orig-title {
+        text-align: center;
+      }
+
+      .deepdive-card .credit {
+        justify-content: center;
+      }
+
+      .deepdive-grid {
+        overflow: hidden;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 24px 0;
+        margin-left: -19px;
+        clip-path: inset(0 0 0 19px);
+      }
+
+      .deepdive-block {
+        padding: 0 18px;
+        border-left: 1px solid var(--deep-line);
+      }
+
+      .opinion-list {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 28px 44px;
-        margin-top: 22px;
+      }
+
+      .opinion-card {
+        padding-right: 40px;
+      }
+
+      .opinion-card + .opinion-card {
+        margin: 0;
+        padding: 0 0 0 40px;
+        border-top: none;
+        border-left: 1px solid var(--opinion-line);
+      }
+
+      .opinion-title {
+        font-size: 2.2rem;
+      }
+
+      /* A single essay spreads across the page */
+      .opinion-list.is-single {
+        display: block;
+      }
+
+      .is-single .opinion-card {
+        padding: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        column-gap: 56px;
+      }
+
+      .is-single .opinion-title {
+        font-size: 2.7rem;
+        line-height: 1.24;
+      }
+
+      .is-single .opinion-claim {
+        border-bottom: none;
+      }
+    }
+
+    @media (min-width: 960px) and (max-width: 1139px) {
+      .story-list[data-cols="4"] { --cols: 2; }
+
+      .nameplate {
+        padding: 0 12px;
+      }
+
+      .nameplate h1 {
+        font-size: 62px;
+      }
+
+      .folio {
+        font-size: 0.94rem;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .folio {
+        font-size: 0.82rem;
       }
     }
   </style>
@@ -1270,10 +1179,6 @@
 
   <header class="app-topbar">
     <div class="app-topbar-inner">
-      <div class="brand-group">
-        <img class="brand-icon" src="./icon.svg" alt="" width="28" height="28" />
-        <span class="brand-title">매일 아침 브리핑</span>
-      </div>
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="skim-toggle" aria-pressed="false" title="제목만 빠르게 훑는 속독 모드">속독</button>
         <button type="button" class="icon-btn" id="refresh-btn" aria-label="최신 브리핑 새로고침" title="새로고침">
@@ -1290,17 +1195,16 @@
   <div class="page-shell">
     <section class="app-view" id="view-today">
       <header class="masthead">
-        <div class="masthead-top">
-          <div>
-            <span class="masthead-kicker" id="masthead-kicker"></span>
-            <h1 class="masthead-date" id="masthead-date">불러오는 중...</h1>
-          </div>
-          <div class="day-pager" aria-label="날짜 이동">
-            <button type="button" class="pager-btn" id="prev-day" aria-label="이전 날짜">‹</button>
-            <button type="button" class="pager-btn" id="next-day" aria-label="다음 날짜">›</button>
-          </div>
+        <div class="nameplate">
+          <svg width="132" height="40" viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 38h128M44 38a22 22 0 0 1 44 0M66 10V2M50 14l-4-7M82 14l4-7M38 24l-8-5M94 24l8-5M33 33l-12-2M99 33l12-2M52 38a14 14 0 0 1 28 0"/></svg>
+          <h1>매일 아침 브리핑</h1>
         </div>
-        <div class="masthead-meta" id="masthead-meta"></div>
+        <div class="folio folio-date">
+          <button type="button" class="pager-btn" id="prev-day" aria-label="이전 날짜">‹</button>
+          <span id="masthead-date">불러오는 중</span>
+          <button type="button" class="pager-btn" id="next-day" aria-label="다음 날짜">›</button>
+        </div>
+        <div class="folio folio-info" id="masthead-meta"></div>
       </header>
 
       <nav class="section-pills" id="section-pills" aria-label="구역 바로가기"></nav>
@@ -1314,7 +1218,7 @@
 
     <section class="app-view" id="view-archive" hidden>
       <div class="subview-header">
-        <h2 class="subview-title">지난 브리핑</h2>
+        <h2 class="subview-title jang">지난 신문</h2>
         <span class="subview-sub" id="archive-count-sub"></span>
       </div>
       <div class="archive-list" id="archive-list"></div>
@@ -1322,7 +1226,7 @@
 
     <section class="app-view" id="view-bookmarks" hidden>
       <div class="subview-header">
-        <h2 class="subview-title">저장한 기사</h2>
+        <h2 class="subview-title jang">스크랩</h2>
         <button type="button" class="ctrl-btn" id="clear-bookmarks-btn" hidden>전체 비우기</button>
       </div>
       <div class="bookmark-list" id="bookmarks-list"></div>
@@ -1330,7 +1234,7 @@
 
     <section class="app-view" id="view-settings" hidden>
       <div class="subview-header">
-        <h2 class="subview-title">앱 설정</h2>
+        <h2 class="subview-title jang">설정</h2>
         <span class="subview-sub">NEWS PWA</span>
       </div>
       <div class="settings-list">
@@ -1338,7 +1242,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-label">화면 테마</div>
-              <div class="setting-desc">따뜻한 미색 종이 톤 / 다크모드 전환</div>
+              <div class="setting-desc">신문지 바탕 / 다크모드 전환</div>
             </div>
             <button type="button" class="ctrl-btn" id="settings-theme-btn">다크모드 켜기</button>
           </div>
@@ -1387,53 +1291,10 @@
 
   <nav class="bottom-nav" aria-label="주요 메뉴">
     <div class="bottom-nav-inner">
-      <button type="button" class="nav-tab is-active" data-tab="today">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-            <path d="M18 14h-8"></path>
-            <path d="M15 18h-5"></path>
-            <path d="M10 6h8v4h-8V6Z"></path>
-          </svg>
-        </span>
-        <span>오늘</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="archive">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </span>
-        <span>아카이브</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="bookmarks">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          <span class="nav-badge" id="bm-nav-badge" hidden>0</span>
-        </span>
-        <span>북마크</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="settings">
-        <span class="nav-icon-wrap">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="4" y1="21" x2="4" y2="14"></line>
-            <line x1="4" y1="10" x2="4" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12" y2="3"></line>
-            <line x1="20" y1="21" x2="20" y2="16"></line>
-            <line x1="20" y1="12" x2="20" y2="3"></line>
-            <line x1="1" y1="14" x2="7" y2="14"></line>
-            <line x1="9" y1="8" x2="15" y2="8"></line>
-            <line x1="17" y1="16" x2="23" y2="16"></line>
-          </svg>
-        </span>
-        <span>설정</span>
-      </button>
+      <button type="button" class="nav-tab is-active" data-tab="today">오늘 신문</button>
+      <button type="button" class="nav-tab" data-tab="archive">지난 신문</button>
+      <button type="button" class="nav-tab" data-tab="bookmarks">스크랩 <span class="nav-badge" id="bm-nav-badge" hidden>0</span></button>
+      <button type="button" class="nav-tab" data-tab="settings">설정</button>
     </div>
   </nav>
 
@@ -1518,13 +1379,7 @@
       }
 
       function starSvg(filled) {
-        return (
-          '<svg width="17" height="17" viewBox="0 0 24 24" fill="' +
-          (filled ? "currentColor" : "none") +
-          '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-          '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>' +
-          "</svg>"
-        );
+        return filled ? "스크랩됨" : "스크랩";
       }
 
       function renderBookmarkButton(key) {
@@ -1535,7 +1390,7 @@
           '" aria-pressed="' +
           (saved ? "true" : "false") +
           '" aria-label="' +
-          (saved ? "북마크 해제" : "북마크 저장") +
+          (saved ? "스크랩 취소" : "이 기사 스크랩") +
           '">' +
           starSvg(saved) +
           "</button>"
@@ -1570,12 +1425,12 @@
         if (theme === "dark") {
           root.setAttribute("data-theme", "dark");
           if (btn) btn.textContent = "☀";
-          if (meta) meta.setAttribute("content", "#161412");
-          if (sBtn) sBtn.textContent = "미색 종이 켜기";
+          if (meta) meta.setAttribute("content", "#161514");
+          if (sBtn) sBtn.textContent = "신문지로 보기";
         } else {
           root.removeAttribute("data-theme");
           if (btn) btn.textContent = "☾";
-          if (meta) meta.setAttribute("content", "#FBF7F0");
+          if (meta) meta.setAttribute("content", "#F5F3EE");
           if (sBtn) sBtn.textContent = "다크모드 켜기";
         }
         try { localStorage.setItem("briefing_theme", theme); } catch (e) {}
@@ -1639,18 +1494,62 @@
         updateBadgesAndCounters();
         renderBookmarksView();
         renderDay(currentIdx);
-        showToast("저장한 기사를 모두 비웠습니다");
+        showToast("스크랩을 모두 비웠습니다");
       });
 
-      function formatSourceLabel(raw) {
-        if (!raw) return "";
-        return String(raw)
-          .replace(/\bThe Wall Street Journal\b/g, "WSJ")
-          .replace(/\bWall Street Journal\b/g, "WSJ")
-          .replace(/\bThe New York Times\b/g, "NYT")
-          .replace(/\bNew York Times\b/g, "NYT")
-          .replace(/\bFinancial Times\b/g, "FT")
-          .replace(/\bMIT Technology Review\b/g, "MIT Tech Review");
+      var SOURCE_NAMES = {
+        "Reuters": "로이터", "Bloomberg": "블룸버그", "The Wall Street Journal": "월스트리트저널",
+        "Wall Street Journal": "월스트리트저널", "WSJ": "월스트리트저널", "The New York Times": "뉴욕타임스",
+        "New York Times": "뉴욕타임스", "Financial Times": "파이낸셜타임스", "FT": "파이낸셜타임스",
+        "The Washington Post": "워싱턴포스트", "The Guardian": "가디언", "The Economist": "이코노미스트",
+        "Foreign Affairs": "포린 어페어스", "Foreign Policy": "포린 폴리시", "Project Syndicate": "프로젝트 신디케이트",
+        "Al Jazeera": "알자지라", "Nature": "네이처", "MIT Technology Review": "MIT 테크놀로지 리뷰",
+        "Axios": "악시오스", "NBC News": "NBC 뉴스", "The Times of Israel": "타임스 오브 이스라엘",
+        "Aeon": "이온", "Noema": "노에마", "Quanta Magazine": "콴타 매거진", "Social Europe": "소셜 유럽",
+        "Le Monde": "르몽드", "Le Monde diplomatique": "르몽드 디플로마티크", "Reuters Breakingviews": "로이터 브레이킹뷰스"
+      };
+
+      function sourceNames(raw) {
+        return String(raw || "")
+          .split("·")
+          .map(function (n) { var t = n.trim(); return SOURCE_NAMES[t] || t; })
+          .filter(Boolean);
+      }
+
+      /* "출처: 로이터, BBC" or, when a writer is named, "출처: 〈이온〉, 필자" */
+      function renderCredit(item, badgesHtml, actionsHtml) {
+        var names = sourceNames(item.source);
+        var text = item.author
+          ? (names.length ? "〈" + names.join(", ") + "〉, " : "") + item.author
+          : names.join(", ");
+        return (
+          '<div class="credit"><p class="credit-text">' +
+          (text ? "출처: " + noBreakDots(esc(text)) : "") +
+          (badgesHtml || "") +
+          '</p><div class="credit-actions">' +
+          (actionsHtml || "") +
+          "</div></div>"
+        );
+      }
+
+      /* Keep a middle dot, or a particle after a closing quote, from starting a line */
+      function noBreakDots(html) {
+        return html
+          .replace(/·/g, "\u2060·")
+          .replace(/([’”〉」』)])(?=[가-힣])/g, "$1\u2060");
+      }
+
+      /* Korean headlines join two clauses with "…": set the first as headline, the rest as deck */
+      function splitHeadline(title) {
+        var t = String(title || "").trim();
+        for (var i = t.indexOf("…"); i > 0; i = t.indexOf("…", i + 1)) {
+          var head = t.slice(0, i).trim();
+          var deck = t.slice(i + 1).trim();
+          var count = function (ch) { return head.split(ch).length; };
+          var closed = count("“") === count("”") && count("‘") === count("’") && count("(") === count(")");
+          if (closed && head.length >= 6 && deck.length >= 4) return { head: head, deck: deck };
+        }
+        return { head: t, deck: "" };
       }
 
       function renderAccessBadges(tags) {
@@ -1693,7 +1592,7 @@
       }
 
       function formatInlineBold(str) {
-        return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
+        return noBreakDots(esc(str)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
       }
 
       function renderBlockParagraphs(text, cls) {
@@ -1717,33 +1616,31 @@
       }
 
       function renderLinkedTitle(title, url, rKey) {
+        var label = noBreakDots(esc(title));
         var u = safeUrl(url);
-        if (u === "#") return esc(title);
+        if (u === "#") return label;
         return (
           '<a class="title-link" data-read-key="' +
           esc(rKey || "") +
           '" href="' +
           esc(u) +
           '" target="_blank" rel="noopener noreferrer">' +
-          esc(title) +
-          '<span class="title-arrow" aria-hidden="true">↗</span></a>'
+          label +
+          "</a>"
         );
       }
 
       function renderExecutiveBrief(lines) {
         if (!Array.isArray(lines) || !lines.length) return "";
-        var itemsHtml = lines
-          .map(function (line) {
-            return "<li>" + formatInlineBold(line) + "</li>";
-          })
-          .join("");
         return (
           '<aside class="exec-brief" aria-label="오늘의 핵심 흐름">' +
-          '<div class="exec-brief-title">오늘의 핵심 흐름</div>' +
-          '<ul class="exec-brief-list">' +
-          itemsHtml +
-          "</ul>" +
-          "</aside>"
+          '<h2 class="section-title">오늘의 핵심 흐름</h2><ul class="exec-brief-list">' +
+          lines
+            .map(function (line) {
+              return '<li><span class="jang">' + formatInlineBold(line) + "</span></li>";
+            })
+            .join("") +
+          "</ul></aside>"
         );
       }
 
@@ -1763,261 +1660,166 @@
         };
       }
 
-      function renderNewsSection(day, id, label, items, hasLead) {
-        var bodyHtml = "";
-        if (!items || !items.length) {
-          bodyHtml = '<div class="empty-state">선정 없음</div>';
-        } else {
-          bodyHtml = items
-            .map(function (item, i) {
-              var isLead = hasLead && i === 0;
-              /* Keep two-column rows even: widen the lead, or the first item of an odd-sized list */
-              var restCount = hasLead ? items.length - 1 : items.length;
-              var isWide = isLead || (restCount % 2 === 1 && i === (hasLead ? items.length - 1 : 0));
-              var k = itemKey(item, day.date, label);
-              registerSnapshot(k, day, label, item, item.summary);
-              var srcText = formatSourceLabel(item.source);
-              var sourceHtml = srcText
-                ? '<span class="source-label">' + esc(srcText) + "</span>"
-                : "";
-              var followupHtml = item.is_followup
-                ? '<span class="badge badge-followup">후속</span>'
-                : "";
-              var sentHtml = renderSentimentBadge(item.sentiment);
-              var accessHtml = renderAccessBadges(item.access_tags);
-              var metaHtml =
-                '<div class="story-meta-top"><div class="meta-badges">' +
-                sourceHtml +
-                followupHtml +
-                sentHtml +
-                accessHtml +
-                '</div><div class="meta-actions">' +
-                '<span class="skim-chevron" aria-hidden="true">▾</span>' +
-                renderBookmarkButton(k) +
-                "</div></div>";
-              return (
-                '<article class="story-card' +
-                (isLead ? " is-lead" : "") +
-                (isWide ? " is-wide" : "") +
-                (isRead(k) ? " is-read" : "") +
-                '" data-card-key="' +
-                esc(k) +
-                '">' +
-                metaHtml +
-                '<h3 class="story-title">' +
-                renderLinkedTitle(item.title, item.url, k) +
-                "</h3>" +
-                '<p class="story-summary">' +
-                formatInlineBold(item.summary) +
-                "</p>" +
-                "</article>"
-              );
-            })
-            .join("");
-        }
-
+      function renderNewsSection(day, id, label, items, isFront, pageNo) {
+        var rest = isFront ? items.length - 1 : items.length;
+        /* Columns on wide screens; an odd story out runs across the full width */
+        var cols = isFront ? Math.min(2, Math.max(1, rest)) : { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 3, 7: 3, 8: 4, 9: 3, 10: 3 }[rest] || 3;
+        var hasWide = rest > cols && rest % cols === 1;
+        var bodyHtml = items
+          .map(function (item, i) {
+            var isLead = isFront && i === 0;
+            var isWide = isLead || (hasWide && i === (isFront ? 1 : 0)) || (isFront && rest === 1);
+            var k = itemKey(item, day.date, label);
+            registerSnapshot(k, day, label, item, item.summary);
+            var parts = splitHeadline(item.title);
+            var badges =
+              (item.is_followup ? '<span class="badge badge-followup">후속</span>' : "") +
+              renderSentimentBadge(item.sentiment) +
+              renderAccessBadges(item.access_tags);
+            return (
+              '<article class="story-card' +
+              (isLead ? " is-lead" : "") +
+              (isLead && parts.head.length > 22 ? " is-long" : "") +
+              (isWide ? " is-wide" : "") +
+              (isRead(k) ? " is-read" : "") +
+              '" data-card-key="' +
+              esc(k) +
+              '"><h3 class="story-title jang">' +
+              renderLinkedTitle(parts.head, item.url, k) +
+              "</h3>" +
+              (parts.deck ? '<p class="story-deck jang">' + noBreakDots(esc(parts.deck)) + "</p>" : "") +
+              '<p class="story-summary">' +
+              formatInlineBold(item.summary) +
+              "</p>" +
+              renderCredit(item, badges, '<span class="skim-chevron" aria-hidden="true">▾</span>' + renderBookmarkButton(k)) +
+              "</article>"
+            );
+          })
+          .join("");
         return (
-          '<section class="briefing-section" id="sec-' +
+          '<section class="briefing-section' +
+          (isFront ? " is-front" : "") +
+          '" id="sec-' +
           id +
-          '">' +
-          '<div class="section-header">' +
-          '<h2 class="section-title">' +
+          '"><h2 class="section-title">' +
+          pageNo +
+          "면 " +
           esc(label) +
-          "</h2>" +
-          "</div>" +
-          '<div class="story-list">' +
+          '</h2><div class="story-clip"><div class="story-list" data-cols="' +
+          cols +
+          '">' +
           bodyHtml +
-          "</div>" +
-          "</section>"
+          "</div></div></section>"
         );
       }
 
-      function renderDeepdiveSection(day, items, windowLabel) {
-        if (!Array.isArray(items) || !items.length) return "";
+      function renderDeepdiveSection(day, items, pageNo) {
         var bodyHtml = items
           .map(function (item) {
             var k = itemKey(item, day.date, "심층취재");
-            var preview = item.context || (Array.isArray(item.body_paragraphs) && item.body_paragraphs[0]) || "";
-            registerSnapshot(k, day, "심층취재", item, preview);
-
-            var bylineParts = [];
-            var srcText = formatSourceLabel(item.source);
-            if (srcText) bylineParts.push("<strong>" + esc(srcText) + "</strong>");
-            if (item.author) bylineParts.push(esc(item.author));
-            var bylineHtml = bylineParts.length
-              ? '<span class="deepdive-byline">' + bylineParts.join(" · ") + "</span>"
-              : "";
-            var accessHtml = renderAccessBadges(item.access_tags);
-            var metaHtml =
-              '<div class="deepdive-meta-top"><div class="meta-badges">' +
-              bylineHtml +
-              accessHtml +
-              "</div>" +
-              renderBookmarkButton(k) +
-              "</div>";
-
-            var blockPairs = [
+            var prose = Array.isArray(item.body_paragraphs) ? item.body_paragraphs : [];
+            registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
+            var blocks = [
               ["핵심 의제와 배경", item.context],
               ["핵심 근거와 데이터", item.evidence],
               ["쟁점과 파급효과", item.impact],
               ["향후 관전 포인트", item.watch_points],
-            ].filter(function (pair) {
-              return Boolean(pair[1]);
-            });
-            var blocks = blockPairs
+            ]
+              .filter(function (pair) { return Boolean(pair[1]); })
               .map(function (pair) {
                 return (
-                  '<div class="deepdive-block">' +
-                  '<span class="deepdive-label">' +
+                  '<div class="deepdive-block"><h4 class="deepdive-label">' +
                   esc(pair[0]) +
-                  "</span>" +
-                  renderBlockParagraphs(pair[1], "deepdive-text") +
+                  "</h4>" +
+                  renderBlockParagraphs(pair[1], "body-text") +
                   "</div>"
                 );
-              })
-              .join("");
-
-            var proseHtml = "";
-            if (Array.isArray(item.body_paragraphs) && item.body_paragraphs.length) {
-              proseHtml =
-                '<div class="deepdive-prose">' +
-                item.body_paragraphs
-                  .map(function (p) {
-                    return '<p class="deepdive-text">' + formatInlineBold(p) + "</p>";
-                  })
-                  .join("") +
-                "</div>";
-            }
-
-            var origTitleHtml = item.original_title
-              ? '<div class="opinion-orig-title">' + esc(item.original_title) + "</div>"
+              });
+            var proseHtml = prose.length
+              ? '<div class="deepdive-prose">' +
+                prose.map(function (p) { return '<p class="body-text">' + formatInlineBold(p) + "</p>"; }).join("") +
+                "</div>"
               : "";
-            var expandBtnHtml = (blockPairs.length > 1 || proseHtml)
-              ? '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기 ▾</button>'
-              : "";
-
             return (
               '<article class="deepdive-card' +
               (isRead(k) ? " is-read" : "") +
               '" data-card-key="' +
               esc(k) +
-              '">' +
-              metaHtml +
-              '<h3 class="deepdive-title">' +
+              '"><h3 class="deepdive-title jang">' +
               renderLinkedTitle(item.title, item.url, k) +
               "</h3>" +
-              origTitleHtml +
-              (blocks ? '<div class="deepdive-grid">' + blocks + "</div>" : "") +
+              (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
+              renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
+              (blocks.length ? '<div class="deepdive-grid">' + blocks.join("") + "</div>" : "") +
               proseHtml +
-              expandBtnHtml +
+              (blocks.length > 1 || proseHtml
+                ? '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기 ▾</button>'
+                : "") +
               "</article>"
             );
           })
           .join("");
-
-        var subLabel = windowLabel ? windowLabel + " 글로벌 의제" : "직전 2주 글로벌 의제";
         return (
-          '<section class="briefing-section" id="sec-deepdive">' +
-          '<div class="section-header">' +
-          '<h2 class="section-title">심층취재</h2>' +
-          '<span class="section-sub">' +
-          esc(subLabel) +
-          "</span>" +
-          "</div>" +
+          '<section class="briefing-section band band-deep" id="sec-deepdive"><h2 class="section-title">' +
+          pageNo +
+          "면 심층</h2>" +
           bodyHtml +
           "</section>"
         );
       }
 
-      function renderOpinionSection(day, items, windowLabel) {
-        var bodyHtml = "";
-        if (!items || !items.length) {
-          bodyHtml = '<div class="empty-state">선정 없음</div>';
-        } else {
-          bodyHtml = items
-            .map(function (item) {
-              var k = itemKey(item, day.date, "사설·오피니언");
-              registerSnapshot(k, day, "사설·오피니언", item, item.core_claim || item.arguments || "");
-
-              var bylineParts = [];
-              var srcText = formatSourceLabel(item.source);
-              if (srcText) bylineParts.push("<strong>" + esc(srcText) + "</strong>");
-              if (item.author) bylineParts.push(esc(item.author));
-              var bylineHtml = bylineParts.length
-                ? '<span class="opinion-byline">' + bylineParts.join(" · ") + "</span>"
-                : "";
-              var accessHtml = renderAccessBadges(item.access_tags);
-              var metaHtml =
-                '<div class="opinion-meta-top"><div class="meta-badges">' +
-                bylineHtml +
-                accessHtml +
-                "</div>" +
-                renderBookmarkButton(k) +
-                "</div>";
-
-              var blockPairs = [
-                ["핵심 주장", item.core_claim],
-                ["주요 논거", item.arguments],
-                ["새로운 관점", item.new_perspective],
-                ["의미와 한계", item.significance_limits],
-              ].filter(function (pair) {
-                return Boolean(pair[1]);
+      function renderOpinionSection(day, items, pageNo) {
+        var bodyHtml = items
+          .map(function (item) {
+            var k = itemKey(item, day.date, "사설·오피니언");
+            registerSnapshot(k, day, "오피니언", item, item.core_claim || item.arguments || "");
+            /* "[시론] 제목" → column name above the headline */
+            var m = /^\[([^\]]{1,14})\]\s*(.+)$/.exec(item.title || "");
+            var blocks = [
+              ["주요 논거", item.arguments],
+              ["새로운 관점", item.new_perspective],
+              ["의미와 한계", item.significance_limits],
+            ]
+              .filter(function (pair) { return Boolean(pair[1]); })
+              .map(function (pair) {
+                return (
+                  '<div class="opinion-block"><h4 class="opinion-label">' +
+                  esc(pair[0]) +
+                  "</h4>" +
+                  renderBlockParagraphs(pair[1], "body-text") +
+                  "</div>"
+                );
               });
-              var blocks = blockPairs
-                .map(function (pair) {
-                  return (
-                    '<div class="opinion-block' +
-                    (pair[0] === "핵심 주장" ? " is-claim" : "") +
-                    '">' +
-                    '<span class="opinion-label">' +
-                    esc(pair[0]) +
-                    "</span>" +
-                    renderBlockParagraphs(pair[1], "opinion-text") +
-                    "</div>"
-                  );
-                })
-                .join("");
-
-              var origTitleHtml = item.original_title
-                ? '<div class="opinion-orig-title">' + esc(item.original_title) + "</div>"
-                : "";
-              var expandBtnHtml = blockPairs.length > 1
+            return (
+              '<article class="opinion-card' +
+              (isRead(k) ? " is-read" : "") +
+              '" data-card-key="' +
+              esc(k) +
+              '"><div class="opinion-head">' +
+              (m ? '<p class="opinion-kicker">' + esc(m[1]) + "</p>" : "") +
+              '<h3 class="opinion-title jang">' +
+              renderLinkedTitle(m ? m[2] : item.title, item.url, k) +
+              "</h3>" +
+              (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
+              renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
+              (item.core_claim ? '<p class="opinion-claim">' + formatInlineBold(item.core_claim) + "</p>" : "") +
+              '</div><div class="opinion-rest">' +
+              (blocks.length ? '<div class="opinion-grid">' + blocks.join("") + "</div>" : "") +
+              (blocks.length
                 ? '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기 ▾</button>'
-                : "";
-
-              return (
-                '<article class="opinion-card' +
-                (isRead(k) ? " is-read" : "") +
-                '" data-card-key="' +
-                esc(k) +
-                '">' +
-                metaHtml +
-                '<div class="opinion-bubble">' +
-                '<h3 class="opinion-title">' +
-                renderLinkedTitle(item.title, item.url, k) +
-                "</h3>" +
-                origTitleHtml +
-                '<div class="opinion-grid">' +
-                blocks +
-                "</div>" +
-                expandBtnHtml +
-                "</div></article>"
-              );
-            })
-            .join("");
-        }
-
-        var subLabel = windowLabel ? windowLabel + " 심층 분석" : "심층 분석";
+                : "") +
+              "</div></article>"
+            );
+          })
+          .join("");
         return (
-          '<section class="briefing-section" id="sec-opinion">' +
-          '<div class="section-header">' +
-          '<h2 class="section-title">사설·오피니언</h2>' +
-          '<span class="section-sub">' +
-          esc(subLabel) +
-          "</span>" +
-          "</div>" +
+          '<section class="briefing-section band band-opinion" id="sec-opinion"><h2 class="section-title">' +
+          pageNo +
+          '면 오피니언</h2><div class="opinion-list' +
+          (items.length === 1 ? " is-single" : "") +
+          '">' +
           bodyHtml +
-          "</section>"
+          "</div></section>"
         );
       }
 
@@ -2062,11 +1864,7 @@
         var day = archive[currentIdx];
 
         document.title = (day.display_date || day.date) + " · 매일 아침 브리핑";
-        var dateParts = /^(\d+년)\s*(\d+월\s*\d+일)\s*(.*)$/.exec(day.display_date || "");
-        document.getElementById("masthead-kicker").textContent = dateParts
-          ? [dateParts[1], dateParts[3]].filter(Boolean).join(" · ")
-          : "";
-        document.getElementById("masthead-date").textContent = dateParts ? dateParts[2] : day.display_date || day.date;
+        document.getElementById("masthead-date").textContent = day.display_date || day.date;
 
         var sec = day.sections || {};
         var breaking = sec.breaking || [];
@@ -2077,10 +1875,18 @@
 
         var newsTotal = breaking.length + domestic.length + international.length;
         var estMin = estimateReadMinutes(day);
-        var refLabel = (day.reference_time || "오전 06:30 한국시간 기준").replace(/\s*한국시간\s*/, " ");
-        var metaSpans = ["<span>" + esc(refLabel) + "</span>", "<span>기사 " + (newsTotal + deepdive.length + opinion.length) + "건</span>"];
-        metaSpans.push("<span>약 " + estMin + "분 읽기</span>");
-        document.getElementById("masthead-meta").innerHTML = metaSpans.join("");
+        var total = newsTotal + deepdive.length + opinion.length;
+        var issue = day.issue ? "제" + day.issue + "호" : "";
+        document.getElementById("masthead-meta").innerHTML =
+          '<span class="folio-short">' +
+          esc([issue, "약 " + estMin + "분"].filter(Boolean).join(", ")) +
+          '</span><span class="folio-wide">' +
+          esc([issue, "오전 6시 30분 마감"].filter(Boolean).join(", ")) +
+          '</span><span class="folio-wide">기사 ' +
+          total +
+          "건, 읽는 데 약 " +
+          estMin +
+          "분</span>";
 
         document.getElementById("prev-day").disabled = currentIdx >= archive.length - 1;
         document.getElementById("next-day").disabled = currentIdx <= 0;
@@ -2088,37 +1894,38 @@
         var visibleDefs = [];
         if (breaking.length > 0) visibleDefs.push({ id: "breaking", label: "속보", pillLabel: "속보", count: breaking.length, type: "news", items: breaking });
         if (domestic.length > 0) visibleDefs.push({ id: "domestic", label: "국내", pillLabel: "국내", count: domestic.length, type: "news", items: domestic });
-        if (international.length > 0) visibleDefs.push({ id: "international", label: "해외", pillLabel: "해외", count: international.length, type: "news", items: international });
+        if (international.length > 0) visibleDefs.push({ id: "international", label: "국제", pillLabel: "국제", count: international.length, type: "news", items: international });
         if (deepdive.length > 0) visibleDefs.push({ id: "deepdive", label: "심층취재", pillLabel: "심층", count: deepdive.length, type: "deepdive", items: deepdive });
         if (opinion.length > 0) visibleDefs.push({ id: "opinion", label: "사설·오피니언", pillLabel: "오피니언", count: opinion.length, type: "opinion", items: opinion });
 
         document.getElementById("section-pills").innerHTML = visibleDefs
-          .map(function (def) {
+          .map(function (def, i) {
             return (
               '<a class="pill" data-sec-id="' +
               def.id +
               '" href="#sec-' +
               def.id +
               '">' +
+              '<span class="pill-page">' +
+              (i + 1) +
+              "면 </span>" +
               esc(def.pillLabel) +
-              '<span class="pill-count">' +
-              def.count +
-              "</span></a>"
+              "</a>"
             );
           })
           .join("");
 
         var sectionHtmls = visibleDefs.map(function (def, i) {
-          if (def.type === "news") return renderNewsSection(day, def.id, def.label, def.items, i === 0);
-          if (def.type === "deepdive") return renderDeepdiveSection(day, def.items, day.deepdive_window);
-          return renderOpinionSection(day, def.items, day.opinion_window);
+          if (def.type === "news") return renderNewsSection(day, def.id, def.label, def.items, i === 0, i + 1);
+          if (def.type === "deepdive") return renderDeepdiveSection(day, def.items, i + 1);
+          return renderOpinionSection(day, def.items, i + 1);
         });
 
         /* Front page: key points + first news section (with the lead story) */
         var briefHtml = renderExecutiveBrief(day.executive_brief);
         var hasFront = briefHtml && visibleDefs.length > 0 && visibleDefs[0].type === "news";
         document.getElementById("briefing-main").innerHTML = hasFront
-          ? '<div class="front">' + briefHtml + sectionHtmls[0] + "</div>" + sectionHtmls.slice(1).join("")
+          ? '<div class="front">' + sectionHtmls[0] + briefHtml + "</div>" + sectionHtmls.slice(1).join("")
           : briefHtml + sectionHtmls.join("");
 
         try {
@@ -2148,7 +1955,7 @@
               (s.breaking || []).length +
               " · 국내 " +
               (s.domestic || []).length +
-              " · 해외 " +
+              " · 국제 " +
               (s.international || []).length +
               ((s.deepdive || []).length ? " · 심층 " + s.deepdive.length : "") +
               " · 오피니언 " +
@@ -2189,35 +1996,25 @@
           .sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
         if (!entries.length) {
           listEl.innerHTML =
-            '<div class="empty-state">아직 저장한 기사가 없습니다. 기사 우측 상단 ☆를 눌러 보관해 보세요.</div>';
+            '<div class="empty-state">아직 스크랩한 기사가 없습니다. 기사 아래 ‘스크랩’을 누르면 여기에 모입니다.</div>';
           return;
         }
         listEl.innerHTML = entries
           .map(function (bm) {
-            var metaLeft = [];
-            var srcText = formatSourceLabel(bm.source);
-            if (srcText) metaLeft.push('<span class="source-label">' + esc(srcText) + "</span>");
-            if (bm.date) metaLeft.push('<span class="badge badge-access">' + esc(bm.date) + "</span>");
-            if (bm.section) metaLeft.push('<span class="badge badge-access">' + esc(bm.section) + "</span>");
-            var origHtml = bm.original_title
-              ? '<div class="opinion-orig-title">' + esc(bm.original_title) + "</div>"
-              : "";
+            var parts = splitHeadline(bm.title);
+            var when = [bm.display_date || bm.date, bm.section].filter(Boolean).join(", ");
             return (
-              '<article class="bm-card' +
+              '<article class="story-card' +
               (isRead(bm.key) ? " is-read" : "") +
               '" data-card-key="' +
               esc(bm.key) +
-              '">' +
-              '<div class="bm-card-top"><div class="meta-badges">' +
-              metaLeft.join("") +
-              "</div>" +
-              renderBookmarkButton(bm.key) +
-              "</div>" +
-              '<h3 class="story-title">' +
-              renderLinkedTitle(bm.title, bm.url, bm.key) +
+              '"><h3 class="story-title jang">' +
+              renderLinkedTitle(parts.head, bm.url, bm.key) +
               "</h3>" +
-              origHtml +
+              (parts.deck ? '<p class="story-deck jang">' + noBreakDots(esc(parts.deck)) + "</p>" : "") +
+              (bm.original_title ? '<p class="orig-title">' + esc(bm.original_title) + "</p>" : "") +
               (bm.summary ? '<p class="story-summary">' + formatInlineBold(bm.summary) + "</p>" : "") +
+              renderCredit(bm, '<br><span>' + esc(when) + "</span>", renderBookmarkButton(bm.key)) +
               "</article>"
             );
           })
@@ -2283,10 +2080,10 @@
           var key = bmBtn.getAttribute("data-bm-key");
           if (bookmarks[key]) {
             delete bookmarks[key];
-            showToast("북마크에서 제거했습니다");
+            showToast("스크랩에서 뺐습니다");
           } else if (currentSnapshots[key]) {
             bookmarks[key] = currentSnapshots[key];
-            showToast("북마크에 저장했습니다");
+            showToast("스크랩했습니다");
           }
           writeJsonStorage(BM_KEY, bookmarks);
           updateBadgesAndCounters();
@@ -2294,7 +2091,8 @@
           document.querySelectorAll('[data-bm-key]').forEach(function (el) {
             if (el.getAttribute("data-bm-key") === key) {
               el.setAttribute("aria-pressed", saved ? "true" : "false");
-              el.innerHTML = starSvg(saved);
+              el.textContent = starSvg(saved);
+              el.setAttribute("aria-label", saved ? "스크랩 취소" : "이 기사 스크랩");
             }
           });
           if (activeTab === "bookmarks") renderBookmarksView();
