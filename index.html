@@ -24,21 +24,20 @@
       --ink: #1A1816;
       --ink-body: #34302C;
       --ink-secondary: #5B544C;
-      --ink-tertiary: #7C7368;
-      --border: #E5DCCD;
+      --ink-tertiary: #756C61;
+      --border: #E3DACB;
       --border-strong: #2A2521;
       --accent: #8B2635;
-      --accent-soft: #F6E9EB;
       --deep-accent: #1E425E;
-      --deep-soft: #EEF3F7;
+      --deep-soft: #EAEFF2;
+      --opinion-accent: #8F3A12;
+      --opinion-soft: #FFD8B8;
       --nav-bg: rgba(251, 247, 240, 0.94);
       --pos-fg: #1D6B42;
-      --pos-bg: #EBF5EE;
       --neg-fg: #A62C2B;
-      --neg-bg: #FCECEB;
       --access-fg: #665E55;
-      --access-bg: #EFE7D8;
       --font-scale: 1;
+      --page: 680px;
       --serif: "Noto Serif KR", Georgia, "AppleMyungjo", serif;
       --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     }
@@ -54,16 +53,14 @@
       --border: #312C27;
       --border-strong: #CFC4B4;
       --accent: #D97B86;
-      --accent-soft: #312023;
       --deep-accent: #83B4D9;
       --deep-soft: #1B2630;
+      --opinion-accent: #F0A67A;
+      --opinion-soft: #3D2616;
       --nav-bg: rgba(22, 20, 18, 0.94);
       --pos-fg: #68C490;
-      --pos-bg: #192E23;
       --neg-fg: #EE837E;
-      --neg-bg: #331D1D;
       --access-fg: #BEB4A7;
-      --access-bg: #2A2520;
     }
 
     * {
@@ -123,14 +120,14 @@
     }
 
     .app-topbar-inner {
-      max-width: 680px;
+      max-width: var(--page);
       margin: 0 auto;
-      height: 50px;
-      padding: 0 16px;
+      height: 52px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand-group {
@@ -162,39 +159,40 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
       flex: 0 0 auto;
+      margin-right: -8px;
     }
 
     .icon-btn {
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: none;
+      background: transparent;
       color: var(--ink-secondary);
       border-radius: 8px;
-      min-width: 34px;
-      height: 32px;
+      min-width: 40px;
+      height: 40px;
       padding: 0 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
       font-weight: 600;
       font-family: var(--sans);
       cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
+      transition: color 0.15s ease;
     }
 
     .icon-btn:hover {
-      border-color: var(--accent);
       color: var(--accent);
     }
 
     .icon-btn.is-accent {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
     }
 
     .icon-btn.is-spinning svg {
@@ -207,9 +205,9 @@
     }
 
     .page-shell {
-      max-width: 680px;
+      max-width: var(--page);
       margin: 0 auto;
-      padding: 4px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 20px calc(86px + env(safe-area-inset-bottom, 0px));
     }
 
     .app-view[hidden] {
@@ -218,52 +216,54 @@
 
     /* Masthead */
     .masthead {
-      padding: 16px 0 14px;
-      border-bottom: 2px solid var(--border-strong);
+      padding: 22px 0 16px;
     }
 
     .masthead-top {
       display: flex;
-      align-items: flex-start;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .masthead-kicker {
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--ink-tertiary);
-      letter-spacing: 0.03em;
+      display: block;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0;
+      line-height: 1.4;
       margin-bottom: 4px;
     }
 
     .masthead-date {
       font-family: var(--serif);
-      font-size: clamp(1.5rem, 5.2vw, 2.05rem);
+      font-size: clamp(2.3rem, 10.5vw, 3.4rem);
       font-weight: 900;
-      line-height: 1.22;
-      margin: 0 0 8px;
-      letter-spacing: -0.02em;
+      line-height: 1.12;
+      margin: 0;
+      letter-spacing: -0.035em;
       color: var(--ink);
+      white-space: nowrap;
     }
 
     .day-pager {
       display: flex;
-      gap: 6px;
       flex: 0 0 auto;
-      padding-top: 2px;
+      margin-right: -10px;
     }
 
     .pager-btn {
       appearance: none;
-      width: 34px;
-      height: 34px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
       color: var(--ink);
-      border-radius: 8px;
-      font-size: 1.05rem;
-      font-weight: 600;
+      font-size: 1.7rem;
+      font-weight: 400;
+      line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -271,38 +271,39 @@
     }
 
     .pager-btn:disabled {
-      opacity: 0.34;
+      opacity: 0.25;
       cursor: not-allowed;
     }
 
     .masthead-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 12px;
-      font-size: 0.79rem;
+      margin-top: 10px;
+      font-size: 0.82rem;
       color: var(--ink-secondary);
     }
 
     .masthead-meta span::before {
-      content: "• ";
-      color: var(--accent);
-      font-weight: 700;
+      content: "·";
+      margin: 0 7px;
+      color: var(--ink-tertiary);
     }
 
     .masthead-meta span:first-child::before {
-      content: "";
+      content: none;
     }
 
     /* Sticky section pills */
     .section-pills {
       position: sticky;
-      top: 50px;
+      top: 52px;
       z-index: 25;
       display: flex;
-      gap: 6px;
+      gap: 20px;
       overflow-x: auto;
-      padding: 9px 0;
       background: var(--bg);
+      box-shadow: -20px 0 0 var(--bg), 20px 0 0 var(--bg);
+      border-top: 2px solid var(--border-strong);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
       transition: top 0.22s ease;
@@ -319,44 +320,40 @@
     .pill {
       flex: 0 0 auto;
       display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      align-items: baseline;
+      gap: 4px;
+      padding: 10px 0 9px;
+      border-bottom: 2px solid transparent;
       color: var(--ink-secondary);
       text-decoration: none;
-      font-size: 0.79rem;
+      font-size: 0.9rem;
       font-weight: 600;
       white-space: nowrap;
-      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+      transition: color 0.15s ease;
     }
 
     .pill:hover {
-      border-color: var(--accent);
       color: var(--accent);
     }
 
     .pill.is-active {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #FFFFFF;
+      border-bottom-color: var(--accent);
+      color: var(--ink);
     }
 
     .pill-count {
-      font-size: 0.71rem;
+      font-size: 0.76rem;
       color: var(--ink-tertiary);
       font-weight: 500;
     }
 
     .pill.is-active .pill-count {
-      color: rgba(255, 255, 255, 0.84);
+      color: var(--accent);
     }
 
     /* Sections */
     .briefing-section {
-      margin-top: 24px;
+      margin-top: 40px;
       scroll-margin-top: 64px;
     }
 
@@ -364,28 +361,21 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1.5px solid var(--border-strong);
-      margin-bottom: 6px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border-strong);
     }
 
     .section-title {
-      font-family: var(--serif);
-      font-size: 1.18rem;
+      font-family: var(--sans);
+      font-size: 0.95rem;
       font-weight: 700;
       margin: 0;
       color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 7px;
     }
 
-    .section-num {
-      color: var(--accent);
-    }
 
     .section-sub {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--ink-tertiary);
     }
 
@@ -398,7 +388,7 @@
 
     /* Cards & Bookmark / Read states */
     .story-card {
-      padding: 16px 0;
+      padding: 20px 0;
       border-bottom: 1px solid var(--border);
       transition: opacity 0.2s ease;
     }
@@ -421,7 +411,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 2px 9px;
       min-width: 0;
     }
 
@@ -483,14 +473,12 @@
     .skim-expand-btn {
       display: none;
       appearance: none;
-      width: 100%;
-      margin-top: 12px;
-      padding: 7px 10px;
-      border: 1px dashed var(--border);
-      background: var(--bg);
+      margin-top: 14px;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
       color: var(--ink-secondary);
-      border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       font-weight: 600;
       font-family: var(--sans);
       cursor: pointer;
@@ -534,84 +522,82 @@
     }
 
     .source-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.01em;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
     }
 
     .badge {
       display: inline-block;
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-size: 0.71rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 600;
       line-height: 1.45;
     }
 
     .badge-pos {
       color: var(--pos-fg);
-      background: var(--pos-bg);
     }
 
     .badge-neg {
       color: var(--neg-fg);
-      background: var(--neg-bg);
     }
 
     .badge-access {
       color: var(--access-fg);
-      background: var(--access-bg);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .badge-followup {
-      color: #7A4B1E;
-      background: #F5EADB;
+      color: var(--accent);
     }
 
-    html[data-theme="dark"] .badge-followup {
-      color: #E6B57E;
-      background: #33271A;
-    }
 
     /* Executive brief */
     .exec-brief {
-      margin-top: 18px;
-      padding: 13px 16px;
-      background: var(--surface-muted);
-      border-left: 3px solid var(--accent);
-      border-radius: 4px;
+      margin-top: 26px;
     }
 
     .exec-brief-title {
-      font-size: 0.73rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin: 0 0 7px;
+      color: var(--ink);
+      margin: 0 0 4px;
     }
 
     .exec-brief-list {
       margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 5px;
-      font-size: 0.91rem;
-      line-height: 1.56;
+      padding: 0;
+      list-style: none;
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: -0.015em;
       color: var(--ink);
       word-break: keep-all;
     }
 
+    .exec-brief-list li {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      text-wrap: pretty;
+    }
+
+    .exec-brief-list li:last-child {
+      border-bottom: none;
+    }
+
     .story-title {
       font-family: var(--serif);
-      font-size: 1.11rem;
+      font-size: 1.16rem;
       font-weight: 700;
       line-height: 1.42;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       margin: 0 0 8px;
       color: var(--ink);
       word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: pretty;
     }
 
     .title-link {
@@ -632,93 +618,153 @@
       display: inline-block;
       margin-left: 5px;
       font-family: var(--sans);
-      font-size: 0.78em;
-      font-weight: 600;
+      font-size: 0.72em;
+      font-weight: 500;
       color: var(--ink-tertiary);
       vertical-align: 1px;
-      transition: color 0.15s ease, transform 0.15s ease;
+      transition: color 0.15s ease;
     }
 
     .title-link:hover .title-arrow {
       color: var(--accent);
-      transform: translate(1px, -1px);
     }
 
     .story-summary {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       color: var(--ink-body);
-      line-height: 1.72;
+      line-height: 1.74;
       word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* Lead story: first item of the day */
+    .story-card.is-lead {
+      padding: 18px 0 26px;
+    }
+
+    .is-lead .story-title {
+      font-size: clamp(1.62rem, 7.2vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.035em;
+      margin-bottom: 14px;
+    }
+
+    .is-lead .title-arrow {
+      font-size: 0.55em;
+    }
+
+    .is-lead .story-summary {
+      font-size: 1.04rem;
+      line-height: 1.78;
     }
 
     /* Opinion cards */
     .opinion-card {
-      margin-top: 15px;
-      padding: 17px 17px 15px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3.5px solid var(--accent);
-      border-radius: 6px;
+      padding: 18px 0 0;
     }
 
+
     .opinion-byline {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 500;
       color: var(--ink-secondary);
     }
 
     .opinion-byline strong {
-      color: var(--accent);
+      color: var(--opinion-accent);
+      font-weight: 700;
     }
 
     .opinion-title {
       font-family: var(--serif);
-      font-size: 1.11rem;
-      font-weight: 700;
-      line-height: 1.42;
-      margin: 0 0 13px;
+      font-size: clamp(1.36rem, 5.8vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.38;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
       color: var(--ink);
       word-break: keep-all;
+      text-wrap: pretty;
     }
 
     .opinion-orig-title {
-      font-size: 0.83rem;
+      font-size: 0.86rem;
       color: var(--ink-tertiary);
-      font-style: italic;
-      line-height: 1.45;
-      margin: -7px 0 11px;
+      line-height: 1.5;
+      margin: -6px 0 16px;
       word-break: normal;
+    }
+
+    .opinion-bubble {
+      position: relative;
+      margin: 20px -20px 0;
+      padding: 24px 20px 28px;
+      background: var(--opinion-soft);
+    }
+
+    .opinion-bubble::before {
+      content: "";
+      position: absolute;
+      top: -19px;
+      left: 24px;
+      width: 34px;
+      height: 20px;
+      background: inherit;
+      clip-path: polygon(0 100%, 8% 0, 100% 100%);
+    }
+
+    .opinion-bubble .opinion-orig-title {
+      color: var(--ink-secondary);
+    }
+
+    /* The author's main claim reads as the headline statement */
+    .opinion-block.is-claim .opinion-text {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.66;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    /* Section colours carry over to the tabs */
+    .pill.is-active[data-sec-id="deepdive"] {
+      border-bottom-color: var(--deep-accent);
+    }
+
+    .pill.is-active[data-sec-id="deepdive"] .pill-count {
+      color: var(--deep-accent);
+    }
+
+    .pill.is-active[data-sec-id="opinion"] {
+      border-bottom-color: var(--opinion-accent);
+    }
+
+    .pill.is-active[data-sec-id="opinion"] .pill-count {
+      color: var(--opinion-accent);
     }
 
     .opinion-grid {
       display: grid;
-      gap: 10px;
+      gap: 18px;
     }
 
-    .opinion-block {
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
 
-    .opinion-block:first-child {
-      padding-top: 0;
-      border-top: none;
-    }
 
     .opinion-label {
-      display: inline-block;
-      font-size: 0.75rem;
+      display: block;
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.02em;
-      margin-bottom: 2px;
+      color: var(--opinion-accent);
+      margin-bottom: 4px;
     }
 
     .opinion-text {
       margin: 0;
-      font-size: 0.94rem;
-      line-height: 1.72;
+      font-size: 0.96rem;
+      line-height: 1.76;
       color: var(--ink-body);
       word-break: keep-all;
     }
@@ -730,84 +776,62 @@
 
     /* Deep-dive cards */
     .deepdive-card {
-      margin-top: 15px;
-      padding: 18px 18px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--deep-accent);
-      border-left: 3.5px solid var(--deep-accent);
-      border-radius: 6px;
-    }
-
-    .deepdive-kicker {
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--deep-accent);
+      margin: 14px -20px 0;
+      padding: 22px 20px 26px;
       background: var(--deep-soft);
     }
 
+
     .deepdive-byline {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 500;
       color: var(--ink-secondary);
     }
 
     .deepdive-byline strong {
       color: var(--deep-accent);
+      font-weight: 700;
     }
 
     .deepdive-title {
       font-family: var(--serif);
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.44;
-      margin: 0 0 13px;
+      font-size: clamp(1.42rem, 6.2vw, 1.95rem);
+      font-weight: 900;
+      line-height: 1.36;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
       color: var(--ink);
       word-break: keep-all;
+      text-wrap: pretty;
     }
 
     .deepdive-grid {
       display: grid;
-      gap: 11px;
+      gap: 18px;
     }
 
-    .deepdive-block {
-      padding-top: 9px;
-      border-top: 1px dashed var(--border);
-    }
 
-    .deepdive-block:first-child {
-      padding-top: 0;
-      border-top: none;
-    }
 
     .deepdive-label {
-      display: inline-block;
-      font-size: 0.75rem;
+      display: block;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--deep-accent);
-      letter-spacing: 0.02em;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .deepdive-text {
       margin: 0;
-      font-size: 0.94rem;
-      line-height: 1.76;
+      font-size: 0.96rem;
+      line-height: 1.78;
       color: var(--ink-body);
       word-break: keep-all;
     }
 
     .deepdive-prose {
-      margin-top: 11px;
-      padding-top: 9px;
-      border-top: 1px dashed var(--border);
+      margin-top: 18px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
 
     .site-footer {
@@ -822,17 +846,17 @@
     /* Sub-view headers & cards (Archive, Bookmarks, Settings) */
     .subview-header {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      padding: 18px 0 12px;
+      padding: 22px 0 14px;
       border-bottom: 2px solid var(--border-strong);
-      margin-bottom: 14px;
     }
 
     .subview-title {
       font-family: var(--serif);
-      font-size: 1.32rem;
+      font-size: 1.7rem;
       font-weight: 900;
+      letter-spacing: -0.03em;
       margin: 0;
       color: var(--ink);
     }
@@ -842,31 +866,23 @@
       color: var(--ink-tertiary);
     }
 
-    .archive-list,
-    .bookmark-list,
-    .settings-list {
-      display: grid;
-      gap: 11px;
-    }
-
     .archive-item {
       appearance: none;
       width: 100%;
       text-align: left;
       font-family: var(--sans);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 15px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
       cursor: pointer;
       display: grid;
-      gap: 6px;
-      transition: border-color 0.15s ease;
+      gap: 5px;
     }
 
-    .archive-item:hover,
-    .archive-item.is-current {
-      border-color: var(--accent);
+    .archive-item:hover .archive-item-date,
+    .archive-item.is-current .archive-item-date {
+      color: var(--accent);
     }
 
     .archive-item-top {
@@ -878,15 +894,16 @@
 
     .archive-item-date {
       font-family: var(--serif);
-      font-size: 1.04rem;
+      font-size: 1.14rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
 
     .archive-item-counts {
-      font-size: 0.76rem;
+      font-size: 0.8rem;
       color: var(--ink-secondary);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .archive-item-preview {
@@ -896,15 +913,14 @@
       line-height: 1.5;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      word-break: keep-all;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
     .bm-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 15px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
     }
 
     .bm-card-top {
@@ -916,12 +932,10 @@
     }
 
     .setting-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 15px 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
       display: grid;
-      gap: 12px;
+      gap: 18px;
     }
 
     .setting-row {
@@ -1002,7 +1016,7 @@
     }
 
     .bottom-nav-inner {
-      max-width: 680px;
+      max-width: var(--page);
       margin: 0 auto;
       height: 58px;
       display: grid;
@@ -1083,10 +1097,168 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 480px) {
-      .opinion-card,
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Wide screens: newspaper front page */
+    @media (min-width: 960px) {
+      :root {
+        --page: 1080px;
+      }
+
+      .page-shell {
+        padding-bottom: 56px;
+      }
+
+      #view-archive,
+      #view-bookmarks,
+      #view-settings {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+
+      html.topbar-hidden .app-topbar {
+        transform: none;
+      }
+
+      html.topbar-hidden .section-pills {
+        top: 52px;
+      }
+
+      .briefing-section {
+        scroll-margin-top: 112px;
+      }
+
+      /* Tab bar moves into the top bar */
+      .bottom-nav {
+        top: 0;
+        bottom: auto;
+        height: 52px;
+        background: transparent;
+        border: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        pointer-events: none;
+      }
+
+      .bottom-nav-inner {
+        width: max-content;
+        height: 52px;
+        display: flex;
+        gap: 4px;
+      }
+
+      .nav-tab {
+        pointer-events: auto;
+        flex-direction: row;
+        padding: 0 14px;
+        font-size: 0.9rem;
+      }
+
+      .nav-tab svg {
+        display: none;
+      }
+
+      .nav-badge {
+        position: static;
+      }
+
+      .app-toast {
+        bottom: 32px;
+      }
+
+      .front {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 270px;
+        gap: 0 52px;
+        align-items: start;
+      }
+
+      .front .briefing-section {
+        grid-column: 1;
+        grid-row: 1;
+        margin-top: 30px;
+      }
+
+      .front .exec-brief {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 30px;
+        padding-top: 10px;
+        border-top: 2px solid var(--border-strong);
+      }
+
+      .story-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 44px;
+      }
+
+      .story-list > .is-wide {
+        grid-column: 1 / -1;
+      }
+
+      .story-card:not(.is-lead) .story-title {
+        font-size: 1.22rem;
+      }
+
       .deepdive-card {
-        padding: 15px 14px 14px;
+        margin: 14px 0 0;
+        padding: 34px 40px 40px;
+      }
+
+      .opinion-bubble {
+        margin: 20px 0 0;
+        padding: 34px 40px 40px;
+        border-radius: 14px;
+      }
+
+      .opinion-bubble::before {
+        left: 44px;
+      }
+
+      .opinion-block.is-claim {
+        grid-column: 1 / -1;
+        max-width: 760px;
+      }
+
+      .opinion-block.is-claim .opinion-text {
+        font-size: 1.24rem;
+      }
+
+      .opinion-card .opinion-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px 36px;
+      }
+
+      .deepdive-title,
+      .deepdive-card .opinion-orig-title,
+      .opinion-title {
+        max-width: 760px;
+      }
+
+      .deepdive-title {
+        font-size: 2.1rem;
+      }
+
+      .opinion-title {
+        font-size: 1.9rem;
+      }
+
+      .deepdive-grid,
+      .opinion-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 44px;
+        margin-top: 22px;
       }
     }
   </style>
@@ -1103,7 +1275,6 @@
         <span class="brand-title">매일 아침 브리핑</span>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="icon-btn is-accent" id="install-top-btn" hidden>앱 설치</button>
         <button type="button" class="icon-btn" id="skim-toggle" aria-pressed="false" title="제목만 빠르게 훑는 속독 모드">속독</button>
         <button type="button" class="icon-btn" id="refresh-btn" aria-label="최신 브리핑 새로고침" title="새로고침">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1121,6 +1292,7 @@
       <header class="masthead">
         <div class="masthead-top">
           <div>
+            <span class="masthead-kicker" id="masthead-kicker"></span>
             <h1 class="masthead-date" id="masthead-date">불러오는 중...</h1>
           </div>
           <div class="day-pager" aria-label="날짜 이동">
@@ -1521,7 +1693,7 @@
       }
 
       function formatInlineBold(str) {
-        return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
       }
 
       function renderBlockParagraphs(text, cls) {
@@ -1567,7 +1739,7 @@
           .join("");
         return (
           '<aside class="exec-brief" aria-label="오늘의 핵심 흐름">' +
-          '<div class="exec-brief-title">오늘의 핵심 흐름 · EXECUTIVE BRIEF</div>' +
+          '<div class="exec-brief-title">오늘의 핵심 흐름</div>' +
           '<ul class="exec-brief-list">' +
           itemsHtml +
           "</ul>" +
@@ -1591,13 +1763,17 @@
         };
       }
 
-      function renderNewsSection(day, id, numSymbol, label, items, subText) {
+      function renderNewsSection(day, id, label, items, hasLead) {
         var bodyHtml = "";
         if (!items || !items.length) {
           bodyHtml = '<div class="empty-state">선정 없음</div>';
         } else {
           bodyHtml = items
-            .map(function (item) {
+            .map(function (item, i) {
+              var isLead = hasLead && i === 0;
+              /* Keep two-column rows even: widen the lead, or the first item of an odd-sized list */
+              var restCount = hasLead ? items.length - 1 : items.length;
+              var isWide = isLead || (restCount % 2 === 1 && i === (hasLead ? items.length - 1 : 0));
               var k = itemKey(item, day.date, label);
               registerSnapshot(k, day, label, item, item.summary);
               var srcText = formatSourceLabel(item.source);
@@ -1621,6 +1797,8 @@
                 "</div></div>";
               return (
                 '<article class="story-card' +
+                (isLead ? " is-lead" : "") +
+                (isWide ? " is-wide" : "") +
                 (isRead(k) ? " is-read" : "") +
                 '" data-card-key="' +
                 esc(k) +
@@ -1643,21 +1821,18 @@
           id +
           '">' +
           '<div class="section-header">' +
-          '<h2 class="section-title"><span class="section-num">' +
-          esc(numSymbol) +
-          "</span> " +
+          '<h2 class="section-title">' +
           esc(label) +
           "</h2>" +
-          '<span class="section-sub">' +
-          esc(subText) +
-          "</span>" +
           "</div>" +
+          '<div class="story-list">' +
           bodyHtml +
+          "</div>" +
           "</section>"
         );
       }
 
-      function renderDeepdiveSection(day, items, numSymbol, windowLabel) {
+      function renderDeepdiveSection(day, items, windowLabel) {
         if (!Array.isArray(items) || !items.length) return "";
         var bodyHtml = items
           .map(function (item) {
@@ -1675,7 +1850,6 @@
             var accessHtml = renderAccessBadges(item.access_tags);
             var metaHtml =
               '<div class="deepdive-meta-top"><div class="meta-badges">' +
-              '<span class="deepdive-kicker">DEEP DIVE · 심층취재</span>' +
               bylineHtml +
               accessHtml +
               "</div>" +
@@ -1745,9 +1919,7 @@
         return (
           '<section class="briefing-section" id="sec-deepdive">' +
           '<div class="section-header">' +
-          '<h2 class="section-title"><span class="section-num">' +
-          esc(numSymbol || "④") +
-          "</span> 심층취재</h2>" +
+          '<h2 class="section-title">심층취재</h2>' +
           '<span class="section-sub">' +
           esc(subLabel) +
           "</span>" +
@@ -1757,7 +1929,7 @@
         );
       }
 
-      function renderOpinionSection(day, items, numSymbol, windowLabel) {
+      function renderOpinionSection(day, items, windowLabel) {
         var bodyHtml = "";
         if (!items || !items.length) {
           bodyHtml = '<div class="empty-state">선정 없음</div>';
@@ -1794,7 +1966,9 @@
               var blocks = blockPairs
                 .map(function (pair) {
                   return (
-                    '<div class="opinion-block">' +
+                    '<div class="opinion-block' +
+                    (pair[0] === "핵심 주장" ? " is-claim" : "") +
+                    '">' +
                     '<span class="opinion-label">' +
                     esc(pair[0]) +
                     "</span>" +
@@ -1818,6 +1992,7 @@
                 esc(k) +
                 '">' +
                 metaHtml +
+                '<div class="opinion-bubble">' +
                 '<h3 class="opinion-title">' +
                 renderLinkedTitle(item.title, item.url, k) +
                 "</h3>" +
@@ -1826,7 +2001,7 @@
                 blocks +
                 "</div>" +
                 expandBtnHtml +
-                "</article>"
+                "</div></article>"
               );
             })
             .join("");
@@ -1836,9 +2011,7 @@
         return (
           '<section class="briefing-section" id="sec-opinion">' +
           '<div class="section-header">' +
-          '<h2 class="section-title"><span class="section-num">' +
-          esc(numSymbol || "④") +
-          "</span> 사설·오피니언</h2>" +
+          '<h2 class="section-title">사설·오피니언</h2>' +
           '<span class="section-sub">' +
           esc(subLabel) +
           "</span>" +
@@ -1889,7 +2062,11 @@
         var day = archive[currentIdx];
 
         document.title = (day.display_date || day.date) + " · 매일 아침 브리핑";
-        document.getElementById("masthead-date").textContent = day.display_date || day.date;
+        var dateParts = /^(\d+년)\s*(\d+월\s*\d+일)\s*(.*)$/.exec(day.display_date || "");
+        document.getElementById("masthead-kicker").textContent = dateParts
+          ? [dateParts[1], dateParts[3]].filter(Boolean).join(" · ")
+          : "";
+        document.getElementById("masthead-date").textContent = dateParts ? dateParts[2] : day.display_date || day.date;
 
         var sec = day.sections || {};
         var breaking = sec.breaking || [];
@@ -1901,33 +2078,29 @@
         var newsTotal = breaking.length + domestic.length + international.length;
         var estMin = estimateReadMinutes(day);
         var refLabel = (day.reference_time || "오전 06:30 한국시간 기준").replace(/\s*한국시간\s*/, " ");
-        var metaSpans = ["<span>" + esc(refLabel) + "</span>", "<span>뉴스 " + newsTotal + "</span>"];
-        if (deepdive.length) metaSpans.push("<span>심층 " + deepdive.length + "</span>");
-        if (opinion.length) metaSpans.push("<span>오피니언 " + opinion.length + "</span>");
+        var metaSpans = ["<span>" + esc(refLabel) + "</span>", "<span>기사 " + (newsTotal + deepdive.length + opinion.length) + "건</span>"];
         metaSpans.push("<span>약 " + estMin + "분 읽기</span>");
         document.getElementById("masthead-meta").innerHTML = metaSpans.join("");
 
         document.getElementById("prev-day").disabled = currentIdx >= archive.length - 1;
         document.getElementById("next-day").disabled = currentIdx <= 0;
 
-        var numSyms = ["①", "②", "③", "④", "⑤"];
         var visibleDefs = [];
         if (breaking.length > 0) visibleDefs.push({ id: "breaking", label: "속보", pillLabel: "속보", count: breaking.length, type: "news", items: breaking });
         if (domestic.length > 0) visibleDefs.push({ id: "domestic", label: "국내", pillLabel: "국내", count: domestic.length, type: "news", items: domestic });
         if (international.length > 0) visibleDefs.push({ id: "international", label: "해외", pillLabel: "해외", count: international.length, type: "news", items: international });
-        if (deepdive.length > 0) visibleDefs.push({ id: "deepdive", label: "심층취재", pillLabel: "심층취재", count: deepdive.length, type: "deepdive", items: deepdive });
+        if (deepdive.length > 0) visibleDefs.push({ id: "deepdive", label: "심층취재", pillLabel: "심층", count: deepdive.length, type: "deepdive", items: deepdive });
         if (opinion.length > 0) visibleDefs.push({ id: "opinion", label: "사설·오피니언", pillLabel: "오피니언", count: opinion.length, type: "opinion", items: opinion });
 
         document.getElementById("section-pills").innerHTML = visibleDefs
-          .map(function (def, i) {
-            var num = numSyms[i] || "";
+          .map(function (def) {
             return (
               '<a class="pill" data-sec-id="' +
               def.id +
               '" href="#sec-' +
               def.id +
               '">' +
-              esc(num + " " + def.pillLabel) +
+              esc(def.pillLabel) +
               '<span class="pill-count">' +
               def.count +
               "</span></a>"
@@ -1935,17 +2108,18 @@
           })
           .join("");
 
-        var sectionsHtml = visibleDefs
-          .map(function (def, i) {
-            var num = numSyms[i] || "";
-            if (def.type === "news") return renderNewsSection(day, def.id, num, def.label, def.items, def.count + "건");
-            if (def.type === "deepdive") return renderDeepdiveSection(day, def.items, num, day.deepdive_window);
-            return renderOpinionSection(day, def.items, num, day.opinion_window);
-          })
-          .join("");
+        var sectionHtmls = visibleDefs.map(function (def, i) {
+          if (def.type === "news") return renderNewsSection(day, def.id, def.label, def.items, i === 0);
+          if (def.type === "deepdive") return renderDeepdiveSection(day, def.items, day.deepdive_window);
+          return renderOpinionSection(day, def.items, day.opinion_window);
+        });
 
-        document.getElementById("briefing-main").innerHTML =
-          renderExecutiveBrief(day.executive_brief) + sectionsHtml;
+        /* Front page: key points + first news section (with the lead story) */
+        var briefHtml = renderExecutiveBrief(day.executive_brief);
+        var hasFront = briefHtml && visibleDefs.length > 0 && visibleDefs[0].type === "news";
+        document.getElementById("briefing-main").innerHTML = hasFront
+          ? '<div class="front">' + briefHtml + sectionHtmls[0] + "</div>" + sectionHtmls.slice(1).join("")
+          : briefHtml + sectionHtmls.join("");
 
         try {
           var url = new URL(window.location.href);
@@ -1983,7 +2157,7 @@
               ? d.executive_brief[0].replace(/\*\*/g, "")
               : "";
             var tagHtml = i === currentIdx
-              ? '<span class="badge badge-pos">현재</span>'
+              ? '<span class="badge badge-followup">현재</span>'
               : i === 0
               ? '<span class="badge badge-access">최신</span>'
               : "";
@@ -2309,17 +2483,14 @@
         var isStandalone =
           (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
           Boolean(window.navigator.standalone);
-        var topBtn = document.getElementById("install-top-btn");
         var setBtn = document.getElementById("install-settings-btn");
         var guide = document.getElementById("install-guide-text");
         if (isStandalone) {
-          if (topBtn) topBtn.hidden = true;
           if (setBtn) setBtn.hidden = true;
           if (guide) guide.textContent = "✓ 현재 홈 화면 앱 모드로 실행 중입니다.";
           return;
         }
         var canPrompt = Boolean(deferredPrompt);
-        if (topBtn) topBtn.hidden = !canPrompt;
         if (setBtn) setBtn.hidden = !canPrompt;
       }
 
@@ -2345,7 +2516,6 @@
         updateInstallUI();
         showToast("NEWS 앱이 설치되었습니다");
       });
-      document.getElementById("install-top-btn").addEventListener("click", triggerInstall);
       document.getElementById("install-settings-btn").addEventListener("click", triggerInstall);
 
       var SKIM_KEY = "briefing_skim_v1";
