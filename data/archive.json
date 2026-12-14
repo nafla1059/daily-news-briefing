@@ -68,7 +68,24 @@
           "is_followup": false,
           "summary": "루이지애나주 연방 하원 결선투표 2석에서 공화당이 승리하며 2026년 미국 중간선거 하원 435석 전체 개표가 마무리됐다. 최종 의석은 **민주당 260석 대 공화당 175석**으로 확정돼 민주당이 상원(56 대 44)에 이어 **1992년 이후 최대 규모의 하원 다수당**을 차지했다.",
           "url": "https://www.bbc.co.uk/news/articles/cky86e85y1p2o",
-          "access_tags": []
+          "access_tags": [],
+          "figure": {
+            "type": "seats",
+            "title": "미국 하원 435석 최종 의석",
+            "items": [
+              {
+                "label": "민주당",
+                "text": "260",
+                "value": 260
+              },
+              {
+                "label": "공화당",
+                "text": "175",
+                "value": 175
+              }
+            ],
+            "note": ""
+          }
         }
       ],
       "deepdive": [
@@ -83,7 +100,44 @@
           "watch_points": "2027~2028년 AI 빅테크들의 천문학적 설비투자(Capex) 대비 실질 매출·생산성 입증 여부와 AI 투자등급 기업의 CDS 스프레드 추이, 주요국 기업 현장의 일일 업무 AI 도입률(10% 미만) 돌파 속도, 그리고 데이터센터 전력·용수 병목과 사이버 보안 위협에 대응하는 각국 규제·인프라 정책의 성패가 글로벌 성장 지속성을 가를 분기점이다.",
           "body_paragraphs": [],
           "url": "https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/adopting-artificial-intelligence-from-technological-promise-to-economic-gains_0eaa0e7c.html",
-          "access_tags": []
+          "access_tags": [],
+          "figures": [
+            {
+              "type": "bars",
+              "title": "세계 데이터센터 전력 소비 (TWh)",
+              "items": [
+                {
+                  "label": "2024년",
+                  "text": "415",
+                  "value": 415
+                },
+                {
+                  "label": "2030년",
+                  "text": "945",
+                  "value": 945
+                }
+              ],
+              "note": "2030년은 전망"
+            },
+            {
+              "type": "share",
+              "title": "생성형 AI 사용",
+              "items": [
+                {
+                  "label": "써 본 성인",
+                  "text": "60~75%",
+                  "value": 60,
+                  "high": 75.0
+                },
+                {
+                  "label": "업무에 매일 쓰는 비율",
+                  "text": "10% 미만",
+                  "value": 10
+                }
+              ],
+              "note": "OECD·G20 회원국 대부분의 범위"
+            }
+          ]
         }
       ],
       "opinion": [
@@ -227,7 +281,8 @@
           "access_tags": [
             "구독 필요",
             "공개 정보 기반"
-          ]
+          ],
+          "figures": []
         }
       ],
       "opinion": [
@@ -398,7 +453,8 @@
           "watch_points": "중국 정부가 지난 5월 도입한 IIT 규제 강화 조치가 실제 임상 안전성과 데이터 투명성을 서구 규제기관(FDA·EMA) 수준으로 끌어올릴 수 있는지가 핵심 분기점이다. 아울러 미국·유럽 규제 당국의 중국 단독 임상 데이터(중국 기업 임상의 88%가 중국 내 단독 수행) 승인 기준 변화와 EU의 임상 데이터 규제 완화 여부, 중국발 ADC·세포치료제 기술이전 흐름이 2027년 글로벌 제약 M&A 판도를 어떻게 재편할지 주목할 필요가 있다.",
           "body_paragraphs": [],
           "url": "https://www.nature.com/articles/d41586-026-03918-y",
-          "access_tags": []
+          "access_tags": [],
+          "figures": []
         }
       ],
       "opinion": [
@@ -539,7 +595,8 @@
           "watch_points": "보고서의 2028년 저이민·고이민 시나리오 간 순이민 격차(140만 명) 가운데 임시비자(약 70만 명)와 영주권(약 21만 명) 등 합법 이민 통로가 단속·추방(약 67만 명) 못지않게 큰 변수로 작용한다. 향후 미 국무부 비자 발급 실적과 노동통계국(BLS) 월간 고용지표가 연준 금리 경로에 미치는 영향, 그리고 신규 이민자의 경제활동참가율 상승 시차를 감안할 때 향후 정책이 완화되더라도 노동공급 회복이 얼마나 지연될지가 핵심 분기점이다.",
           "body_paragraphs": [],
           "url": "https://www.brookings.edu/articles/macroeconomic-implications-of-immigration-flows-2025-2028-december-2026-update/",
-          "access_tags": []
+          "access_tags": [],
+          "figures": []
         }
       ],
       "opinion": [
@@ -683,7 +740,8 @@
           "watch_points": "이번 주 예정된 미 연준(FOMC)의 통화정책 결정과 2027년 금리 경로가 AI 회사채·하이일드 스프레드 확대 속도를 가를 첫 분기점이다. 아울러 주요 하이퍼스케일러의 분기별 잉여현금흐름(FCF) 추이, 데이터센터 프로젝트 채권 및 AI 정크본드 발행 재개에 대한 채권시장 소화력, 그리고 내년도 선진국 재정적자·국채 입찰 수요 변화를 함께 주시해야 한다.",
           "body_paragraphs": [],
           "url": "https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets",
-          "access_tags": []
+          "access_tags": [],
+          "figures": []
         }
       ],
       "opinion": [
