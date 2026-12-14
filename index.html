@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NEWS" />
-  <title>매일 아침 브리핑</title>
+  <title>뉴스</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -231,9 +231,10 @@
     .nameplate h1 {
       font-family: var(--serif);
       font-weight: 800;
-      font-size: clamp(36px, 11.6vw, 72px);
-      line-height: 1.16;
-      letter-spacing: -0.03em;
+      font-size: clamp(56px, 17vw, 84px);
+      line-height: 1.08;
+      letter-spacing: 0.06em;
+      margin-right: -0.06em;
       white-space: nowrap;
     }
 
@@ -624,12 +625,18 @@
       display: inline-flex;
       align-items: center;
       height: 44px;
-      margin-right: 12px;
-      font-size: 0.75rem;
+      margin-right: 6px;
+    }
+
+    html.skim-mode .skim-chevron::after {
+      content: "펼치기";
+    }
+
+    html.skim-mode .story-card.is-expanded .skim-chevron::after {
+      content: "접기";
     }
 
     html.skim-mode .story-card.is-expanded .skim-chevron {
-      transform: rotate(180deg);
       color: var(--accent);
     }
 
@@ -934,7 +941,7 @@
       }
 
       .nameplate h1 {
-        font-size: clamp(64px, 7.2vw, 92px);
+        font-size: 104px;
       }
 
       .folio {
@@ -1014,8 +1021,6 @@
 
       .story-list[data-cols="1"] { --cols: 1; }
       .story-list[data-cols="2"] { --cols: 2; }
-      .story-list[data-cols="3"] { --cols: 3; }
-      .story-list[data-cols="4"] { --cols: 4; }
 
       .story-list > .story-card {
         border-top: none;
@@ -1031,8 +1036,51 @@
         font-size: 1.5rem;
       }
 
+      /* Wider columns need less narrowing: ease 장체 from 90% to 95% */
+      .story-list[data-cols="2"] .story-card:not(.is-lead) > .jang {
+        width: 105.3%;
+        transform: scaleX(0.95);
+      }
+
       .story-list[data-cols="2"] .story-card .story-title {
-        font-size: 1.85rem;
+        font-size: 1.9rem;
+        line-height: 1.28;
+      }
+
+      .story-list[data-cols="2"] .story-card .story-deck {
+        font-size: 1.2rem;
+      }
+
+      /* Text runs flush to the section rule on both sides; the column rule is unbroken */
+      .briefing-section:not(.is-front) .story-list {
+        margin-right: -22px;
+        row-gap: 0;
+      }
+
+      .briefing-section:not(.is-front) .story-card {
+        padding-bottom: 18px;
+      }
+
+      /* Hairline between rows, stopping short of the column rule */
+      .story-list > .story-card {
+        position: relative;
+      }
+
+      .story-list:not(.has-wide) > .story-card:nth-child(n+3)::before,
+      .story-list.has-wide > .story-card:nth-child(n+2)::before {
+        content: "";
+        position: absolute;
+        inset: 0 22px auto;
+        border-top: 1px solid var(--border);
+      }
+
+      .story-list:not(.has-wide) > .story-card:nth-child(n+3),
+      .story-list.has-wide > .story-card:nth-child(n+2) {
+        padding-top: 24px;
+      }
+
+      .front .story-list > .story-card::before {
+        display: none;
       }
 
       .story-list[data-cols="1"] .story-card .story-title,
@@ -1150,14 +1198,12 @@
     }
 
     @media (min-width: 960px) and (max-width: 1139px) {
-      .story-list[data-cols="4"] { --cols: 2; }
-
       .nameplate {
         padding: 0 12px;
       }
 
       .nameplate h1 {
-        font-size: 62px;
+        font-size: 92px;
       }
 
       .folio {
@@ -1197,7 +1243,7 @@
       <header class="masthead">
         <div class="nameplate">
           <svg width="132" height="40" viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 38h128M44 38a22 22 0 0 1 44 0M66 10V2M50 14l-4-7M82 14l4-7M38 24l-8-5M94 24l8-5M33 33l-12-2M99 33l12-2M52 38a14 14 0 0 1 28 0"/></svg>
-          <h1>매일 아침 브리핑</h1>
+          <h1>뉴스</h1>
         </div>
         <div class="folio folio-date">
           <button type="button" class="pager-btn" id="prev-day" aria-label="이전 날짜">‹</button>
@@ -1663,8 +1709,8 @@
       function renderNewsSection(day, id, label, items, isFront, pageNo) {
         var rest = isFront ? items.length - 1 : items.length;
         /* Columns on wide screens; an odd story out runs across the full width */
-        var cols = isFront ? Math.min(2, Math.max(1, rest)) : { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 3, 7: 3, 8: 4, 9: 3, 10: 3 }[rest] || 3;
-        var hasWide = rest > cols && rest % cols === 1;
+        var cols = rest === 1 ? 1 : 2;
+        var hasWide = rest > 1 && rest % 2 === 1;
         var bodyHtml = items
           .map(function (item, i) {
             var isLead = isFront && i === 0;
@@ -1691,7 +1737,7 @@
               '<p class="story-summary">' +
               formatInlineBold(item.summary) +
               "</p>" +
-              renderCredit(item, badges, '<span class="skim-chevron" aria-hidden="true">▾</span>' + renderBookmarkButton(k)) +
+              renderCredit(item, badges, '<span class="skim-chevron" aria-hidden="true"></span>' + renderBookmarkButton(k)) +
               "</article>"
             );
           })
@@ -1705,7 +1751,9 @@
           pageNo +
           "면 " +
           esc(label) +
-          '</h2><div class="story-clip"><div class="story-list" data-cols="' +
+          '</h2><div class="story-clip"><div class="story-list' +
+          (hasWide ? " has-wide" : "") +
+          '" data-cols="' +
           cols +
           '">' +
           bodyHtml +
@@ -1863,7 +1911,7 @@
         currentIdx = Math.max(0, Math.min(archive.length - 1, idx));
         var day = archive[currentIdx];
 
-        document.title = (day.display_date || day.date) + " · 매일 아침 브리핑";
+        document.title = (day.display_date || day.date) + " 뉴스";
         document.getElementById("masthead-date").textContent = day.display_date || day.date;
 
         var sec = day.sections || {};
