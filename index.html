@@ -1913,10 +1913,10 @@
         var numSyms = ["①", "②", "③", "④", "⑤"];
         var visibleDefs = [];
         if (breaking.length > 0) visibleDefs.push({ id: "breaking", label: "속보", pillLabel: "속보", count: breaking.length, type: "news", items: breaking });
-        visibleDefs.push({ id: "domestic", label: "국내", pillLabel: "국내", count: domestic.length, type: "news", items: domestic });
-        visibleDefs.push({ id: "international", label: "해외", pillLabel: "해외", count: international.length, type: "news", items: international });
+        if (domestic.length > 0) visibleDefs.push({ id: "domestic", label: "국내", pillLabel: "국내", count: domestic.length, type: "news", items: domestic });
+        if (international.length > 0) visibleDefs.push({ id: "international", label: "해외", pillLabel: "해외", count: international.length, type: "news", items: international });
         if (deepdive.length > 0) visibleDefs.push({ id: "deepdive", label: "심층취재", pillLabel: "심층취재", count: deepdive.length, type: "deepdive", items: deepdive });
-        visibleDefs.push({ id: "opinion", label: "사설·오피니언", pillLabel: "오피니언", count: opinion.length, type: "opinion", items: opinion });
+        if (opinion.length > 0) visibleDefs.push({ id: "opinion", label: "사설·오피니언", pillLabel: "오피니언", count: opinion.length, type: "opinion", items: opinion });
 
         document.getElementById("section-pills").innerHTML = visibleDefs
           .map(function (def, i) {
