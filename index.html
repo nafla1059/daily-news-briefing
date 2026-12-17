@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#FFFFFF" id="theme-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1541,7 +1544,7 @@
       <main id="briefing-main"></main>
 
       <footer class="site-footer" id="site-footer">
-        매일 오전 06:30(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7일 보관
+        매일 오전 06:30(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7호 보관
       </footer>
     </section>
 
@@ -1629,12 +1632,11 @@
 
   <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/archive.js"></script>
   <script>
     (function () {
       "use strict";
 
-      var archive = Array.isArray(window.__BRIEFING_ARCHIVE__) ? window.__BRIEFING_ARCHIVE__ : [];
+      var archive = [];
       var currentIdx = 0;
       var activeTab = "today";
       var currentSnapshots = {};
@@ -2413,7 +2415,7 @@
       function renderArchiveView() {
         var listEl = document.getElementById("archive-list");
         var countSub = document.getElementById("archive-count-sub");
-        if (countSub) countSub.textContent = archive.length + "일 보관";
+        if (countSub) countSub.textContent = archive.length + "호 보관";
         if (!archive.length) {
           listEl.innerHTML = '<div class="empty-state">아직 보관된 브리핑이 없습니다.</div>';
           return;
@@ -2706,6 +2708,18 @@
         }
       }, { passive: true });
 
+      function resolveInitialIndex() {
+        var startIdx = 0;
+        try {
+          var qDate = new URLSearchParams(window.location.search).get("date");
+          if (qDate) {
+            var found = archive.findIndex(function (d) { return d.date === qDate; });
+            if (found >= 0) startIdx = found;
+          }
+        } catch (e) {}
+        return startIdx;
+      }
+
       function fetchLatestArchive(manual) {
         if (window.location.protocol === "file:") {
           if (manual) showToast("로컬 파일 모드입니다");
@@ -2717,7 +2731,9 @@
           swRegistration.update().catch(function () {});
         }
         var keepDate = archive[currentIdx] ? archive[currentIdx].date : "";
-        fetch("./data/archive.json", { cache: "no-cache" })
+        var hadArchive = archive.length > 0;
+        var fetchUrl = manual ? "./data/archive.json?_=" + Date.now() : "./data/archive.json";
+        fetch(fetchUrl, { cache: "no-cache" })
           .then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
             return r.json();
@@ -2726,16 +2742,23 @@
             if (Array.isArray(data) && data.length) {
               archive = data;
               var nextIdx = 0;
-              if (keepDate && !manual) {
-                var found = archive.findIndex(function (d) { return d.date === keepDate; });
-                if (found >= 0) nextIdx = found;
+              if (!manual) {
+                if (keepDate) {
+                  var found = archive.findIndex(function (d) { return d.date === keepDate; });
+                  if (found >= 0) nextIdx = found;
+                } else {
+                  nextIdx = resolveInitialIndex();
+                }
               }
               renderDay(nextIdx);
               if (activeTab === "archive") renderArchiveView();
               if (manual) showToast("최신 브리핑으로 업데이트했습니다");
+            } else if (!hadArchive) {
+              renderDay(0);
             }
           })
           .catch(function () {
+            if (!hadArchive) renderDay(0);
             if (manual) showToast("오프라인 상태입니다 (저장된 브리핑 표시 중)");
           })
           .finally(function () {
@@ -2812,20 +2835,25 @@
       });
 
       function initApp() {
-        var startIdx = 0;
-        try {
-          var qDate = new URLSearchParams(window.location.search).get("date");
-          if (qDate) {
-            var found = archive.findIndex(function (d) { return d.date === qDate; });
-            if (found >= 0) startIdx = found;
-          }
-        } catch (e) {}
-
         applySkimMode(skimMode, false);
         updateBadgesAndCounters();
         updateInstallUI();
-        renderDay(startIdx);
-        fetchLatestArchive(false);
+
+        if (window.location.protocol === "file:") {
+          var script = document.createElement("script");
+          script.src = "./data/archive.js";
+          script.onload = function () {
+            archive = Array.isArray(window.__BRIEFING_ARCHIVE__) ? window.__BRIEFING_ARCHIVE__ : [];
+            renderDay(resolveInitialIndex());
+          };
+          script.onerror = function () {
+            renderDay(0);
+          };
+          document.body.appendChild(script);
+        } else {
+          fetchLatestArchive(false);
+        }
+
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(balanceFront);
       }
 

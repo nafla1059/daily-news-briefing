@@ -1,4 +1,4 @@
-const CACHE_NAME = "morning-briefing-pwa-v7";
+const CACHE_NAME = "morning-briefing-pwa-03cb21a1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/") ||
     url.pathname.endsWith("/index.html") ||
     url.pathname.endsWith("/data/archive.json") ||
-    url.pathname.endsWith("/data/archive.js");
+    url.pathname.endsWith("/data/meta.json");
 
   if (isNetworkFirst) {
     event.respondWith(
