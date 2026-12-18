@@ -1,4 +1,4 @@
-const CACHE_NAME = "morning-briefing-pwa-a22c9cc0";
+const CACHE_NAME = "morning-briefing-pwa-f115cc36";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

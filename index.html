@@ -1544,7 +1544,7 @@
       <main id="briefing-main"></main>
 
       <footer class="site-footer" id="site-footer">
-        매일 오전 06:30(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7호 보관
+        매일 오전 07:30(Asia/Seoul) 자동 수집·검증 브리핑 · 웹 최근 7호 보관
       </footer>
     </section>
 
@@ -2372,11 +2372,15 @@
         var estMin = estimateReadMinutes(day);
         var total = newsTotal + deepdive.length + opinion.length;
         var issue = day.issue ? "제" + day.issue + "호" : "";
+        var deadlineMatch = (day.reference_time || "").match(/(오전|오후)\s*0?(\d{1,2}):(\d{2})/);
+        var deadlineLabel = deadlineMatch
+          ? deadlineMatch[1] + " " + parseInt(deadlineMatch[2], 10) + "시" + (deadlineMatch[3] !== "00" ? " " + parseInt(deadlineMatch[3], 10) + "분" : "") + " 마감"
+          : "오전 7시 30분 마감";
         document.getElementById("masthead-meta").innerHTML =
           '<span class="folio-short">' +
           esc([issue, "약 " + estMin + "분"].filter(Boolean).join(", ")) +
           '</span><span class="folio-wide">' +
-          esc([issue, "오전 6시 30분 마감"].filter(Boolean).join(", ")) +
+          esc([issue, deadlineLabel].filter(Boolean).join(", ")) +
           '</span><span class="folio-wide">기사 ' +
           total +
           "건, 읽는 데 약 " +
