@@ -1606,6 +1606,16 @@
             </div>
             <button type="button" class="ctrl-btn" id="clear-read-btn">초기화</button>
           </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">스크랩 옮기기</div>
+              <div class="setting-desc">한쪽 앱에서 복사하고, 다른 앱에서 붙여넣습니다</div>
+            </div>
+            <div class="ctrl-group">
+              <button type="button" class="ctrl-btn" id="bm-copy-btn">복사</button>
+              <button type="button" class="ctrl-btn" id="bm-paste-btn">붙여넣기</button>
+            </div>
+          </div>
         </div>
 
         <div class="setting-card">
@@ -1826,6 +1836,43 @@
         renderBookmarksView();
         renderDay(currentIdx);
         showToast("스크랩을 모두 비웠습니다");
+      });
+
+      /* Scraps live in each app's own storage: carry them over by clipboard */
+      document.getElementById("bm-copy-btn").addEventListener("click", function () {
+        var count = Object.keys(bookmarks || {}).length;
+        if (!count) return showToast("복사할 스크랩이 없습니다");
+        var data = JSON.stringify({ kind: "news-scraps", version: 1, bookmarks: bookmarks, read: readMap });
+        navigator.clipboard.writeText(data).then(
+          function () { showToast("스크랩 " + count + "건을 복사했습니다"); },
+          function () { showToast("복사하지 못했습니다"); }
+        );
+      });
+
+      document.getElementById("bm-paste-btn").addEventListener("click", function () {
+        navigator.clipboard.readText().then(
+          function (raw) {
+            var data = null;
+            try { data = JSON.parse(raw); } catch (e) {}
+            if (!data || data.kind !== "news-scraps" || !data.bookmarks || typeof data.bookmarks !== "object") {
+              return showToast("복사한 스크랩을 찾지 못했습니다");
+            }
+            var added = 0;
+            Object.keys(data.bookmarks).forEach(function (k) {
+              var bm = data.bookmarks[k];
+              if (!bm || typeof bm !== "object" || !bm.title || bookmarks[k]) return;
+              bookmarks[k] = Object.assign({}, bm, { key: k });
+              added += 1;
+            });
+            Object.keys(data.read && typeof data.read === "object" ? data.read : {}).forEach(function (k) { readMap[k] = 1; });
+            writeJsonStorage(BM_KEY, bookmarks);
+            writeJsonStorage(READ_KEY, readMap);
+            updateBadgesAndCounters();
+            renderDay(currentIdx);
+            showToast(added ? "스크랩 " + added + "건을 가져왔습니다" : "새로 가져올 스크랩이 없습니다");
+          },
+          function () { showToast("붙여넣기가 허용되지 않았습니다"); }
+        );
       });
 
       var SOURCE_NAMES = {
