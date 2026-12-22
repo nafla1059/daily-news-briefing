@@ -1101,6 +1101,10 @@
       white-space: nowrap;
     }
 
+    .app-toast.is-visible + .resume-bar {
+      margin-bottom: 52px;
+    }
+
     .resume-bar[hidden] {
       display: none;
     }
@@ -2745,7 +2749,7 @@
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
         window.scrollTo({ top: 0, behavior: "instant" });
-        if (tab === "today" && todayPlace && !fromTop) goToPlace(todayPlace);
+        if (tab === "today" && !fromTop && !(todayPlace && goToPlace(todayPlace))) resumePlace();
         lastScrollY = window.scrollY;
         updateScrollProgress();
         if (tab === "today") updateActiveSectionPill();
