@@ -830,15 +830,19 @@
       margin-right: 12px;
     }
 
-    html.skim-mode .skim-chevron::before {
-      content: "펼치기";
+    .skim-chevron {
+      padding: 0;
+      border: none;
+      background: none;
+      font-size: inherit;
+      color: inherit;
     }
 
-    html.skim-mode .story-card.is-expanded .skim-chevron::before {
-      content: "접기";
+    .skim-chevron:hover {
+      color: var(--accent);
     }
 
-    html.skim-mode #briefing-main .story-card {
+    html.skim-mode #briefing-main .story-card:not(.is-expanded) {
       cursor: pointer;
     }
 
@@ -2188,7 +2192,7 @@
           '<h3 class="story-title jang">' + renderLinkedTitle(parts.head, item.url, k) + "</h3>" +
           (parts.deck ? '<p class="story-deck">' + noBreakDots(esc(parts.deck)) + "</p>" : "") +
           '</div><div class="story-body"><p class="story-summary">' + formatInlineBold(item.summary) + "</p>" +
-          renderCredit(item, badges, '<span class="skim-chevron" aria-hidden="true"></span>' + renderBookmarkButton(k)) +
+          renderCredit(item, badges, '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>' + renderBookmarkButton(k)) +
           "</div></article>"
         );
       }
@@ -2651,10 +2655,19 @@
           return;
         }
 
-        if (skimMode && !e.target.closest("a, button")) {
+        /* A closed story opens from anywhere on it; an open one closes only with "접기",
+           so that dragging over the summary or just missing 스크랩 does not hide it */
+        if (skimMode) {
+          var skimBtn = e.target.closest(".skim-chevron");
           var storyCard = e.target.closest("#briefing-main .story-card");
-          if (storyCard) {
-            storyCard.classList.toggle("is-expanded");
+          if (!storyCard || (!skimBtn && e.target.closest("a, button"))) return;
+          var isOpen = storyCard.classList.contains("is-expanded");
+          var picking = window.getSelection && !window.getSelection().isCollapsed;
+          if (skimBtn || (!isOpen && !picking)) {
+            storyCard.classList.toggle("is-expanded", !isOpen);
+            var control = storyCard.querySelector(".skim-chevron");
+            control.textContent = isOpen ? "펼치기" : "접기";
+            control.setAttribute("aria-expanded", isOpen ? "false" : "true");
           }
         }
       });
