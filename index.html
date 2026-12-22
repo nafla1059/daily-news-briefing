@@ -770,6 +770,10 @@
       margin-top: 20px;
     }
 
+    .band .body-text + .body-text {
+      margin-top: 0.65em;
+    }
+
     .deepdive-label,
     .opinion-label {
       font-size: 1rem;
@@ -1956,6 +1960,8 @@
       function splitIntoParagraphs(text) {
         var clean = String(text || "").trim();
         if (!clean) return [];
+        /* The writer's own paragraph breaks come first */
+        if (/\n\s*\n/.test(clean)) return clean.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (clean.length < 170) return [clean];
         var sentences = clean
           .replace(/([.!?])\s+(?=[가-힣"'‘“(A-Z])/g, "$1\n")
@@ -1964,10 +1970,12 @@
           .filter(Boolean);
         if (sentences.length <= 2) return [clean];
         var paras = [];
-        for (var i = 0; i < sentences.length; i += 2) {
-          var chunk = sentences[i] + (sentences[i + 1] ? " " + sentences[i + 1] : "");
-          paras.push(chunk);
-        }
+        var chunk = "";
+        sentences.forEach(function (s) {
+          chunk += (chunk ? " " : "") + s;
+          if (chunk.length >= 230) { paras.push(chunk); chunk = ""; }
+        });
+        if (chunk) paras.push(chunk);
         if (paras.length > 1 && paras[paras.length - 1].length < 55) {
           var tail = paras.pop();
           paras[paras.length - 1] += " " + tail;
@@ -2225,7 +2233,7 @@
           );
         });
         deepdive.forEach(function (item) {
-          var lead = String(item.context || (item.body_paragraphs || [])[0] || "");
+          var lead = String(item.context || (item.body_paragraphs || [])[0] || "").replace(/\s+/g, " ");
           var stop = lead.indexOf("다. ", 60);
           var opening = stop > 0 ? lead.slice(0, stop + 2) : lead;
           out.push(
