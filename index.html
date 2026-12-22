@@ -47,7 +47,7 @@
       --font-scale: 1;
       --page: 680px;
       --gutter: 20px;
-      --serif: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+      --serif: "Nanum Myeongjo", Baskerville, "Times New Roman", "AppleMyungjo", "Batang", serif;
       --sans: "Gothic A1", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     }
 
@@ -138,7 +138,6 @@
       line-height: 1.7;
       letter-spacing: -0.04em;
       color: var(--ink-body);
-      text-wrap: pretty;
       overflow-wrap: break-word;
     }
 
@@ -290,7 +289,8 @@
       gap: 24px;
       overflow-x: auto;
       background: var(--bg);
-      box-shadow: calc(var(--gutter) * -1) 0 0 var(--bg), var(--gutter) 0 0 var(--bg);
+      box-shadow: 0 0 0 100vmax var(--bg);
+      clip-path: inset(0 -100vmax);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
     }
@@ -774,6 +774,12 @@
       margin-top: 0.65em;
     }
 
+    .band .body-text,
+    .opinion-claim {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
     .deepdive-label,
     .opinion-label {
       font-size: 1rem;
@@ -818,7 +824,6 @@
       font-size: 1.12rem;
       line-height: 1.7;
       letter-spacing: -0.05em;
-      text-wrap: pretty;
     }
 
     /* Skim mode */
@@ -852,8 +857,7 @@
 
     html.skim-mode #briefing-main .story-card:not(.is-expanded) .story-summary,
     html.skim-mode .rail-teaser .story-summary,
-    html.skim-mode .deepdive-card:not(.is-expanded) .deepdive-rest,
-    html.skim-mode .opinion-card:not(.is-expanded) .opinion-rest > .opinion-col {
+    html.skim-mode .long-card:not(.is-expanded) .long-rest {
       display: none;
     }
 
@@ -952,6 +956,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+    }
+
+    .setting-row > :first-child {
+      flex: 1 1 7rem;
+      min-width: 0;
+    }
+
+    .setting-row:has(.ctrl-group) {
+      flex-wrap: wrap;
     }
 
     .setting-label {
@@ -1071,6 +1084,39 @@
       transform: translate(-50%, 0);
     }
 
+    .resume-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      padding-left: 16px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .resume-bar[hidden] {
+      display: none;
+    }
+
+    .resume-bar button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: none;
+      background: none;
+      color: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * {
         transition: none !important;
@@ -1118,7 +1164,8 @@
         padding: 0;
       }
 
-      .app-toast {
+      .app-toast,
+      .resume-bar {
         bottom: 32px;
       }
 
@@ -1413,11 +1460,56 @@
         padding: 18px 0 48px;
       }
 
-      .deepdive-card,
-      .is-single .opinion-card {
+      .long-card {
         display: grid;
-        grid-template-columns: minmax(0, 30fr) minmax(0, 62fr);
-        gap: 40px;
+        grid-template-columns: minmax(220px, 1fr) minmax(0, 660px);
+        column-gap: 64px;
+        align-items: start;
+      }
+
+      /* "top" is set from the height of the block, so a tall one can still be read to its end */
+      .long-head {
+        position: sticky;
+        top: 72px;
+      }
+
+      .long-head .figure {
+        max-width: 400px;
+        container-type: inline-size;
+      }
+
+      /* In a narrow title column each label sits above its bar */
+      @container (max-width: 300px) {
+        .long-head .fig-bars dl {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+
+        .long-head .fig-bars dt {
+          max-width: none;
+        }
+
+        .long-head .fig-bars dd + dt {
+          margin-top: 8px;
+        }
+      }
+
+      .long-body > :first-child {
+        margin-top: 10px;
+      }
+
+      .long-body .body-text {
+        font-size: 1.12rem;
+        line-height: 1.82;
+      }
+
+      .long-body .opinion-claim {
+        font-size: 1.24rem;
+      }
+
+      .opinion-card + .opinion-card {
+        margin-top: 44px;
+        padding-top: 30px;
       }
 
       .band .deepdive-title,
@@ -1430,49 +1522,6 @@
         margin-top: 2px;
       }
 
-      .deepdive-rest,
-      .is-single .opinion-rest {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 36px;
-        align-content: start;
-      }
-
-      .deepdive-rest.is-prose {
-        display: block;
-        columns: 2;
-        column-gap: 36px;
-      }
-
-      .deepdive-rest > div > :first-child,
-      .is-single .opinion-col > :first-child {
-        margin-top: 8px;
-      }
-
-      .opinion-list:not(.is-single) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 60px;
-      }
-
-      .opinion-list:not(.is-single) .opinion-card + .opinion-card {
-        position: relative;
-        margin: 0;
-        padding: 0;
-        border: none;
-      }
-
-      .opinion-list:not(.is-single) .opinion-card + .opinion-card::before {
-        content: "";
-        position: absolute;
-        inset: 8px auto 0 -30px;
-        border-left: 1px solid var(--opinion-line);
-      }
-
-      html.skim-mode .skim-expand-btn {
-        grid-column: 1 / -1;
-        justify-self: start;
-      }
     }
 
     /* Wide enough for the right-hand rail */
@@ -1499,10 +1548,6 @@
         border-top-color: var(--border);
       }
 
-      /* The rail already shows this figure */
-      .fig-in-rail {
-        display: none;
-      }
     }
 
     @media (min-width: 960px) and (max-width: 1139px) {
@@ -1582,9 +1627,13 @@
           <div class="setting-row">
             <div>
               <div class="setting-label">화면 테마</div>
-              <div class="setting-desc">흰 지면 / 다크모드 전환</div>
+              <div class="setting-desc">자동은 기기의 밝기 설정을 따릅니다</div>
             </div>
-            <button type="button" class="ctrl-btn" id="settings-theme-btn">다크모드 켜기</button>
+            <div class="ctrl-group" role="group" aria-label="화면 테마">
+              <button type="button" class="ctrl-btn" data-theme-mode="light">밝게</button>
+              <button type="button" class="ctrl-btn" data-theme-mode="dark">어둡게</button>
+              <button type="button" class="ctrl-btn" data-theme-mode="auto">자동</button>
+            </div>
           </div>
           <div class="setting-row">
             <div>
@@ -1649,6 +1698,7 @@
   </nav>
 
   <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
+  <div class="resume-bar" id="resume-bar" role="status" hidden>읽던 곳에서 이어집니다 <button type="button" id="resume-top">처음부터</button></div>
 
   <script>
     (function () {
@@ -1766,23 +1816,28 @@
         }
       }
 
-      function applyTheme(theme) {
-        var root = document.documentElement;
+      var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      var themeMode = "light";
+
+      function applyTheme(mode) {
+        themeMode = mode === "dark" || mode === "auto" ? mode : "light";
+        var dark = themeMode === "dark" || (themeMode === "auto" && Boolean(darkQuery && darkQuery.matches));
         var btn = document.getElementById("theme-toggle");
         var meta = document.getElementById("theme-meta");
-        var sBtn = document.getElementById("settings-theme-btn");
-        if (theme === "dark") {
-          root.setAttribute("data-theme", "dark");
-          if (btn) btn.textContent = "☀";
-          if (meta) meta.setAttribute("content", "#161514");
-          if (sBtn) sBtn.textContent = "흰 지면으로 보기";
-        } else {
-          root.removeAttribute("data-theme");
-          if (btn) btn.textContent = "☾";
-          if (meta) meta.setAttribute("content", "#FFFFFF");
-          if (sBtn) sBtn.textContent = "다크모드 켜기";
-        }
-        try { localStorage.setItem("briefing_theme", theme); } catch (e) {}
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+        else document.documentElement.removeAttribute("data-theme");
+        if (btn) btn.textContent = dark ? "☀" : "☾";
+        if (meta) meta.setAttribute("content", dark ? "#161514" : "#FFFFFF");
+        document.querySelectorAll("[data-theme-mode]").forEach(function (b) {
+          var on = b.getAttribute("data-theme-mode") === themeMode;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        try { localStorage.setItem("briefing_theme", themeMode); } catch (e) {}
+      }
+
+      if (darkQuery && darkQuery.addEventListener) {
+        darkQuery.addEventListener("change", function () { if (themeMode === "auto") applyTheme("auto"); });
       }
 
       function applyFontScale(scale) {
@@ -1811,7 +1866,9 @@
       }
 
       document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
-      document.getElementById("settings-theme-btn").addEventListener("click", toggleTheme);
+      document.querySelectorAll("[data-theme-mode]").forEach(function (b) {
+        b.addEventListener("click", function () { applyTheme(b.getAttribute("data-theme-mode")); });
+      });
       document.getElementById("font-dec").addEventListener("click", function () {
         savedScale = applyFontScale(savedScale - 0.06);
       });
@@ -1964,7 +2021,7 @@
         if (/\n\s*\n/.test(clean)) return clean.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (clean.length < 170) return [clean];
         var sentences = clean
-          .replace(/([.!?])\s+(?=[가-힣"'‘“(A-Z])/g, "$1\n")
+          .replace(/([가-힣)\]%’”"'][.!?][’”"')]*)\s+/g, "$1\n")
           .split("\n")
           .map(function (s) { return s.trim(); })
           .filter(Boolean);
@@ -2322,29 +2379,50 @@
 
       var SKIM_BUTTON = '<button type="button" class="skim-expand-btn" aria-expanded="false">전체 분석 펼치기</button>';
 
+      /* A long piece: who and what on one side, the text in a single column on the other */
+      function renderLongCard(name, item, k, parts) {
+        return (
+          '<article class="long-card ' + name + "-card" + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) +
+          '"><div class="long-head">' +
+          (parts.kicker ? '<p class="' + name + '-kicker">' + esc(parts.kicker) + "</p>" : "") +
+          '<h3 class="' + name + '-title">' + renderLinkedTitle(parts.title, item.url, k) + "</h3>" +
+          (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
+          parts.figures +
+          renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
+          '</div><div class="long-body">' + parts.opening +
+          (parts.rest ? '<div class="long-rest">' + parts.rest + "</div>" : "") +
+          renderReadLink(item.url, k) + (parts.rest ? SKIM_BUTTON : "") + "</div></article>"
+        );
+      }
+
+      /* Hold the heading under the tab bar; when it is taller than the window, let its end stay in view instead */
+      function placeHeads() {
+        var bar = document.getElementById("section-pills").offsetHeight;
+        document.querySelectorAll(".long-head").forEach(function (el) {
+          el.style.top = Math.min(bar + 22, window.innerHeight - el.offsetHeight - 24) + "px";
+        });
+      }
+
+      var headWatch = window.ResizeObserver ? new ResizeObserver(placeHeads) : null;
+      window.addEventListener("resize", placeHeads);
+
       function renderDeepdiveSection(day, items) {
         var bodyHtml = items
           .map(function (item) {
             var k = itemKey(item, day.date, "심층취재");
             var prose = Array.isArray(item.body_paragraphs) ? item.body_paragraphs : [];
             registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
-            var colA = renderBlocks([["핵심 근거와 데이터", item.evidence]], "deepdive");
-            var colB = renderBlocks([["쟁점과 파급효과", item.impact], ["향후 관전 포인트", item.watch_points]], "deepdive");
-            var rest = colA || colB
-              ? '<div class="deepdive-rest"><div>' + colA + "</div><div>" + colB + "</div></div>"
-              : prose.length
-              ? '<div class="deepdive-rest is-prose">' +
-                prose.map(function (p) { return '<p class="body-text">' + formatInlineBold(p) + "</p>"; }).join("") + "</div>"
-              : "";
-            return (
-              '<article class="deepdive-card' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) +
-              '"><div class="deepdive-head"><h3 class="deepdive-title">' + renderLinkedTitle(item.title, item.url, k) + "</h3>" +
-              (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
-              (item.figures || []).map(function (f, i) { return renderFigure(f, i === 0 ? "fig-in-rail" : ""); }).join("") +
-              renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
-              renderBlocks([["핵심 의제와 배경", item.context]], "deepdive") +
-              renderReadLink(item.url, k) + "</div>" + rest + (rest ? SKIM_BUTTON : "") + "</article>"
-            );
+            var rest = renderBlocks([
+              ["핵심 근거와 데이터", item.evidence],
+              ["쟁점과 파급효과", item.impact],
+              ["향후 관전 포인트", item.watch_points]
+            ], "deepdive") || prose.map(function (p) { return '<p class="body-text">' + formatInlineBold(p) + "</p>"; }).join("");
+            return renderLongCard("deepdive", item, k, {
+              title: item.title,
+              figures: (item.figures || []).map(function (f) { return renderFigure(f); }).join(""),
+              opening: renderBlocks([["핵심 의제와 배경", item.context]], "deepdive"),
+              rest: rest
+            });
           })
           .join("");
         return '<section class="briefing-section band band-deep" id="sec-deepdive"><h2 class="section-title">심층취재</h2>' +
@@ -2357,24 +2435,21 @@
             var k = itemKey(item, day.date, "사설·오피니언");
             registerSnapshot(k, day, "오피니언", item, item.core_claim || item.arguments || "");
             var t = opinionTitle(item.title);
-            var colA = renderBlocks([["주요 논거", item.arguments]], "opinion");
-            var colB = renderBlocks([["새로운 관점", item.new_perspective], ["의미와 한계", item.significance_limits]], "opinion");
-            return (
-              '<article class="opinion-card' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) +
-              '"><div class="opinion-head">' +
-              (t.column ? '<p class="opinion-kicker">' + esc(t.column) + "</p>" : "") +
-              '<h3 class="opinion-title">' + renderLinkedTitle(t.title, item.url, k) + "</h3>" +
-              (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
-              renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
-              (item.core_claim ? '<p class="opinion-claim">' + formatInlineBold(item.core_claim) + "</p>" : "") +
-              renderReadLink(item.url, k) +
-              '</div><div class="opinion-rest"><div class="opinion-col">' + colA + '</div><div class="opinion-col">' + colB + "</div>" +
-              (colA || colB ? SKIM_BUTTON : "") + "</div></article>"
-            );
+            return renderLongCard("opinion", item, k, {
+              kicker: t.column,
+              title: t.title,
+              figures: "",
+              opening: item.core_claim ? '<p class="opinion-claim">' + formatInlineBold(item.core_claim) + "</p>" : "",
+              rest: renderBlocks([
+                ["주요 논거", item.arguments],
+                ["새로운 관점", item.new_perspective],
+                ["의미와 한계", item.significance_limits]
+              ], "opinion")
+            });
           })
           .join("");
         return '<section class="briefing-section band band-opinion" id="sec-opinion"><h2 class="section-title">사설·오피니언</h2>' +
-          '<div class="opinion-list' + (items.length === 1 ? " is-single" : "") + '">' + bodyHtml + "</div></section>";
+          bodyHtml + "</section>";
       }
 
       function estimateReadMinutes(day) {
@@ -2465,6 +2540,11 @@
           .join("");
         document.getElementById("briefing-main").innerHTML = visibleDefs.map(function (def) { return def.html; }).join("");
         balanceFront();
+        placeHeads();
+        if (headWatch) {
+          headWatch.disconnect();
+          document.querySelectorAll(".long-head").forEach(function (el) { headWatch.observe(el); });
+        }
 
         try {
           var url = new URL(window.location.href);
@@ -2559,11 +2639,98 @@
           .join("");
       }
 
-      function switchTab(tab) {
+      /* ---- Reading place: the first line under the tab bar, remembered per issue ---- */
+      var PLACE_KEY = "briefing_place_v1";
+      var READ_LINE = 100;
+      var placeTimer = null;
+      var resumeTimer = null;
+      var todayPlace = null;
+      var placeReady = false; /* nothing is saved until the stored place has had its chance */
+
+      function findPlace() {
+        var cards = document.querySelectorAll("#briefing-main [data-card-key]");
+        for (var c = 0; c < cards.length; c++) {
+          var lines = cards[c].querySelectorAll("h3, p");
+          for (var i = 0; i < lines.length; i++) {
+            var r = lines[i].getBoundingClientRect();
+            if (!r.height || r.bottom <= READ_LINE) continue;
+            if (getComputedStyle(lines[i].closest(".long-head") || lines[i]).position === "sticky") continue;
+            return {
+              k: cards[c].getAttribute("data-card-key"),
+              i: i,
+              part: r.top < READ_LINE ? (READ_LINE - r.top) / r.height : 0,
+              gap: r.top < READ_LINE ? 0 : r.top - READ_LINE
+            };
+          }
+        }
+        return null;
+      }
+
+      function goToPlace(place) {
+        var card = Array.prototype.find.call(document.querySelectorAll("#briefing-main [data-card-key]"), function (el) {
+          return el.getAttribute("data-card-key") === place.k;
+        });
+        if (!card) return false;
+        var line = card.querySelectorAll("h3, p")[place.i];
+        if (!line || !line.getBoundingClientRect().height) line = card;
+        var r = line.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + r.top + r.height * (place.part || 0) - (place.gap || 0) - READ_LINE, behavior: "instant" });
+        return true;
+      }
+
+      function savePlace() {
+        clearTimeout(placeTimer);
+        placeTimer = null;
+        var day = archive[currentIdx];
+        if (!placeReady || activeTab !== "today" || !day || !document.querySelector("#briefing-main [data-card-key]")) return;
+        var all = readJsonStorage(PLACE_KEY, {});
+        var y = window.scrollY;
+        var end = document.documentElement.scrollHeight - window.innerHeight;
+        /* near the top there is nothing to resume, and at the end the issue is finished */
+        var place = y > window.innerHeight * 0.5 && y < end - 120 ? findPlace() : null;
+        if (place) all[day.date] = place;
+        else delete all[day.date];
+        Object.keys(all).sort().slice(0, -7).forEach(function (d) { delete all[d]; });
+        writeJsonStorage(PLACE_KEY, all);
+      }
+
+      function resumePlace() {
+        placeReady = true;
+        document.getElementById("resume-bar").hidden = true;
+        var day = archive[currentIdx];
+        var place = day && readJsonStorage(PLACE_KEY, {})[day.date];
+        if (!place || activeTab !== "today" || window.scrollY > 20) return;
+        if (!goToPlace(place)) return;
+        var bar = document.getElementById("resume-bar");
+        bar.hidden = false;
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(function () { bar.hidden = true; }, 7000);
+      }
+
+      function showDay(idx) {
+        savePlace();
+        renderDay(idx);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        resumePlace();
+      }
+
+      document.getElementById("resume-top").addEventListener("click", function () {
+        document.getElementById("resume-bar").hidden = true;
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+      window.addEventListener("pagehide", savePlace);
+      document.addEventListener("visibilitychange", function () { if (document.hidden) savePlace(); });
+
+      function switchTab(tab, fromTop) {
         if (tab === activeTab) {
           document.documentElement.classList.remove("topbar-hidden");
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
+        }
+        if (activeTab === "today") {
+          savePlace();
+          todayPlace = window.scrollY > 0 ? findPlace() : null;
+          document.getElementById("resume-bar").hidden = true;
         }
         activeTab = tab;
         document.documentElement.classList.remove("topbar-hidden");
@@ -2577,8 +2744,9 @@
         });
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
-        window.scrollTo(0, 0);
-        lastScrollY = 0;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (tab === "today" && todayPlace && !fromTop) goToPlace(todayPlace);
+        lastScrollY = window.scrollY;
         updateScrollProgress();
         if (tab === "today") updateActiveSectionPill();
       }
@@ -2591,14 +2759,12 @@
 
       document.getElementById("prev-day").addEventListener("click", function () {
         if (currentIdx < archive.length - 1) {
-          renderDay(currentIdx + 1);
-          window.scrollTo(0, 0);
+          showDay(currentIdx + 1);
         }
       });
       document.getElementById("next-day").addEventListener("click", function () {
         if (currentIdx > 0) {
-          renderDay(currentIdx - 1);
-          window.scrollTo(0, 0);
+          showDay(currentIdx - 1);
         }
       });
 
@@ -2608,7 +2774,8 @@
         var idx = parseInt(btn.getAttribute("data-archive-idx"), 10);
         if (!isNaN(idx)) {
           renderDay(idx);
-          switchTab("today");
+          switchTab("today", true);
+          resumePlace();
         }
       });
 
@@ -2744,6 +2911,7 @@
         }
         lastScrollY = y;
         updateScrollProgress();
+        if (activeTab === "today" && !placeTimer) placeTimer = setTimeout(savePlace, 400);
       }, { passive: true });
 
       /* Horizontal swipe on Today view for prev/next day */
@@ -2765,22 +2933,28 @@
         if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
         if (dx > 0) {
           if (currentIdx < archive.length - 1) {
-            renderDay(currentIdx + 1);
-            window.scrollTo(0, 0);
+            showDay(currentIdx + 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
             showToast("가장 오래된 기록입니다");
           }
         } else {
           if (currentIdx > 0) {
-            renderDay(currentIdx - 1);
-            window.scrollTo(0, 0);
+            showDay(currentIdx - 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
             showToast("최신 브리핑입니다");
           }
         }
       }, { passive: true });
+
+      /* Text reflows once the web fonts arrive; do not wait for them for long */
+      function afterFonts(fn) {
+        var done = false;
+        var run = function () { if (!done) { done = true; balanceFront(); fn(); } };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+        setTimeout(run, 1500);
+      }
 
       function resolveInitialIndex() {
         var startIdx = 0;
@@ -2814,6 +2988,7 @@
           })
           .then(function (data) {
             if (Array.isArray(data) && data.length) {
+              if (manual) savePlace();
               archive = data;
               var nextIdx = 0;
               if (!manual) {
@@ -2825,6 +3000,11 @@
                 }
               }
               renderDay(nextIdx);
+              if (!hadArchive) afterFonts(resumePlace);
+              else if (archive[nextIdx].date !== keepDate && activeTab === "today") {
+                window.scrollTo({ top: 0, behavior: "instant" });
+                resumePlace();
+              }
               if (activeTab === "archive") renderArchiveView();
               if (manual) showToast("최신 브리핑으로 업데이트했습니다");
             } else if (!hadArchive) {
