@@ -1920,7 +1920,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       <div class="folio-info" id="masthead-meta"></div>
       <nav class="head-sections" id="head-sections" aria-label="오늘의 차례"></nav>
       <div class="tools">
-        <button type="button" id="skim-toggle" aria-pressed="false" title="제목만 빠르게 훑는 속독 모드">속독</button>
+        <button type="button" id="skim-toggle" aria-pressed="false" title="제목만 보기">속독</button>
         <button type="button" id="text-smaller" aria-label="글자 작게" title="글자 작게">가</button>
         <button type="button" id="text-larger" class="is-large" aria-label="글자 크게" title="글자 크게">가</button>
         <button type="button" id="theme-toggle" title="밝게·어둡게">밤</button>
@@ -1934,8 +1934,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       <main id="briefing-main"></main>
 
       <footer class="site-footer" id="site-footer">
-        <span>오늘 신문은 여기까지입니다.</span>
-        <span>매일 아침 7시 30분에 나옵니다.</span> <span>지난 신문은 최근 14호까지 볼 수 있습니다.</span>
+        <span>끝</span>
+        <span>매일 07:30 발행, 최근 14호 보관</span>
       </footer>
     </section>
 
@@ -1947,7 +1947,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     <section class="app-view" id="view-bookmarks" hidden>
       <h2 class="section-name">스크랩</h2>
       <div class="bookmark-list" id="bookmarks-list"></div>
-      <button type="button" class="quiet-btn" id="clear-bookmarks-btn" hidden>스크랩 모두 지우기</button>
+      <button type="button" class="quiet-btn" id="clear-bookmarks-btn" hidden>모두 지우기</button>
     </section>
 
     <section class="app-view" id="view-settings" hidden>
@@ -1956,8 +1956,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         <div class="setting-card">
           <div class="setting-row">
             <div>
-              <div class="setting-label">화면 테마</div>
-              <div class="setting-desc">자동은 기기의 밝기 설정을 따릅니다</div>
+              <div class="setting-label">화면</div>
+              <div class="setting-desc">자동은 기기 설정대로</div>
             </div>
             <div class="ctrl-group" role="group" aria-label="화면 테마">
               <button type="button" class="ctrl-btn" data-theme-mode="light">밝게</button>
@@ -1968,7 +1968,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           <div class="setting-row">
             <div>
               <div class="setting-label">글자 크기 <span id="font-scale-pct">100%</span></div>
-              <div class="setting-desc">본문과 제목이 함께 바뀝니다</div>
             </div>
             <div class="ctrl-group">
               <button type="button" class="ctrl-btn" id="font-dec" aria-label="글자 작게">가-</button>
@@ -1981,22 +1980,22 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         <div class="setting-card">
           <div class="setting-row">
             <div>
-              <div class="setting-label">읽은 기사 흐리게 표시</div>
-              <div class="setting-desc">원문을 열어 본 기사를 옅게 보여 줍니다</div>
+              <div class="setting-label">읽은 기사 흐리게</div>
+              <div class="setting-desc">원문을 연 기사</div>
             </div>
-            <button type="button" class="ctrl-btn" id="toggle-dim-read-btn">켜짐</button>
+            <button type="button" class="ctrl-btn" id="toggle-dim-read-btn">켬</button>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-label">읽음 기록</div>
-              <div class="setting-desc" id="read-count-desc">읽음 표시 0건</div>
+              <div class="setting-desc" id="read-count-desc">0건</div>
             </div>
             <button type="button" class="ctrl-btn" id="clear-read-btn">초기화</button>
           </div>
           <div class="setting-row">
             <div>
               <div class="setting-label">스크랩 옮기기</div>
-              <div class="setting-desc">한쪽 앱에서 복사하고, 다른 앱에서 붙여넣습니다</div>
+              <div class="setting-desc">복사한 뒤 다른 앱에서 붙여넣기</div>
             </div>
             <div class="ctrl-group">
               <button type="button" class="ctrl-btn" id="bm-copy-btn">복사</button>
@@ -2009,10 +2008,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           <div>
             <div class="setting-label">홈 화면에 추가</div>
             <div class="setting-desc" id="install-guide-text">
-              브라우저 메뉴에서 ‘홈 화면에 추가’나 ‘앱 설치’를 누르면 주소창 없이 앱처럼 열립니다.
+              브라우저 메뉴의 ‘홈 화면에 추가’ 또는 ‘앱 설치’
             </div>
           </div>
-          <button type="button" class="primary-btn" id="install-settings-btn" hidden>홈 화면에 NEWS 앱 설치</button>
+          <button type="button" class="primary-btn" id="install-settings-btn" hidden>앱 설치</button>
         </div>
       </div>
     </section>
@@ -2028,8 +2027,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   </nav>
 
   <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
-  <div class="resume-bar" id="resume-bar" role="status" hidden>읽던 곳에서 이어집니다 <button type="button" id="resume-top">처음부터</button></div>
-  <div class="resume-bar" id="fresh-bar" role="status" hidden>새 신문이 나왔습니다 <button type="button" id="fresh-open">펼치기</button></div>
+  <div class="resume-bar" id="resume-bar" role="status" hidden>이어 읽는 중 <button type="button" id="resume-top">처음부터</button></div>
+  <div class="resume-bar" id="fresh-bar" role="status" hidden>새 신문 <button type="button" id="fresh-open">펼치기</button></div>
 
   <script>
     (function () {
@@ -2161,10 +2160,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
         var readCount = Object.keys(readMap || {}).length;
         var readDesc = document.getElementById("read-count-desc");
-        if (readDesc) readDesc.textContent = "읽음 표시 " + readCount + "건";
+        if (readDesc) readDesc.textContent = readCount + "건";
         var dimBtn = document.getElementById("toggle-dim-read-btn");
         if (dimBtn) {
-          dimBtn.textContent = dimRead ? "켜짐" : "꺼짐";
+          dimBtn.textContent = dimRead ? "켬" : "끔";
           dimBtn.classList.toggle("is-active", dimRead);
         }
       }
@@ -2257,7 +2256,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         writeJsonStorage(READ_KEY, readMap);
         updateBadgesAndCounters();
         renderDay(currentIdx);
-        showToast("읽음 기록을 초기화했습니다");
+        showToast("읽음 기록 초기화됨");
       });
 
       var sureTimer = null;
@@ -2265,7 +2264,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var btn = document.getElementById("clear-bookmarks-btn");
         clearTimeout(sureTimer);
         btn.classList.toggle("is-sure", sure);
-        btn.textContent = sure ? "한 번 더 누르면 모두 지웁니다" : "스크랩 모두 지우기";
+        btn.textContent = sure ? "한 번 더 누르면 모두 삭제" : "모두 지우기";
         if (sure) sureTimer = setTimeout(function () { askToClear(false); }, 5000);
       }
 
@@ -2277,17 +2276,17 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         updateBadgesAndCounters();
         renderBookmarksView();
         renderDay(currentIdx);
-        showToast("스크랩을 모두 비웠습니다");
+        showToast("모두 삭제됨");
       });
 
       /* Scraps live in each app's own storage: carry them over by clipboard */
       document.getElementById("bm-copy-btn").addEventListener("click", function () {
         var count = Object.keys(bookmarks || {}).length;
-        if (!count) return showToast("복사할 스크랩이 없습니다");
+        if (!count) return showToast("스크랩 없음");
         var data = JSON.stringify({ kind: "news-scraps", version: 1, bookmarks: bookmarks, read: readMap });
         navigator.clipboard.writeText(data).then(
-          function () { showToast("스크랩 " + count + "건을 복사했습니다"); },
-          function () { showToast("복사하지 못했습니다"); }
+          function () { showToast("스크랩 " + count + "건 복사됨"); },
+          function () { showToast("복사 실패"); }
         );
       });
 
@@ -2297,7 +2296,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             var data = null;
             try { data = JSON.parse(raw); } catch (e) {}
             if (!data || data.kind !== "news-scraps" || !data.bookmarks || typeof data.bookmarks !== "object") {
-              return showToast("복사한 스크랩을 찾지 못했습니다");
+              return showToast("복사한 스크랩 없음");
             }
             var added = 0;
             Object.keys(data.bookmarks).forEach(function (k) {
@@ -2311,9 +2310,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             writeJsonStorage(READ_KEY, readMap);
             updateBadgesAndCounters();
             renderDay(currentIdx);
-            showToast(added ? "스크랩 " + added + "건을 가져왔습니다" : "새로 가져올 스크랩이 없습니다");
+            showToast(added ? "스크랩 " + added + "건 가져옴" : "새 스크랩 없음");
           },
-          function () { showToast("붙여넣기가 허용되지 않았습니다"); }
+          function () { showToast("붙여넣기 권한 필요"); }
         );
       });
 
@@ -2624,7 +2623,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var hasSub = tags.indexOf("구독 필요") >= 0;
         var hasPub = tags.indexOf("공개 정보 기반") >= 0;
         var merged = [];
-        if (hasSub && hasPub) merged.push("원문은 유료, 공개된 부분을 요약");
+        if (hasSub && hasPub) merged.push("유료, 공개 요약");
         tags.forEach(function (t) {
           if (hasSub && hasPub && (t === "구독 필요" || t === "공개 정보 기반")) return;
           merged.push(t);
@@ -2773,7 +2772,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function lateNote(day) {
         var seoul = new Date(Date.now() + 9 * 3600000).toISOString(); /* the clock in Seoul */
         if (day !== archive[0] || day.date >= seoul.slice(0, 10) || seoul.slice(11, 16) < "08:30" || navigator.onLine === false) return "";
-        return '<p class="small late">오늘 신문은 아직 나오지 않았습니다. ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 신문입니다.</p>";
+        return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
       function renderCover(day, lead) {
@@ -2783,14 +2782,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var parts = splitHeadline(item.title);
         var deck = deckLine(parts.deck, item.summary);
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
-        var source = renderSource(item, k, item.is_followup ? "이어지는 소식. " : "");
+        var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         return '<section class="cover on-field briefing-section' + (front.plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
           (front.plate ? deck + tell + source : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div>" +
           (front.plate ? '<div class="plate">' + front.plate + "</div>" : "") + "</div></section>" +
           (front.why || (front.plate && front.caption)
-            ? '<p class="small plate-note">' + (front.why ? "<span>1면에 고른 까닭: " + typeset(front.why) + "</span>" : "") +
+            ? '<p class="small plate-note">' + (front.why ? "<span>선정 이유: " + typeset(front.why) + "</span>" : "") +
               (front.plate && front.caption ? '<span class="is-caption">' + typeset(front.caption) + "</span>" : "") + "</p>"
             : "");
       }
@@ -2801,7 +2800,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         registerSnapshot(k, day, label, item, item.summary);
         var parts = splitHeadline(item.title);
         return '<li class="story-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' + '<div class="story-head"><h3 class="headline">' + renderLinkedTitle(parts.head, item.url, k, item.summary) + "</h3>" + deckLine(parts.deck, item.summary) +
-          renderSource(item, k, (item.is_flash ? '<span class="flash">속보.</span> ' : "") + (item.is_followup ? "이어지는 소식. " : ""), "",
+          renderSource(item, k, (item.is_flash ? '<span class="flash">속보.</span> ' : "") + (item.is_followup ? "후속. " : ""), "",
             '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
           '</div><div class="story-more">' + summaryParagraphs(item.summary) + "</div>" + renderFigure(item.figure) + "</li>";
       }
@@ -2811,13 +2810,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function readLink(item, k) {
         var u = safeUrl(item.url);
         return u === "#" ? "" : '<a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) +
-          '" target="_blank" rel="noopener noreferrer">원문 읽기</a>';
+          '" target="_blank" rel="noopener noreferrer">원문</a>';
       }
 
       /* headline, deck, then source, minutes and mark on one line */
       function longHead(item, k, body, head, cls, column) {
         return '<div class="long-head"><h3 class="' + cls + '">' + renderLinkedTitle(head.head, item.url, k, body) + "</h3>" + deckLine(head.deck, body) +
-          renderSource(item, k, "", column, '<span class="small">읽는 데 약 ' + minutesFor(body) + "분</span>") + "</div>";
+          renderSource(item, k, "", column, '<span class="small" title="읽는 시간">' + minutesFor(body) + " min</span>") + "</div>";
       }
 
       function longEnd(item, k, buttons) {
@@ -2918,9 +2917,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function renderDay(idx) {
         currentSnapshots = {};
         if (!archive.length) {
-          document.getElementById("masthead-date").textContent = "아직 브리핑이 없습니다";
+          document.getElementById("masthead-date").textContent = "신문 없음";
           document.getElementById("briefing-main").innerHTML =
-            '<div class="empty-state">날짜별 브리핑이 생성되면 여기에 표시됩니다.</div>';
+            '<div class="empty-state">아직 신문이 없습니다.</div>';
           document.getElementById("prev-day").disabled = true;
           document.getElementById("next-day").disabled = true;
           return;
@@ -2938,7 +2937,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
         var estMin = estimateReadMinutes(day);
         var issue = day.issue ? "제" + day.issue + "호" : "";
-        var issueLine = [issue, "약 " + estMin + "분"].filter(Boolean).join(", ");
+        var issueLine = [issue, estMin + " min"].filter(Boolean).join(", ");
         document.getElementById("masthead-meta").textContent = issueLine;
 
         document.getElementById("prev-day").disabled = currentIdx >= archive.length - 1;
@@ -2976,7 +2975,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.getElementById("section-pills").setAttribute("data-date", document.getElementById("masthead-date").textContent);
         document.getElementById("head-sections").innerHTML = defs.filter(function (d) { return d.id !== "front"; }).map(links("")).join("");
         document.getElementById("briefing-main").innerHTML = html ||
-          '<div class="empty-state">이날은 실린 기사가 없습니다.</div>';
+          '<div class="empty-state">실린 기사가 없습니다.</div>';
         tintStatusBar();
         setHeadlines();
 
@@ -2993,7 +2992,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function renderArchiveView() {
         document.getElementById("archive-list").innerHTML = archive.length
           ? renderBooks()
-          : '<div class="empty-state">아직 보관된 신문이 없습니다.</div>';
+          : '<div class="empty-state">보관된 신문이 없습니다.</div>';
       }
 
       function renderBookmarksView() {
@@ -3003,7 +3002,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
         if (!entries.length) {
           listEl.innerHTML =
-            '<div class="empty-state">아직 스크랩한 기사가 없습니다. 기사 아래 책갈피를 누르면 여기에 모입니다.</div>';
+            '<div class="empty-state">스크랩이 없습니다. 기사 아래 책갈피를 누르세요.</div>';
           return;
         }
         listEl.innerHTML = entries
@@ -3189,10 +3188,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           var key = bmBtn.getAttribute("data-bm-key");
           if (bookmarks[key]) {
             delete bookmarks[key];
-            showToast("스크랩에서 뺐습니다");
+            showToast("스크랩 해제");
           } else if (currentSnapshots[key]) {
             bookmarks[key] = currentSnapshots[key];
-            showToast("스크랩했습니다");
+            showToast("스크랩됨");
           }
           writeJsonStorage(BM_KEY, bookmarks);
           updateBadgesAndCounters();
@@ -3337,14 +3336,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             showDay(currentIdx + 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
-            showToast("가장 오래된 기록입니다");
+            showToast("가장 오래된 신문");
           }
         } else {
           if (currentIdx > 0) {
             showDay(currentIdx - 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
-            showToast("최신 브리핑입니다");
+            showToast("최신 신문");
           }
         }
       }, { passive: true });
@@ -3371,7 +3370,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       function fetchLatestArchive(manual) {
         if (window.location.protocol === "file:") {
-          if (manual) showToast("로컬 파일 모드입니다");
+          if (manual) showToast("로컬 파일");
           return;
         }
         var btn = document.getElementById("refresh-btn");
@@ -3409,14 +3408,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
                 resumePlace();
               }
               if (activeTab === "archive") renderArchiveView();
-              if (manual) showToast("최신 브리핑으로 업데이트했습니다");
+              if (manual) showToast("최신 신문");
             } else if (!hadArchive) {
               renderDay(0);
             }
           })
           .catch(function () {
             if (!hadArchive) renderDay(0);
-            if (manual) showToast("오프라인 상태입니다 (저장된 브리핑 표시 중)");
+            if (manual) showToast("오프라인, 저장된 신문");
           })
           .finally(function () {
             if (btn) btn.classList.remove("is-spinning");
@@ -3477,7 +3476,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(function (choice) {
           if (choice && choice.outcome === "accepted") {
-            showToast("홈 화면에 앱을 추가합니다");
+            showToast("홈 화면에 추가 중");
           }
           deferredPrompt = null;
           updateInstallUI();
@@ -3492,7 +3491,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
         updateInstallUI();
-        showToast("NEWS 앱이 설치되었습니다");
+        showToast("설치됨");
       });
       document.getElementById("install-settings-btn").addEventListener("click", triggerInstall);
 
@@ -3512,7 +3511,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
         try { localStorage.setItem(SKIM_KEY, skimMode ? "1" : "0"); } catch (e) {}
         if (notify) {
-          showToast(skimMode ? "속독 모드: 제목만 훑고 탭해 펼치기" : "기본 읽기 모드");
+          showToast(skimMode ? "속독 켬" : "속독 끔");
         }
       }
 
@@ -3612,15 +3611,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   var REACH_TIMEOUT = 7000; /* the Mac answers at once when it can be reached */
   var OPEN_KEY = "briefing_ask_open_v1";
   var ENGINE_KEY = "briefing_ask_engine_v2";
-  var QUICK = ["쉽게 설명해 주세요", "배경이 뭐예요?", "왜 중요해요?"];
+  var QUICK = ["쉬운 설명", "배경", "중요한 이유"];
   var STARTERS = !ON_MAC ? [
-    "지금 보는 기사를 쉽게 설명해 주세요",
-    "이 기사가 왜 중요해요?",
-    "오늘 신문의 큰 흐름 3가지만 알려 주세요"
+    "이 기사 쉽게 설명",
+    "이 기사가 중요한 이유",
+    "오늘의 큰 흐름 3가지"
   ] : [
-    "오늘 신문에서 가장 중요한 흐름 3가지를 쉽게 풀어 주세요",
-    "오늘 1면 기사들 사이에 서로 연결된 맥락이 있나요?",
-    "오늘 심층취재 핵심 결론을 3줄로 정리해 주세요"
+    "오늘의 큰 흐름 3가지",
+    "오늘 기사들의 연결점",
+    "심층취재 3줄 요약"
   ];
   var ENGINES = {
     gemini: { id: "gemini", short: "Gemini", label: "Gemini", loginCmd: "agy login", missing: "이 맥에서 Antigravity 명령줄 도구(agy)를 찾지 못했습니다." },
@@ -3790,8 +3789,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   var emptyBadgeText = el("span", "", ENGINES[engine].label);
   emptyBadge.appendChild(emptyBadgeText);
   empty.appendChild(emptyBadge);
-  empty.appendChild(el("p", "ask-empty-title", "읽다가 막히는 표현이나 배경을 바로 물어보세요."));
-  empty.appendChild(el("p", "ask-empty-desc", "기사에서 문장을 드래그해 ‘물어보기’를 누르거나, 아래 질문으로 바로 시작할 수 있습니다."));
+  empty.appendChild(el("p", "ask-empty-title", "무엇이든 물어보세요"));
+  empty.appendChild(el("p", "ask-empty-desc", "문장을 고르면 그 부분만 물을 수 있습니다."));
   var starters = el("div", "ask-starters");
   STARTERS.forEach(function (q) {
     var b = el("button", "ask-starter");
@@ -3807,15 +3806,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   /* Phone: the reader connects their Mac (Claude) or their own free Gemini key once */
   var setup = el("form", "ask-setup");
   setup.noValidate = true;
-  setup.appendChild(el("p", "ask-empty-title", "처음 한 번만 연결하면 됩니다"));
+  setup.appendChild(el("p", "ask-empty-title", "처음 한 번만 연결"));
   var ways = el("ul");
   var wayMac = el("li");
   wayMac.appendChild(el("strong", "", "맥의 Claude"));
-  wayMac.appendChild(document.createTextNode(" 휴대폰에서 Tailscale을 켜고 맥 주소를 붙여넣습니다."));
+  wayMac.appendChild(document.createTextNode(" 휴대폰에서 Tailscale을 켜고 맥 주소 붙여넣기"));
   var wayKey = el("li");
   wayKey.appendChild(el("strong", "", "Gemini"));
-  wayKey.appendChild(document.createTextNode(" 구글 계정으로 무료 키를 만들어 붙여넣습니다. "));
-  var keyLink = el("a", "ask-key-link", "키 만들러 가기");
+  wayKey.appendChild(document.createTextNode(" 무료 키를 만들어 붙여넣기 "));
+  var keyLink = el("a", "ask-key-link", "키 만들기");
   keyLink.href = KEY_PAGE;
   keyLink.target = "_blank";
   keyLink.rel = "noopener noreferrer";
@@ -3843,7 +3842,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   keyNote.setAttribute("role", "status");
   keyNote.hidden = true;
   setup.appendChild(keyNote);
-  setup.appendChild(el("p", "ask-key-info", "넣은 주소와 키는 이 기기에만 저장됩니다. Gemini를 무료로 쓰면 질문과 기사 내용을 구글이 서비스 개선에 쓸 수 있으니 개인적인 내용은 적지 마세요."));
+  setup.appendChild(el("p", "ask-key-info", "주소와 키는 이 기기에만 저장됩니다. 무료 Gemini는 질문과 기사 내용을 구글이 서비스 개선에 쓸 수 있으니 개인 정보는 적지 마세요."));
   var waiting = ""; /* a question typed before anything was connected */
 
   function stored(name) {
@@ -3883,20 +3882,20 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var timer = setTimeout(function () { ctl.abort(); }, 15000);
     return fetch("https://" + host + "/api/ping", { headers: { "X-News-Ask": "1" }, signal: ctl.signal, cache: "no-store" })
       .then(function (res) { return res.ok ? "" : "맥에 닿았지만 질문 프로그램이 답하지 않습니다."; })
-      .catch(function () { return "맥에 연결되지 않습니다. 맥이 켜져 있는지, 휴대폰의 Tailscale이 켜져 있는지 확인해 주세요."; })
+      .catch(function () { return "맥에 연결할 수 없습니다. 맥과 휴대폰의 Tailscale이 켜져 있는지 확인해 주세요."; })
       .then(function (note) { clearTimeout(timer); return note; });
   }
 
   function checkKey(key) {
-    if (!/^[\x21-\x7e]+$/.test(key)) return Promise.resolve("키가 아닌 글자가 섞여 있습니다. 키만 다시 복사해 주세요.");
+    if (!/^[\x21-\x7e]+$/.test(key)) return Promise.resolve("다른 글자가 섞였습니다. 키만 복사해 주세요.");
     return fetch(GEMINI_API + GEMINI_MODELS[0], { headers: { "x-goog-api-key": key }, cache: "no-store" })
       .then(function (res) {
-        if (res.status === 401) return "아직 쓸 수 없는 키입니다. 방금 만들었다면 1분쯤 뒤에 다시 눌러 주세요.";
-        if (res.status === 400 || res.status === 403) return "맥 주소나 키가 맞지 않습니다. 처음부터 끝까지 복사했는지 확인해 주세요.";
-        if (!res.ok && res.status !== 404 && res.status !== 429) return "구글이 지금 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요.";
+        if (res.status === 401) return "아직 쓸 수 없는 키입니다. 새 키라면 1분 뒤 다시 눌러 주세요.";
+        if (res.status === 400 || res.status === 403) return "주소나 키가 맞지 않습니다. 전체를 복사했는지 확인해 주세요.";
+        if (!res.ok && res.status !== 404 && res.status !== 429) return "구글이 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요.";
         return "";
       })
-      .catch(function () { return "인터넷 연결을 확인하고 다시 눌러 주세요."; });
+      .catch(function () { return "인터넷 연결을 확인해 주세요."; });
   }
 
   setup.addEventListener("submit", function (e) {
@@ -3906,11 +3905,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var host = macHost(value);
     function say(text) { keyNote.textContent = text; keyNote.hidden = false; }
     keyBtn.disabled = true;
-    say("확인하는 중입니다");
+    say("확인 중");
     (host ? checkMac(host) : checkKey(value)).then(function (note) {
       keyBtn.disabled = false;
       if (note) return say(note);
-      try { localStorage.setItem(host ? MAC_KEY : KEY_KEY, host || value); } catch (err) { return say("이 기기에 저장하지 못했습니다."); }
+      try { localStorage.setItem(host ? MAC_KEY : KEY_KEY, host || value); } catch (err) { return say("저장 실패"); }
       keyInput.value = "";
       keyInput.type = "password";
       hideSetup();
@@ -3939,7 +3938,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     line.appendChild(btn);
     linkRows.push(function () {
       state.textContent = stored(name) ? on : off;
-      btn.textContent = stored(name) ? "연결 끊기" : "연결하기";
+      btn.textContent = stored(name) ? "해제" : "연결";
       btn.setAttribute("aria-label", label + " " + btn.textContent);
     });
     return line;
@@ -3948,7 +3947,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var line = el("div", "setting-row");
     var text = el("div");
     text.appendChild(el("div", "setting-label", "질문: Gemini 모델"));
-    text.appendChild(el("div", "setting-desc", ON_MAC ? "맥에서 Gemini로 물을 때 쓸 모델" : "Gemini API 키로 물을 때 우선 사용할 모델"));
+    text.appendChild(el("div", "setting-desc", ON_MAC ? "맥에서 쓸 모델" : "먼저 쓸 모델"));
     var sel = el("select", "setting-select");
     sel.id = "setting-gemini-model";
     sel.name = "setting-gemini-model";
@@ -3973,8 +3972,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   var settingsCards = document.querySelectorAll("#view-settings .setting-card");
   if (!ON_MAC) {
     var linkCard = el("div", "setting-card");
-    linkCard.appendChild(linkRow("질문: 맥의 Claude", MAC_KEY, "연결됨. 맥이 켜져 있으면 먼저 답합니다", "맥이 켜져 있을 때 Claude가 답합니다"));
-    linkCard.appendChild(linkRow("질문: Gemini", KEY_KEY, "연결됨. 맥에 닿지 않으면 대신 답합니다", "무료 키를 넣으면 맥이 꺼져 있어도 답합니다"));
+    linkCard.appendChild(linkRow("질문: 맥의 Claude", MAC_KEY, "연결됨, 먼저 답변", "맥이 켜져 있을 때 답변"));
+    linkCard.appendChild(linkRow("질문: Gemini", KEY_KEY, "연결됨, 맥이 꺼졌을 때 답변", "맥이 꺼졌을 때 답변, 무료 키 필요"));
     linkCard.appendChild(modelRow());
     if (settingsCards.length) settingsCards[settingsCards.length - 1].before(linkCard);
     showLinks();
@@ -4009,7 +4008,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   input.name = "question";
   input.rows = 1;
   input.maxLength = 2000;
-  input.placeholder = "기사 내용에 대해 물어보세요";
+  input.placeholder = "질문 입력";
   input.setAttribute("enterkeyhint", "send");
   input.setAttribute("aria-label", "질문 입력");
 
@@ -4088,7 +4087,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   fab.setAttribute("aria-expanded", "false");
   fab.setAttribute("aria-controls", "ask-panel");
   fab.appendChild(ICONS.chat());
-  var fabText = el("span", "", "고른 문장 물어보기");
+  var fabText = el("span", "", "물어보기");
   fabText.hidden = true;
   fab.appendChild(fabText);
   fab.addEventListener("mousedown", function (e) { e.preventDefault(); });
@@ -4435,23 +4434,23 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   function renderProblem(box, kind, eng, retry) {
     var meta = ENGINES[eng] || ENGINES.claude;
     var map = {
-      login: meta.short + " 로그인이 필요합니다. 터미널에서 아래 명령을 실행해 로그인한 뒤 다시 물어보세요.",
-      limit: meta.short + " 사용 한도에 닿았습니다. 상단에서 다른 엔진으로 전환하거나 잠시 뒤 다시 물어보세요.",
-      busy: "앞선 질문에 아직 답하는 중입니다. 잠시 뒤 다시 물어보세요.",
-      timeout: "답이 너무 오래 걸려 멈췄습니다. 다시 물어보세요.",
+      login: meta.short + " 로그인이 필요합니다. 터미널에서 아래 명령을 실행해 주세요.",
+      limit: meta.short + " 한도에 닿았습니다. 위에서 엔진을 바꾸거나 잠시 뒤 다시 물어보세요.",
+      busy: "앞 질문에 답하는 중입니다.",
+      timeout: "답이 너무 오래 걸려 멈췄습니다.",
       missing: meta.missing,
-      offline: "답변 프로그램에 연결되지 않습니다. 잠시 뒤 다시 물어보세요.",
-      failed: "답을 받지 못했습니다. 다시 물어보세요."
+      offline: "답변 프로그램에 연결할 수 없습니다.",
+      failed: "답을 받지 못했습니다."
     };
     if (!ON_MAC && eng === "claude") {
-      map.offline = "맥에 연결되지 않습니다. 맥이 켜져 있는지, 휴대폰의 Tailscale이 켜져 있는지 확인해 주세요.";
-      map.login = "맥의 Claude 로그인이 풀렸습니다. 맥의 터미널에서 아래 명령을 실행해 로그인해 주세요.";
-      map.limit = "Claude 사용 한도에 닿았습니다. 잠시 뒤 다시 물어보세요.";
+      map.offline = "맥에 연결할 수 없습니다. 맥과 휴대폰의 Tailscale이 켜져 있는지 확인해 주세요.";
+      map.login = "맥의 Claude 로그인이 풀렸습니다. 맥 터미널에서 아래 명령을 실행해 주세요.";
+      map.limit = "Claude 한도에 닿았습니다. 잠시 뒤 다시 물어보세요.";
     } else if (!ON_MAC) {
-      map.limit = "무료 사용 한도에 닿았습니다. 1분쯤 뒤에 다시 물어보세요. 그래도 안 되면 오늘 무료 횟수를 다 쓴 것입니다.";
-      map.offline = "인터넷 연결을 확인하고 다시 물어보세요.";
-      map.key = "저장된 Gemini 키가 더는 맞지 않아 지웠습니다. 설정에서 다시 연결해 주세요.";
-      map.blocked = "Gemini가 이 질문에는 답하지 않았습니다. 다르게 물어보세요.";
+      map.limit = "무료 한도에 닿았습니다. 1분 뒤에도 안 되면 오늘 횟수를 다 쓴 것입니다.";
+      map.offline = "인터넷 연결을 확인해 주세요.";
+      map.key = "Gemini 키가 맞지 않아 지웠습니다. 설정에서 다시 연결해 주세요.";
+      map.blocked = "Gemini가 답하지 않는 질문입니다. 다르게 물어보세요.";
     }
     box.textContent = "";
     var p = el("div", "ask-problem", map[kind] || map.failed);
@@ -4563,7 +4562,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       ctl.signal.removeEventListener("abort", pass);
       if (!kind) return null;
       if (turn.a || !getKey()) return take({ error: kind });
-      relabel("gemini", kind === "limit" ? "Claude 한도가 차서 대신 답합니다" : "맥의 Claude가 답하지 못해 대신 답합니다");
+      relabel("gemini", kind === "limit" ? "Claude 한도로 대신 답변" : "Claude 대신 답변");
       return askGemini(data, ctl, take);
     }, function (e) {
       clearTimeout(timer);
@@ -4666,7 +4665,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var dots = el("span", "ask-dots");
     dots.appendChild(el("span")); dots.appendChild(el("span")); dots.appendChild(el("span"));
     wait.appendChild(dots);
-    wait.appendChild(document.createTextNode("생각을 정리하는 중"));
+    wait.appendChild(document.createTextNode("생각 중"));
     box.appendChild(wait);
 
     var problem = null, finished = false;
@@ -4713,7 +4712,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         metaBar.classList.remove("is-streaming");
         if (problem === "stopped") {
           box.textContent = "";
-          box.appendChild(el("p", "ask-wait", "답변을 멈췄습니다."));
+          box.appendChild(el("p", "ask-wait", "멈춤"));
         } else if (problem) {
           renderProblem(box, problem, turn.engine, function () { if (!running) request(turn, box, metaBar); });
           if (problem === "key") {
