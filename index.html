@@ -34,7 +34,6 @@
       --border-strong: #271A24;
       --accent: #97262A;
       --deep-accent: #2B4C6E;
-      --opinion-accent: #7A4212;
       --nav-bg: #FDFCFB;
 
       /* the plates */
@@ -77,7 +76,6 @@
       --border-strong: #CFC3C6;
       --accent: #EEA29B;
       --deep-accent: #A9C4DF;
-      --opinion-accent: #E8B98A;
       --nav-bg: #1A1418;
       --pane: #F1DFAE;
       --shade: #140E12;
@@ -323,7 +321,7 @@
 
     .fig-row i { position: relative; display: block; grid-column: 2; height: 9px; }
 
-    .fig-row i::before {
+    .fig-row i.of-whole::before {
       content: "";
       position: absolute;
       left: 0;
@@ -331,8 +329,6 @@
       bottom: 0;
       border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
     }
-
-    .fig-row i:not(.of-whole)::before { display: none; }
 
     .fig-row i span {
       position: relative;
@@ -843,7 +839,7 @@
 
     .app-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
     .resume-bar { z-index: 45; display: flex; align-items: center; padding-left: 16px; transform: translateX(-50%); }
-    .app-toast.is-visible + .resume-bar { margin-bottom: 52px; }
+    .app-toast.is-visible ~ .resume-bar { margin-bottom: 52px; }
 
     .resume-bar button {
       min-height: 44px;
@@ -1156,7 +1152,6 @@ html[data-theme="dark"] {
 .ask-pop svg { width: 13px; height: 13px; flex-shrink: 0; }
 
 ::highlight(ask) { background-color: var(--ask-highlight); }
-.band-deep ::highlight(ask), .band-opinion ::highlight(ask) { background-color: var(--ask-highlight); }
 
 /* ---- Button at the bottom right ---- */
 .ask-fab {
@@ -2078,6 +2073,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
   <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
   <div class="resume-bar" id="resume-bar" role="status" hidden>읽던 곳에서 이어집니다 <button type="button" id="resume-top">처음부터</button></div>
+  <div class="resume-bar" id="fresh-bar" role="status" hidden>새 신문이 나왔습니다 <button type="button" id="fresh-open">펼치기</button></div>
 
   <script>
     (function () {
@@ -2105,11 +2101,16 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .replace(/'/g, "&#39;");
       }
 
-      /* Straight quotes become the curly ones of print */
+      /* Straight quotes become the curly ones of print. What stands before one says whether it opens or closes (the
+         asterisks of **bold** do not count); after a dash, a comma or "…" it opens unless one is open already. */
       function curl(text) {
-        return String(text || "")
-          .replace(/(^|[\s(\[{<「『《〈“‘·…—–-])"/g, "$1“").replace(/"/g, "”")
-          .replace(/(^|[\s(\[{<「『《〈“‘·…—–-])'/g, "$1‘").replace(/'/g, "’");
+        var open = {};
+        return String(text || "").replace(/["']/g, function (q, at, all) {
+          var before = all.slice(0, at).replace(/\*+$/, "").slice(-1), rest = all.slice(at + 1);
+          if (q === "'" && /^\d\d년/.test(rest) && !/^[^']*[^\s']'(?!\d\d년)/.test(rest)) return "’"; /* '24년 */
+          open[q] = /^[\s(\[{<「『《〈“‘]?$/.test(before) || (/[^\p{L}\p{N}.!?)%\]}>’”」』》〉]/u.test(before) && !open[q]);
+          return q === '"' ? (open[q] ? "“" : "”") : open[q] ? "‘" : "’";
+        });
       }
 
       /* LaSc₂: the ready-made small figures are as wide as a Hangul syllable, so real ones take their place */
@@ -2118,6 +2119,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           return "<sub>" + n.replace(/./g, function (d) { return d.charCodeAt(0) - 8320; }) + "</sub>";
         });
       }
+
+      /* Every line of plain text is set this way */
+      function typeset(text) { return lowered(noBreakDots(esc(curl(text)))); }
+
+      function shortDate(day) { return String(day.display_date || day.date || "").replace(/^\d{4}년 /, ""); }
 
       function safeUrl(url) {
         var u = String(url || "").trim();
@@ -2537,7 +2543,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           if (MODIFIES.test(b) && !NOT_A_MODIFIER.test(b)) cost += 0.35;
           else if (cost === 0.5 && (COUNTED.test(b.replace(/^\d[\d,.]*여?/, "")) && /^\d/.test(b) || /^\d[\d,.]*(?:천|만|억)*여?$/.test(b) && COUNTED.test(next))) cost += 0.35;
           /* two foreign words, or two words just before a post, are most likely one person */
-          else if (cost === 0.5 && !/^[‘“'"]/.test(after) && ((FOREIGN.test(a) && FOREIGN.test(b)) ||
+          else if (cost === 0.5 && !/^[‘“]/.test(after) && ((FOREIGN.test(a) && FOREIGN.test(b)) ||
             (/^[가-힣]{2,6}$/.test(a) && /^[가-힣]{2,6}$/.test(b) && !LEANS_FORWARD.test(b) && (FOLLOWS_A_NAME.test(next) || FOLLOWS_A_NAME.test(bare(units[i + 3])))))) cost += 0.45;
           else if (cost === 0.5 && CLOSES.test(b)) cost += 0.3;
           /* a bare noun before a noun with its particle is usually part of the same phrase */
@@ -2551,7 +2557,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
         if (opens) cost -= 0.12;
         if (quoted) cost += quoted;
-        else if (/^[‘“'"「『《〈]/.test(after)) cost -= 0.12;
+        else if (/^[‘“「『《〈]/.test(after)) cost -= 0.12;
         return Math.min(1.8, cost);
       }
 
@@ -2563,7 +2569,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var units = gaps.concat(raw.length).map(function (at, i) {
           return raw.slice(i ? gaps[i - 1] + 1 : 0, spaced[i] || i === gaps.length ? at : at + 1);
         });
-        var quotes = raw.match(/‘[^‘’]*’|“[^“”]*”|'[^']*'|"[^"]*"|《[^《》]*》/g) || [];
+        var quotes = raw.match(/‘[^‘’]*’|“[^“”]*”|《[^《》]*》/g) || [];
         var from = 0;
         var inQuotes = quotes.map(function (q) { var k = raw.indexOf(q, from); from = k + q.length; return [k, from - 1, q.length]; });
         var costs = gaps.map(function (at, i) {
@@ -2711,7 +2717,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       function formatInlineBold(str) {
-        return lowered(noBreakDots(esc(curl(str)))).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
+        return typeset(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
       }
 
       function summaryParagraphs(text) {
@@ -2736,7 +2742,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* lines: the breaks an editor has already set */
       function renderLinkedTitle(title, url, rKey, body, lines) {
         var label = lines
-          ? lines.map(function (l) { return '<span class="line">' + noBreakDots(esc(curl(l))) + "</span>"; }).join(" ")
+          ? lines.map(function (l) { return '<span class="line">' + typeset(l) + "</span>"; }).join(" ")
           : sense(title, body);
         var u = safeUrl(url);
         if (u === "#") return label;
@@ -2789,9 +2795,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var whole = fig.type === "seats" ? fig.items.reduce(function (a, it) { return a + top(it); }, 0) : fig.type === "share" ? Math.max(100, most) : 0;
         return '<figure class="fig"><figcaption>' + sense(figureTitle(fig), "") + '</figcaption><div class="fig-rows">' +
           fig.items.map(function (it) {
-            return '<div class="fig-row"><span>' + lowered(noBreakDots(esc(curl(it.label)))) + "</span><b>" + esc(it.text) + '</b><i class="' + (whole ? "of-whole" : "") +
+            return '<div class="fig-row"><span>' + typeset(it.label) + "</span><b>" + esc(it.text) + '</b><i class="' + (whole ? "of-whole" : "") +
               '"><span style="width:' + ((top(it) / (whole || most || 1)) * 100).toFixed(1) + '%">' + flutes() + "</span></i></div>";
-          }).join("") + "</div>" + (fig.note ? '<div class="small">' + lowered(noBreakDots(esc(curl(fig.note)))) + "</div>" : "") + "</figure>";
+          }).join("") + "</div>" + (fig.note ? '<div class="small">' + typeset(fig.note) + "</div>" : "") + "</figure>";
       }
 
       /* ---- The day's news by place. 속보 is a mark on a story; papers saved before that still carry it as a section ---- */
@@ -2819,11 +2825,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       /* The paper is due at 07:30. When today's is missing the reader is told, and told which one this is. */
       function lateNote(day) {
-        var now = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000); /* the clock in Seoul */
-        var two = function (n) { return (n < 10 ? "0" : "") + n; };
-        var today = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
-        if (day !== archive[0] || day.date >= today || now.getHours() * 60 + now.getMinutes() < 510 || navigator.onLine === false) return "";
-        return '<p class="small late">오늘 신문은 아직 나오지 않았습니다. ' + esc(String(day.display_date || day.date).replace(/^\d{4}년 /, "").replace(/ \S+요일$/, "")) + " 신문입니다.</p>";
+        var seoul = new Date(Date.now() + 9 * 3600000).toISOString(); /* the clock in Seoul */
+        if (day !== archive[0] || day.date >= seoul.slice(0, 10) || seoul.slice(11, 16) < "08:30" || navigator.onLine === false) return "";
+        return '<p class="small late">오늘 신문은 아직 나오지 않았습니다. ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 신문입니다.</p>";
       }
 
       function renderCover(day, lead) {
@@ -2840,8 +2844,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           (front.plate ? deck + tell + source : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div>" +
           (front.plate ? '<div class="plate">' + front.plate + "</div>" : "") + "</div></section>" +
           (front.why || (front.plate && front.caption)
-            ? '<p class="small plate-note">' + (front.why ? "<span>1면에 고른 까닭: " + noBreakDots(esc(front.why)) + "</span>" : "") +
-              (front.plate && front.caption ? '<span class="is-caption">' + noBreakDots(esc(front.caption)) + "</span>" : "") + "</p>"
+            ? '<p class="small plate-note">' + (front.why ? "<span>1면에 고른 까닭: " + typeset(front.why) + "</span>" : "") +
+              (front.plate && front.caption ? '<span class="is-caption">' + typeset(front.caption) + "</span>" : "") + "</p>"
             : "");
       }
 
@@ -2858,10 +2862,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       function minutesFor(text) { return Math.max(1, Math.round(String(text || "").length / 500)); }
 
-      function renderReadLink(item, k) {
+      function readLink(item, k) {
         var u = safeUrl(item.url);
-        return u === "#" ? "" : '<p class="long-end"><a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) +
-          '" target="_blank" rel="noopener noreferrer">원문 읽기</a></p>';
+        return u === "#" ? "" : '<a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) +
+          '" target="_blank" rel="noopener noreferrer">원문 읽기</a>';
       }
 
       /* The left page of a long piece stands still while the right one is read. It carries the day's drawing; without
@@ -2886,10 +2890,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
           (front.deep_plate
             ? '<header class="words on-field">' + words + '</header><figure class="plate-page on-field"><div class="plate">' + front.deep_plate + "</div>" +
-              (front.deep_caption ? '<figcaption class="small plate-caption">' + noBreakDots(esc(front.deep_caption)) + "</figcaption>" : "") + "</figure>"
+              (front.deep_caption ? '<figcaption class="small plate-caption">' + typeset(front.deep_caption) + "</figcaption>" : "") + "</figure>"
             : '<header class="stand on-field' + (figures ? "" : " is-type") + '"><div class="words">' + words + "</div>" + (figures ? '<div class="figs">' + figures + "</div>" : "") + "</header>") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest part-rest">' + html.slice(1).join("") + "</div>" : "") +
-          (html.length > 1 ? '<button type="button" class="skim-expand-btn long-end" aria-expanded="false">이어 읽기</button>' : "") + renderReadLink(item, k) + "</div></article>";
+          (html.length > 1 ? '<button type="button" class="skim-expand-btn long-end" aria-expanded="false">이어 읽기</button>' : "") +
+          '<p class="long-end">' + readLink(item, k) + "</p></div></article>";
       }
 
       function renderOpinion(day, item) {
@@ -2898,29 +2903,27 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var t = opinionTitle(item.title), head = splitHeadline(t.title), body = storyText(item);
         var rest = [item.arguments, item.new_perspective, item.significance_limits].filter(Boolean)
           .map(function (text) { return renderBlockParagraphs(text, "body-text"); }).join("");
-        var u = safeUrl(item.url);
         return '<article class="opinion-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="long-head-side">' +
           standing("headline", renderLinkedTitle(head.head, item.url, k, body)) + deckLine(head.deck, body) +
           (item.original_title ? '<div class="small orig-title">' + sense(item.original_title, "") + "</div>" : "") +
           renderSource(item, k, "", t.column) + '<div class="small">읽는 데 약 ' + minutesFor(body) + '분</div></div><div class="long-body">' +
           (item.core_claim ? '<p class="body-text">' + formatInlineBold(item.core_claim) + "</p>" : "") +
-          (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn"><span>이어 읽기</span></summary><div class="prose">' + rest +
-            '<p class="long-end">' + (u === "#" ? "" : '<a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">원문 읽기</a>') +
+          (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn">이어 읽기</summary><div class="prose">' + rest +
+            '<p class="long-end">' + readLink(item, k) +
             '<button type="button" class="more-btn essay-close">접기</button></p></div></details>' : "") + "</div></article>";
       }
 
       /* A past paper as a small book: its date, its lead, its plate. Below today's paper the shelf holds the other
          papers in whole rows of seven, a week to a row; the rest wait under 지난 신문. */
       function renderBooks(others) {
-        var shown = 0, room = archive.length - 1 < 7 ? 7 : Math.floor((archive.length - 1) / 7) * 7;
+        var shown = 0, room = Math.max(7, Math.floor((archive.length - 1) / 7) * 7);
         return archive.map(function (d, i) {
           if (others && i === currentIdx) return "";
           shown += 1;
           var lead = leadOf(d), deep = ((d.sections || {}).deepdive || [])[0];
           var item = lead ? lead.item : deep;
-          var day = String(d.display_date || d.date).replace(/^\d{4}년 /, "");
           return '<button type="button" class="book' + (others && shown > room ? " is-over" : "") + '" data-day="' + esc(weekdayOf(d)) + '" data-archive-idx="' + i + '" aria-current="' + (i === currentIdx) + '">' +
-            '<span class="d">' + esc(day) + "</span><b>" + (item ? sense(splitHeadline(item.title).head, storyText(item)) : "") + "</b>" +
+            '<span class="d">' + esc(shortDate(d)) + "</span><b>" + (item ? sense(splitHeadline(item.title).head, storyText(item)) : "") + "</b>" +
             ((lead && lead.front.plate) || "") + "</button>";
         }).join("");
       }
@@ -2978,7 +2981,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var day = archive[currentIdx];
 
         document.title = (day.display_date || day.date) + " 뉴스";
-        document.getElementById("masthead-date").textContent = String(day.display_date || day.date).replace(/^\d{4}년 /, "");
+        document.getElementById("masthead-date").textContent = shortDate(day);
         document.documentElement.setAttribute("data-day", weekdayOf(day));
 
         var sec = day.sections || {};
@@ -3058,7 +3061,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         listEl.innerHTML = entries
           .map(function (bm) {
             var parts = splitHeadline(bm.title);
-            var when = [String(bm.display_date || bm.date || "").replace(/^\d{4}년 /, ""), bm.section].filter(Boolean).join(", ");
+            var when = [shortDate(bm), bm.section].filter(Boolean).join(", ");
             return (
               '<article class="story-card hung' +
               (isRead(bm.key) ? " is-read" : "") +
@@ -3354,6 +3357,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           }
           updateActiveSectionPill();
           var cover = document.getElementById("sec-front");
+          if (y < 40) offerPaper();
           document.documentElement.classList.toggle("bar-on",
             !document.documentElement.classList.contains("topbar-hidden") && y > (cover ? cover.offsetHeight : 120));
         } else {
@@ -3439,6 +3443,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             if (Array.isArray(data) && data.length) {
               if (manual) savePlace();
               archive = data;
+              freshPaper = false;
+              document.getElementById("fresh-bar").hidden = true;
               var nextIdx = 0;
               if (!manual) {
                 if (keepDate) {
@@ -3469,13 +3475,36 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           });
       }
 
+      /* A newer paper never takes the page from someone who is reading: a line at the foot offers it, for a while now
+         and again whenever the reader comes back to the top */
+      var freshPaper = false;
+      var freshTimer = null;
+      function offerPaper() {
+        var bar = document.getElementById("fresh-bar");
+        if (!freshPaper || !bar.hidden) return;
+        document.getElementById("resume-bar").hidden = true;
+        bar.hidden = false;
+        clearTimeout(freshTimer);
+        freshTimer = setTimeout(function () { bar.hidden = true; }, 12000);
+      }
+
+      document.getElementById("fresh-open").addEventListener("click", function () {
+        if (activeTab !== "today") switchTab("today", true);
+        fetchLatestArchive(true);
+      });
+
       var lastLook = Date.now();
       document.addEventListener("visibilitychange", function () {
         if (document.hidden || window.location.protocol === "file:" || Date.now() - lastLook < 15 * 60000) return;
         lastLook = Date.now();
         fetch("./data/meta.json?_=" + lastLook, { cache: "no-store" })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (m) { if (m && archive.length && m.latest_date > archive[0].date) fetchLatestArchive(true); })
+          .then(function (m) {
+            if (!m || !archive.length || !(m.latest_date > archive[0].date)) return;
+            if (activeTab === "today" && currentIdx === 0 && window.scrollY < 40) return fetchLatestArchive(true);
+            freshPaper = true;
+            offerPaper();
+          })
           .catch(function () {});
       });
 
