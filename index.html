@@ -20,7 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    /* One typeface and one ink. The front page takes a colour for the weekday, 심층취재 is blue, 사설 is apricot;
+    /* The paper is an open spread. Everything on it stands on two lines, --edge on the left page and the same distance
+       past the fold on the right page: names, headlines, drawings and figures on the left, what is read on the right.
+       One typeface, one ink. The front page takes a colour for the weekday, 심층취재 is blue, 사설 is apricot;
        a small red word marks 속보. Everything else is paper. */
     :root {
       --bg: #FDFCFB;
@@ -34,30 +36,31 @@
       --deep-accent: #2B4C6E;
       --opinion-accent: #7A4212;
       --nav-bg: #FDFCFB;
-      --fig-1: #3C5A7C;
-      --fig-2: #B5685A;
-      --fig-3: #8A8389;
-      --fig-4: #B08A3C;
-      --fig-5: #5F8F7B;
 
       /* the plates */
       --pane: #FFFDF8;
       --shade: #271A24;
       --hatch: #271A24;
 
-      /* Every text takes one of these sizes; the headlines on coloured ground scale with their column */
+      /* Every text takes one of these sizes; the two display headlines scale with their page */
       --t-label: 0.875rem;
       --t-ui: 0.9375rem;
       --t-text: 1.125rem;
-      --t-long: 1.125rem;
-      --t-deck: 1.1875rem;
+      --t-deck: 1.125rem;
+      --t-part: 1.3125rem;
       --t-title: 1.3125rem;
-      --t-head: 1.625rem;
+      --t-name: 1.75rem;
 
       --font-scale: 1;
       --room: 100vw;
       --gutter: 20px;
       --edge: max(var(--gutter), calc((var(--room) - 1240px) / 2));
+      --fold: calc(var(--room) * 0.42);
+      --inner: clamp(28px, calc(var(--room) * 0.0442), 60px);
+      --left: calc(var(--fold) - var(--edge) - var(--inner));
+      --right: calc(var(--room) - var(--fold) - var(--edge) - var(--inner));
+      --pad: 52px;
+      --name-h: calc(var(--t-name) * 1.3 + 18px);
       --top: 104px; /* where a view starts under the masthead */
       --radius: 2px;
       --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
@@ -76,11 +79,6 @@
       --deep-accent: #A9C4DF;
       --opinion-accent: #E8B98A;
       --nav-bg: #1A1418;
-      --fig-1: #8FB2D6;
-      --fig-2: #DF8E7E;
-      --fig-3: #A39A9F;
-      --fig-4: #CFA650;
-      --fig-5: #7FB29C;
       --pane: #F1DFAE;
       --shade: #140E12;
       --hatch: #8D7F85;
@@ -105,7 +103,7 @@
       --sun: color-mix(in srgb, var(--day) 34%, #FFFAF0);
     }
 
-    .essays { --tint: color-mix(in srgb, var(--day) 46%, #FFFFFF); }
+    .essays { --field: color-mix(in srgb, var(--day) 68%, #FFFFFF); --tint: color-mix(in srgb, var(--day) 27%, #FFFFFF); }
 
     html[data-theme="dark"][data-day],
     html[data-theme="dark"] [data-day],
@@ -124,7 +122,6 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 56px;
       font-size: calc(16px * var(--font-scale));
       -webkit-text-size-adjust: 100%;
     }
@@ -133,7 +130,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font: 400 var(--t-text)/1.9 var(--serif);
+      font: 400 var(--t-text)/1.88 var(--serif);
       letter-spacing: -0.015em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
@@ -142,6 +139,7 @@
     h1, h2, h3, h4, p, ol, dl, dd, figure { margin: 0; padding: 0; }
     ol { list-style: none; }
     strong { font-weight: inherit; }
+    sub { font-size: 0.68em; line-height: 0; vertical-align: -0.22em; }
     a { color: inherit; text-decoration: none; }
 
     button {
@@ -174,17 +172,20 @@
       line-height: 1.6;
       color: var(--ink-secondary);
       word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
-    /* Text to be read: whole words, an even right edge, ink a shade softer than the headlines */
+    /* Text to be read: one size from the front page to the last essay, whole words, ink a shade softer than the headlines */
     .story-summary,
-    .body-text,
-    .opinion-claim {
+    .body-text {
       color: var(--ink-body);
       word-break: keep-all;
       overflow-wrap: break-word;
       text-wrap: pretty;
     }
+
+    .body-text + .body-text { margin-top: 1.2em; }
+    .story-summary + .story-summary { margin-top: 0.9em; }
 
     .title-link:hover .sense,
     .title-link:hover .line,
@@ -198,6 +199,156 @@
     .page-shell {
       position: relative;
       container: page / inline-size;
+    }
+
+    /* ---- What every section is made of ---- */
+    .section-name {
+      height: var(--name-h);
+      font-weight: 400;
+      font-size: var(--t-name);
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .headline {
+      font-weight: 500;
+      font-size: var(--t-title);
+      line-height: 1.46;
+      letter-spacing: -0.045em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .deck {
+      margin-top: 6px;
+      font-size: var(--t-deck);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      word-break: keep-all;
+    }
+
+    /* A piece hangs from a rule: one over the headline, one over the text */
+    .hung { position: relative; padding: 26px 0 36px; }
+
+    .hung::before,
+    .hung::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      border-top: 1px solid var(--rule, var(--ink));
+    }
+
+    .hung::after { display: none; }
+
+    .flash { color: var(--accent); }
+
+    /* ---- Source line ---- */
+    .src {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .src .small { padding: 6px 0; }
+
+    .bm-btn,
+    .skim-chevron {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0;
+      border: none;
+      background: none;
+      font-size: var(--t-label);
+      color: var(--ink-secondary);
+    }
+
+    .bm-btn .line-icon { width: 15px; height: 15px; }
+    .bm-btn:hover,
+    .bm-btn[aria-pressed="true"] { color: var(--ink); }
+    .bm-btn[aria-pressed="true"] svg { fill: currentColor; }
+
+    /* On coloured ground everything is printed in the one ink */
+    .on-field { background: var(--field); }
+    .on-field .small,
+    .on-field .deck,
+    .on-field .story-summary,
+    .on-field .bm-btn { color: inherit; }
+
+    /* ---- Figures. One form everywhere: a rule, what is measured, then label, engraved bar and value on one line, the source.
+       Bars start at zero and share one scale; a share is drawn against a thin line that stands for the whole ---- */
+    .fig {
+      --engraved: color-mix(in srgb, var(--ink) 78%, transparent);
+      container-type: inline-size;
+      border-top: 1px solid var(--ink);
+      font-size: var(--t-ui);
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .fig figcaption { padding: 11px 0 9px; font-weight: 500; }
+
+    .fig-rows {
+      display: grid;
+      grid-template-columns: fit-content(46%) minmax(0, 1fr) auto;
+      column-gap: 18px;
+    }
+
+    .fig-row {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+      padding: 2px 0;
+    }
+
+    .fig-row > * { grid-row: 1; }
+
+    .fig-row b {
+      grid-column: 3;
+      font-weight: 400;
+      font-size: 1.1875rem;
+      line-height: 1.4;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .fig-row i { position: relative; display: block; grid-column: 2; height: 9px; }
+
+    .fig-row i::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+    }
+
+    .fig-row i:not(.of-whole)::before { display: none; }
+
+    .fig-row i span {
+      position: relative;
+      display: block;
+      height: 100%;
+      border: 1px solid var(--engraved);
+    }
+
+    .fig-row i svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .fig .small { display: block; padding-top: 8px; }
+
+    @container (max-width: 400px) {
+      .fig-rows { grid-template-columns: minmax(0, 1fr) auto; }
+      .fig-row { align-items: baseline; padding: 4px 0 8px; }
+      .fig-row b { grid-column: 2; }
+      .fig-row i { grid-row: 2; grid-column: 1 / -1; margin-top: 2px; }
     }
 
     /* ---- Masthead: it lies on the cover, and keeps its size whatever the reading size ---- */
@@ -233,7 +384,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
+      width: 40px;
       height: 44px;
       padding: 0;
       border: none;
@@ -282,7 +433,7 @@
     html:not([data-tab="today"])[data-tab] .head-sections,
     html:not([data-tab="today"])[data-tab] .folio-info,
     html:not([data-tab="today"])[data-tab] #skim-toggle,
-    html:not([data-tab="today"])[data-tab] #refresh-btn { visibility: hidden; }
+    html:not([data-tab="today"])[data-tab] #refresh-btn { display: none; }
 
     /* ---- Section bar: out of the way while reading down, back when the reader turns up ---- */
     .section-pills {
@@ -290,10 +441,9 @@
       inset: 0 0 auto;
       z-index: 25;
       display: flex;
-      justify-content: safe center;
       gap: 24px;
       height: 46px;
-      padding: 0 var(--gutter);
+      padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
       background: var(--bg);
@@ -331,24 +481,18 @@
       position: relative;
       overflow: hidden;
       padding: var(--top) var(--edge) 0;
-      background: var(--field);
       border-bottom: 1px solid var(--ink);
     }
 
-    .words {
+    .cover .words {
       position: relative;
       z-index: 1;
-      padding: 32px 0 64px;
+      padding: 32px 0 60px;
     }
 
+    .late { margin-bottom: 14px; }
     .kicker { line-height: 1.5; }
-
-    .flash {
-      font-size: var(--t-label);
-      color: var(--accent);
-    }
-
-    .kicker .flash { margin-left: 0.7em; }
+    .kicker .flash { margin-left: 0.7em; font-size: var(--t-label); }
 
     .cover-title {
       margin-top: 12px;
@@ -363,19 +507,12 @@
     .cover-title.is-long { font-size: clamp(1.75rem, 7.6cqi, 2.125rem); line-height: 1.36; }
     .line { display: block; }
 
-    .cover-deck {
-      margin-top: 18px;
-      font-size: var(--t-deck);
-      line-height: 1.6;
-      word-break: keep-all;
-    }
+    .cover .deck { margin-top: 16px; }
+    .cover .tell { margin-top: 20px; }
+    .cover .src { margin-top: 12px; }
 
-    .cover .story-summary { margin-top: 22px; max-width: 31em; color: inherit; }
-    .cover .src { margin-top: 14px; }
-    .cover .small,
-    .band .small { color: inherit; }
-
-    .plate { position: relative; aspect-ratio: 640 / 680; }
+    .plate { position: relative; }
+    .cover .plate { aspect-ratio: 640 / 680; }
 
     .plate > svg {
       position: absolute;
@@ -387,206 +524,36 @@
       overflow: visible;
     }
 
-    .plate.is-columns { aspect-ratio: auto; height: 330px; }
-
-    /* The long read's own figures, engraved as columns and always drawn from zero */
-    .columns {
-      display: flex;
-      align-items: flex-end;
-      gap: clamp(14px, 2.4cqi, 38px);
-      height: 100%;
-      padding-top: 10px;
-    }
-
-    .columns div {
-      flex: 0 1 132px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      height: 100%;
-      text-align: center;
-    }
-
-    .columns b {
-      padding-bottom: 10px;
-      font-weight: 400;
-      font-size: clamp(1.125rem, 1.9cqi, 1.75rem);
-      line-height: 1.3;
-      white-space: nowrap;
-    }
-
-    .columns.is-many b { font-size: clamp(11.5px, 1.35cqi, 22px); }
-
-    .columns i {
-      position: relative;
-      display: block;
-      border: 1px solid var(--ink);
-      border-bottom: 0;
-    }
-
-    .columns i::before {
-      content: "";
-      position: absolute;
-      z-index: 1;
-      left: -7px;
-      right: -7px;
-      top: -1px;
-      height: 9px;
-      border: 1px solid var(--ink);
-      background: var(--field);
-    }
-
-    .columns i svg,
-    .amounts i svg {
-      display: block;
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
     .plate-note {
       display: grid;
-      gap: 4px 60px;
+      gap: 4px;
       padding: 14px var(--edge) 0;
     }
 
-    /* ---- Source line ---- */
-    .src {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .src p { padding: 6px 0; overflow-wrap: anywhere; }
-    .badge { margin-left: 0.6em; white-space: nowrap; }
-
-    .bm-btn,
-    .skim-chevron {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 40px;
-      height: 40px;
-      padding: 0;
-      border: none;
-      background: none;
-      font-size: var(--t-label);
-      color: var(--ink-secondary);
-    }
-
-    .cover .bm-btn,
-    .band .bm-btn { color: inherit; }
-    .bm-btn .line-icon { width: 15px; height: 15px; }
-    .bm-btn:hover,
-    .bm-btn[aria-pressed="true"] { color: var(--ink); }
-    .bm-btn[aria-pressed="true"] svg { fill: currentColor; }
-
-    /* A paper without news opens on whatever comes first, clear of the masthead */
-    #briefing-main > .news:first-child,
-    #briefing-main > .essays:first-child,
-    #briefing-main > .deep:first-child .band .words { padding-top: calc(var(--top) + 24px); }
-
     /* ---- 국내, 해외 ---- */
-    .news { padding: 52px var(--edge) 0; }
-    .news + .deep,
-    .news + .essays,
-    .news + .shelf { margin-top: 52px; }
+    .news { padding: var(--pad) var(--edge) 0; }
+    .story-card { --rule: var(--border); }
+    .story-card:first-child { --rule: var(--ink); }
+    .story-more { margin-top: 8px; }
+    .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
 
-    .section-name {
-      padding-bottom: 16px;
-      font-weight: 400;
-      font-size: 1.75rem;
-      line-height: 1.35;
-      letter-spacing: -0.04em;
-    }
-
-    .story-card {
-      position: relative;
-      padding: 28px 0 32px;
-      border-top: 1px solid var(--border);
-    }
-
-    .story-card:first-child { border-top-color: var(--ink); }
-    .story-head .flash { display: block; padding-bottom: 2px; line-height: 1.6; }
-
-    .story-title {
-      font-weight: 500;
-      font-size: var(--t-title);
-      line-height: 1.5;
-      letter-spacing: -0.045em;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-
-    .story-deck {
-      margin-top: 5px;
-      line-height: 1.65;
-      color: var(--ink-secondary);
-      word-break: keep-all;
-    }
-
-    .story-more { margin-top: 6px; }
-
-    .facts-title { margin-top: 18px; }
-
-    .facts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 32px;
-      margin-top: 6px;
-    }
-
-    .facts dt { font-size: var(--t-label); line-height: 1.5; color: var(--ink-secondary); }
-    .facts dd { font-size: 1.3125rem; line-height: 1.4; white-space: nowrap; }
-
-    .is-read .story-title,
-    .is-read .story-deck,
+    .is-read .headline,
+    .is-read .deck,
     .is-read .story-more,
+    .is-read .fig,
     .is-read .long-body { opacity: 0.6; }
 
-    .fig-seats { max-width: 400px; margin-top: 18px; }
-    .fig-seats svg { display: block; width: 100%; height: auto; font-family: var(--serif); }
-    .fig-seats text[font-size="15"] { font-size: 23px; }
-    .fig-seats figcaption { margin-top: 8px; font-size: var(--t-label); line-height: 1.6; text-align: center; word-break: keep-all; }
+    .news + .deep,
+    .news + .essays { margin-top: 44px; }
 
-    .fig-legend {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px 18px;
-      margin: 10px 0 0;
-      padding: 0;
-      list-style: none;
-      font-size: var(--t-label);
-    }
-
-    .fig-legend i {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      margin-right: 6px;
-      border-radius: 50%;
-    }
-
-    /* ---- 심층취재 ---- */
+    /* ---- 심층취재: the left page stands still, the right page is read ---- */
     .deep { background: var(--tint); }
-
-    .band {
-      position: relative;
-      overflow: hidden;
-      padding: 0 var(--edge);
-      background: var(--field);
-      border-top: 1px solid var(--ink);
-      border-bottom: 1px solid var(--ink);
-    }
-
-    .band .words { padding: 40px 0 48px; }
+    .stand { padding: var(--pad) var(--edge) 44px; }
+    .deep .words { position: relative; }
 
     .deepdive-title {
-      margin-top: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--ink);
       font-weight: 400;
       font-size: clamp(1.75rem, 8cqi, 2.25rem);
       line-height: 1.34;
@@ -595,51 +562,29 @@
       overflow-wrap: anywhere;
     }
 
-    .orig-title { margin-top: 12px; }
+    .has-plate > .words { padding: var(--pad) var(--edge) 30px; }
+    .deep .deck { margin-top: 12px; }
+    .orig-title { margin-top: 10px; }
+    .stand .fig { margin-top: 36px; }
+    .stand .fig + .fig { margin-top: 26px; }
 
-    .long-body { padding: 40px var(--edge) 60px; }
+    .deep .plate { overflow: clip; aspect-ratio: 640 / 700; border-bottom: 1px solid var(--ink); }
+    .plate-caption { padding: 12px var(--edge) 14px; color: inherit; }
+
+    .long-body { padding: 44px var(--edge) 56px; }
+    .part { padding: 20px 0 0; }
     .part + .part,
     .part-rest { margin-top: 44px; }
 
     .part-name {
-      padding-bottom: 6px;
-      font-weight: 400;
-      font-size: var(--t-label);
-      line-height: 1.6;
-    }
-
-    .body-text + .body-text { margin-top: 1.3em; }
-    .part.is-first .body-text:first-child { font-size: 1.25rem; line-height: 1.85; }
-
-    .margin { padding-top: 30px; }
-    .amounts { border-top: 1px solid var(--ink); }
-    .amounts + .amounts { margin-top: 36px; }
-    .amounts figcaption { overflow-wrap: anywhere; padding: 12px 0 14px; font-size: var(--t-label); line-height: 1.55; word-break: keep-all; }
-
-    .amounts p {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 14px;
-      margin-top: 12px;
-      overflow-wrap: anywhere;
-      font-size: var(--t-label);
+      padding-bottom: 8px;
+      font-weight: 500;
+      font-size: var(--t-part);
       line-height: 1.5;
-      word-break: keep-all;
+      letter-spacing: -0.03em;
     }
 
-    .amounts p span:last-child { flex: none; font-size: 1.3125rem; white-space: nowrap; }
-
-    .amounts i {
-      position: relative;
-      display: block;
-      height: 7px;
-      margin-top: 4px;
-      border: solid var(--ink);
-      border-width: 0 1px;
-    }
-
-    .amounts .small { display: block; margin-top: 16px; }
+    .part .fig { margin-top: 40px; }
 
     .read-link,
     .skim-expand-btn,
@@ -658,44 +603,28 @@
       cursor: pointer;
     }
 
-    .long-end { margin-top: 26px; }
+    .long-end { margin-top: 22px; }
 
     /* ---- 사설·오피니언 ---- */
-    .essays {
-      padding: 52px var(--edge) 44px;
-      background: var(--tint);
-      border-top: 1px solid var(--ink);
-    }
-
-    .deep + .essays { border-top: none; }
-    .essays .section-name { padding-bottom: 20px; }
-
-    .opinion-card {
-      padding: 28px 0 32px;
-      border-top: 1px solid var(--ink);
-    }
-
-    .opinion-title {
-      font-weight: 400;
-      font-size: var(--t-head);
-      line-height: 1.45;
-      letter-spacing: -0.045em;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-
-    .opinion-card .long-body { padding: 12px 0 0; }
-    .opinion-claim { font-size: 1.25rem; line-height: 1.85; }
-    .essay-more { margin-top: 14px; }
+    .essays { padding: var(--pad) var(--edge) 28px; background: var(--tint); }
+    .opinion-card .long-body { padding: 10px 0 0; }
+    .essay-more { margin-top: 10px; }
     .essay-more summary { list-style: none; }
     .essay-more summary::-webkit-details-marker { display: none; }
-    .essay-more[open] summary::after { content: "접기"; }
-    .essay-more[open] summary span { display: none; }
-    .essay-more[open] .prose { padding-top: 10px; }
+    .essay-more[open] { margin-top: 1.2em; }
+    .essay-more[open] summary { display: none; } /* an opened essay is closed at its end */
+    .essay-close { margin-left: 24px; }
+    .essay-close:first-child { margin-left: 0; }
+    .opinion-card { scroll-margin-top: 48px; }
+    .prose .block-paras + .block-paras { margin-top: 1.2em; }
+
+    /* A paper without news opens on whatever comes first, clear of the masthead */
+    #briefing-main > .essays:first-child { padding-top: calc(var(--top) + 24px); }
+    #briefing-main > .deep:first-child { --pad: calc(var(--top) + 24px); }
 
     /* ---- 지난 신문: each paper is a small book with its own plate ---- */
     .shelf {
-      padding: 52px var(--edge) 40px;
+      padding: var(--pad) var(--edge) 36px;
       content-visibility: auto;
       contain-intrinsic-size: auto 560px;
     }
@@ -752,15 +681,21 @@
       overflow: visible;
     }
 
+    /* a very long headline stops before it reaches the drawing */
+    .book:has(svg) b {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+      overflow: hidden;
+    }
+
     .book[aria-current="true"] { outline: 1px solid var(--ink); outline-offset: 5px; }
 
     .site-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 2px 24px;
+      display: grid;
+      gap: 2px;
       margin: 0 var(--edge);
-      padding: 24px 0 34px;
+      padding: 22px 0 34px;
       border-top: 1px solid var(--border);
       font-size: var(--t-label);
       line-height: 1.7;
@@ -773,31 +708,18 @@
     #view-bookmarks,
     #view-settings { padding: 76px var(--edge) 60px; }
 
-    .subview-title {
-      padding-bottom: 22px;
-      font-weight: 400;
-      font-size: 1.75rem;
-      line-height: 1.35;
-      letter-spacing: -0.04em;
-    }
-
-    #archive-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
-    #bookmarks-list,
-    .settings-list { max-width: 720px; border-top: 1px solid var(--ink); }
-    #bookmarks-list .story-card:first-child { border-top: none; }
+    #archive-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; padding-top: 6px; }
     .settings-list,
     .empty-state { font-size: var(--t-ui); }
-    .empty-state { padding: 28px 0; line-height: 1.8; color: var(--ink-secondary); word-break: keep-all; }
-    #briefing-main > .empty-state { padding: calc(var(--top) + 40px) var(--edge) 60px; }
+    .empty-state { padding: 24px 0; border-top: 1px solid var(--ink); line-height: 1.8; color: var(--ink-secondary); word-break: keep-all; }
+    #briefing-main > .empty-state { margin: calc(var(--top) + 40px) var(--edge) 60px; }
 
-    .setting-card {
-      display: grid;
-      gap: 24px;
-      padding: 26px 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .setting-card { padding: 6px 0; border-top: 1px solid var(--border); }
+    .setting-card:first-child { border-top-color: var(--ink); }
+    .setting-card:last-child { border-bottom: 1px solid var(--border); }
+    #install-card { padding: 18px 0; }
 
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; }
     .setting-row > :first-child { flex: 1 1 7rem; }
     .setting-row:has(.ctrl-group) { flex-wrap: wrap; }
     .setting-label { font-weight: 500; line-height: 1.6; }
@@ -824,7 +746,7 @@
 
     .ctrl-btn.is-active,
     .primary-btn { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-    .primary-btn { width: 100%; min-height: 48px; }
+    .primary-btn { width: 100%; min-height: 48px; margin-top: 16px; }
 
     .quiet-btn {
       min-height: 44px;
@@ -843,9 +765,18 @@
     /* ---- Skim mode: headlines first, the rest on a tap ---- */
     .skim-chevron,
     .skim-expand-btn { display: none; }
-    html.skim-mode .news .skim-chevron { display: inline-flex; padding: 0 6px; }
+    html.skim-mode .news .skim-chevron {
+      display: inline-flex;
+      margin-left: 8px;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.35em;
+    }
+    html.skim-mode .news .story-card { padding: 22px 0 18px; }
     html.skim-mode .news .story-card:not(.is-expanded) { cursor: pointer; }
     html.skim-mode .news .story-card:not(.is-expanded) .story-more,
+    html.skim-mode .news .story-card:not(.is-expanded) .fig,
     html.skim-mode .deepdive-card:not(.is-expanded) .long-rest { display: none; }
     html.skim-mode .deepdive-card .skim-expand-btn { display: block; }
 
@@ -929,32 +860,66 @@
       * { transition: none !important; scroll-behavior: auto !important; }
     }
 
+    /* ---- Where the fold lies: in the middle of a wide window; further left in a narrow one, so that the text keeps its measure ---- */
+    @media (min-width: 1240px) {
+      :root { --fold: calc(var(--room) * 0.5); }
+    }
+
+    @media (min-width: 960px) {
+      :root { --gutter: 32px; --top: 100px; --fab: 28px; }
+      html.ask-open { --room: calc(100vw - var(--ask-width)); --fold: calc(var(--room) * 0.42); }
+    }
+
+    @media (min-width: 1100px) {
+      :root { --gutter: 52px; --fab: 44px; } /* the outer margin is wide enough for the question button */
+      html.ask-open { --gutter: 32px; }
+    }
+
+    @media (min-width: 1632px) {
+      html.ask-open { --fold: calc(var(--room) * 0.5); }
+    }
+
     /* ---- A window with a menu across the top instead of along the bottom ---- */
     @media (min-width: 960px) {
-      :root { --gutter: 32px; --top: 100px; }
-      html.ask-open { --room: calc(100vw - var(--ask-width)); }
+      .masthead {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: 42px 36px;
+        align-items: baseline;
+        padding-top: 20px;
+      }
 
-      .masthead { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding-top: 22px; }
-      .nameplate { grid-area: 1 / 2; justify-self: center; font-size: 34px; }
-      .folio-date { grid-area: 2 / 2; justify-content: center; margin: 0; }
-      .folio-date .pager-btn { height: 32px; }
-      .folio-info { display: block; grid-area: 2 / 1; }
-      .head-sections { grid-area: 1 / 3; justify-self: end; gap: 22px; }
-      .tools { grid-area: 2 / 3; }
+      .nameplate { grid-area: 1 / 1; font-size: 34px; }
+      .folio-info { display: block; grid-area: 1 / 2; padding-left: 16px; }
+      .folio-date,
+      .head-sections { position: absolute; left: calc(var(--fold) + var(--inner)); margin: 0; }
+      .folio-date { top: 31px; justify-content: flex-start; }
+      .folio-date #masthead-date { order: -1; margin-right: 8px; }
+      .folio-date .pager-btn { width: 32px; height: 32px; }
+      .head-sections { top: 63px; gap: 22px; }
+      .head-sections a { padding: 7px 0; }
+      .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
 
       .bottom-nav {
         position: absolute;
-        inset: 25px auto auto var(--edge);
+        inset: 65px auto auto var(--edge);
         z-index: 6;
         padding: 0;
         background: none;
         border: none;
       }
 
-      .bottom-nav-inner { display: flex; gap: 22px; height: 36px; padding: 0; }
+      .bottom-nav-inner { display: flex; gap: 22px; height: 32px; padding: 0; }
       .nav-tab { color: var(--ink); }
       .nav-tab.is-active { font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+      .section-pills::before {
+        content: attr(data-date);
+        flex: none;
+        align-self: center;
+        width: calc(var(--left) + 2 * var(--inner) - 24px);
+      }
+
       html.ask-open .section-pills { right: var(--ask-width); }
 
       .app-toast,
@@ -962,7 +927,12 @@
 
       #view-archive,
       #view-bookmarks,
-      #view-settings { padding-top: 132px; }
+      #view-settings { padding-top: 148px; }
+    }
+
+    /* On a phone the paper looks for a newer one by itself; without the button the sections and the tools stand apart */
+    @media (max-width: 959px) {
+      #refresh-btn { display: none; }
     }
 
     /* ---- Small and folding phones: the two menus share the row without touching ---- */
@@ -970,119 +940,153 @@
       .head-sections { gap: 9px; }
       .tools { gap: 0; margin-right: -4px; }
       .tools button { min-width: 0; padding: 0 5px; }
-      .folio-date .pager-btn { width: 28px; }
+      .folio-date .pager-btn { width: 34px; }
     }
 
-    @container page (max-width: 339px) {
-      #refresh-btn { display: none; }
-    }
-
-    /* ---- Two columns wherever the page itself is wide enough, also beside the question panel ---- */
+    /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
     @container page (min-width: 760px) {
-      .cover { display: grid; min-height: min(860px, 100svh); }
+      #view-today,
+      #view-archive,
+      #view-bookmarks,
+      #view-settings { --pad: 84px; --t-title: 1.5rem; --t-name: 1.875rem; --name-h: calc(var(--t-name) * 1.3 + 20px); }
 
-      .board {
+      .cover .board,
+      .cover .under,
+      .hung,
+      .plate-note,
+      .site-footer,
+      .setting-row,
+      #view-settings .setting-row:has(.ctrl-group),
+      #install-card {
         display: grid;
-        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-        column-gap: clamp(36px, 5cqi, 72px);
+        grid-template-columns: var(--left) var(--right);
+        column-gap: calc(2 * var(--inner));
       }
 
-      .words { align-self: center; padding: 28px 0 56px; }
-      .cover-title { margin-top: 16px; font-size: clamp(2.125rem, 3.9cqi, 3.5rem); }
-      .cover-title.is-long { font-size: clamp(1.875rem, 3.1cqi, 2.75rem); }
-      .plate { align-self: end; aspect-ratio: auto; height: 100%; min-height: 380px; }
-      .plate.is-columns { height: 100%; }
-      .columns { justify-content: flex-end; padding-top: 70px; }
+      .hung { padding: 30px 0 44px; }
+      .hung::before { width: var(--left); }
+      .hung::after { display: block; left: auto; right: 0; width: var(--right); }
 
-      /* A cover without a plate is a poster of type */
+      /* the front page */
+      .cover { --tall: min(860px, 100svh); display: grid; min-height: var(--tall); }
+      .cover .words { align-self: center; padding: 28px 0 56px; }
+      .cover-title { margin-top: 16px; font-size: clamp(2.125rem, 3.9cqi, 3.375rem); }
+      .cover-title.is-long { font-size: clamp(1.875rem, 3.1cqi, 2.625rem); }
+      .cover .plate { aspect-ratio: auto; height: 100%; min-height: 380px; }
+      .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
+
+      /* without a plate it is a poster of type */
       .cover.is-type { min-height: 0; }
       .cover.is-type .board { display: block; }
-      .cover.is-type .words { padding: 64px 0 80px; }
+      .cover.is-type .words { padding: 72px 0 84px; }
       .cover.is-type .cover-title { font-size: clamp(2.125rem, 5cqi, 4.5rem); line-height: 1.26; }
       .cover.is-type .cover-title.is-long { font-size: clamp(2rem, 4.1cqi, 3.625rem); }
-      .under {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        column-gap: clamp(48px, 8cqi, 120px);
-        margin-top: 40px;
-      }
-      .under .cover-deck,
-      .under .story-summary { margin-top: 0; }
+      .under { margin-top: 44px; }
+      .under .deck,
+      .under .tell { margin-top: 0; }
       .under .src:first-child { margin-top: 0; }
 
-      .plate-note { grid-template-columns: minmax(0, 1fr) auto; }
-      .plate-note.is-caption span { grid-column: 2; }
+      .plate-note span:only-child.is-caption { grid-column: 2; }
 
-      .news {
-        display: grid;
-        grid-template-columns: 84px minmax(0, 1fr);
-        column-gap: 28px;
-        padding-top: 72px;
-      }
-
+      /* news */
+      .story-card { grid-template-rows: auto 1fr; }
+      .story-more { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding-top: 0.2rem; }
+      .story-card .fig { grid-column: 1; margin-top: 20px; }
       .news + .deep,
-      .news + .essays,
-      .news + .shelf { margin-top: 88px; }
+      .news + .essays { margin-top: 64px; }
 
-      .section-name { font-size: 2rem; }
+      html.skim-mode .news .story-head { display: contents; }
+      html.skim-mode .news .story-card { grid-template-rows: auto auto 1fr; padding: 22px 0 16px; }
+      html.skim-mode .news .headline { grid-area: 1 / 1 / span 2 / 2; }
+      html.skim-mode .news .deck { grid-area: 1 / 2; margin-top: 2px; }
+      html.skim-mode .news .src { grid-area: 2 / 2; margin-top: 0; }
+      html.skim-mode .news .story-more { grid-area: 3 / 2; margin-top: 8px; }
+      html.skim-mode .news .fig { grid-area: 3 / 1; }
+      html.skim-mode .news .story-head:not(:has(.deck)) .src { grid-area: 1 / 2; }
 
-      /* The name of the section, and of each part of a long piece, stays beside what is being read */
-      .news .section-name { position: sticky; top: 46px; align-self: start; padding: 26px 0 0; }
-
-      .story-card {
+      /* the long read */
+      .deepdive-card {
         display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6.4fr);
-        column-gap: 36px;
-        padding: 34px 0 40px;
+        grid-template-columns: var(--fold) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        background: linear-gradient(var(--field), var(--field)) 0 0 / var(--fold) 100% no-repeat;
       }
 
-      .story-title { font-size: 1.5625rem; }
-      .story-more { margin-top: 0; }
-      .news .story-head .flash { position: absolute; right: calc(100% + 14px); top: 43px; padding: 0; white-space: nowrap; }
-      html.skim-mode .news .story-card:not(.is-expanded) { grid-template-columns: minmax(0, 1fr); padding: 22px 0 18px; }
-      html.skim-mode .news .story-card:not(.is-expanded) .flash { top: 31px; }
+      .stand {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        min-height: min(100svh, 900px);
+        padding: var(--pad) var(--inner) 56px var(--edge);
+      }
 
-      .band .board { min-height: 690px; }
-      .band .words { padding: 48px 0 72px; }
-      .deepdive-title { max-width: 9.6em; margin-top: 16px; font-size: clamp(2rem, 3.3cqi, 3rem); }
-      .band.is-type .board { display: block; min-height: 0; }
-      .band.is-type .deepdive-title { max-width: none; }
+      .stand .figs { margin-top: auto; padding-top: 40px; }
 
-      .deep .long-body { padding: 72px var(--edge) 112px; }
-      .part { display: grid; grid-template-columns: 84px minmax(0, 680px); column-gap: 28px; }
+      /* neither drawing nor figure: like the front page without a plate, a poster of type, the credits at its foot */
+      .stand.is-type .words { flex: 1; display: flex; flex-direction: column; }
+      .stand.is-type .deepdive-title { font-size: clamp(2.125rem, 4.1cqi, 3.5rem); line-height: 1.28; }
+      .stand.is-type .deck { margin-top: 18px; }
+      .stand.is-type .credit { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ink); }
+      .stand.is-type .credit > :first-child { margin-top: 0; }
+      .stand .fig { margin-top: 0; }
+      .deepdive-title { padding-top: 24px; font-size: clamp(1.875rem, 3cqi, 2.625rem); }
+      .long-body {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        padding: calc(var(--pad) + var(--name-h)) var(--edge) 88px var(--inner);
+      }
+
+      .deep .part { position: relative; padding-top: 26px; }
+      .deep .part::before { content: ""; position: absolute; inset: 0 0 auto; border-top: 1px solid var(--ink); }
       .part + .part,
-      .part-rest { margin-top: 64px; }
-      .part-name { position: sticky; top: 64px; align-self: start; padding-top: 7px; }
-      .margin { grid-column: 2; }
-      .part.is-first .body-text:first-child,
-      .opinion-claim { font-size: 1.3125rem; }
-      .long-end { margin-left: 112px; }
+      .part-rest { margin-top: 56px; }
 
-      .essays { padding: 80px var(--edge) 64px; }
-
-      .opinion-card {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        column-gap: clamp(36px, 5cqi, 72px);
-        padding: 34px 0 44px;
+      /* with a drawing, the drawing is the left page and the headline stands over the text */
+      .has-plate .words { grid-column: 2; grid-row: 1; background: none; padding: var(--pad) var(--edge) 0 var(--inner); }
+      .has-plate .long-body { grid-row: 2; padding-top: 48px; }
+      .has-plate .plate-page {
+        --tall: min(100svh, 900px);
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: var(--tall);
+        display: flex;
+        flex-direction: column;
+        overflow: clip;
       }
 
-      .opinion-card .long-head-side { position: sticky; top: 64px; align-self: start; }
-      .opinion-title { font-size: 1.75rem; }
-      .opinion-card .long-body { max-width: 660px; padding: 0; }
+      .has-plate .plate { flex: 1; aspect-ratio: auto; }
+      .has-plate .plate > svg { left: auto; right: 0; width: min(100%, calc((var(--tall) - 100px) * 0.8)); }
 
-      .shelf { padding: 80px var(--edge) 64px; }
+      /* essays */
+      .essays { background: linear-gradient(var(--field), var(--field)) 0 0 / var(--fold) 100% no-repeat var(--tint); padding-bottom: 40px; }
+      .opinion-card .long-head-side { position: sticky; top: 64px; align-self: start; }
+      .opinion-card .long-body { grid-row: 1; padding: 0.2rem 0 0; }
+
+      .shelf { padding-bottom: 56px; }
+      .site-footer { padding: 26px 0 40px; }
+      .site-footer span:nth-child(n + 2) { grid-column: 2; }
+
       #archive-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+      .primary-btn { margin-top: 0; }
+      .setting-row > :nth-child(2) { justify-self: start; }
+    }
+
+    /* two figures on one left page share their columns, so that the whole is the same whole */
+    @container page (min-width: 1240px) {
+      .stand .figs { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr) auto; column-gap: 18px; }
+      .stand .figs .fig { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; container-type: normal; }
+      .stand .figs .fig > * { grid-column: 1 / -1; }
+      .stand .figs .fig-rows { grid-template-columns: subgrid; }
     }
 
     @container page (min-width: 1120px) {
-      .news { grid-template-columns: 132px minmax(0, 1fr); column-gap: 36px; }
-      .story-card { column-gap: 64px; }
-      /* The long read stands in the middle of the page, its figures at the full measure between the paragraphs */
-      .part { grid-template-columns: minmax(0, 1fr) minmax(0, 660px) minmax(0, 1fr); column-gap: 36px; }
-      .margin { padding-top: 44px; }
-      .long-end { width: 660px; max-width: 100%; margin-left: auto; margin-right: auto; }
-
       .shelf .books {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1091,6 +1095,8 @@
         overflow: visible;
       }
 
+      .shelf .book.is-over { display: none; }
+      #archive-list { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; }
     }
   </style>
   <style>
@@ -1897,14 +1903,30 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 .ask-send.is-stop { background: var(--ink); color: var(--bg); }
 
 .ask-setup { font-size: var(--t-ui); }
+.ask-setup ul { list-style: none; padding-left: 0; }
+.ask-setup li + li { margin-top: 12px; }
+.ask-setup strong { display: block; font-weight: 500; }
 .ask-key-row input, .ask-key-btn { border-radius: var(--radius); }
 .ask-key-btn { font-weight: 600; font-size: var(--t-ui); }
 .ask-key-link { display: inline; padding: 0; color: var(--ink); font-weight: 600; }
 .ask-key-info { font-size: var(--t-label); }
 
-.ask-fab { width: 46px; min-width: 46px; height: 46px; box-shadow: 0 2px 12px rgba(18, 18, 18, 0.16); font-weight: 500; }
+/* A paper button drawn with the page's one ink, standing in the outer margin where no text runs */
+.ask-fab {
+  right: calc((var(--edge) - var(--fab, 44px)) / 2);
+  width: var(--fab, 44px);
+  min-width: var(--fab, 44px);
+  height: var(--fab, 44px);
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: none;
+  font-weight: 500;
+}
+.ask-fab:hover { background: var(--ink); color: var(--bg); }
 .ask-fab.is-picked { width: auto; font-size: var(--t-ui); }
-.ask-fab svg { width: 21px; height: 21px; stroke-width: 1.7; }
+.ask-fab svg { width: 46%; height: 46%; stroke-width: 1.5; }
+.ask-fab.is-picked svg { width: 20px; height: 20px; }
 
 @media (max-width: 959px) {
   /* The question button keeps the last place in the bottom menu, so it never covers the text */
@@ -1967,18 +1989,18 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     </section>
 
     <section class="app-view" id="view-archive" hidden>
-      <h2 class="subview-title">지난 신문</h2>
+      <h2 class="section-name">지난 신문</h2>
       <div class="books" id="archive-list"></div>
     </section>
 
     <section class="app-view" id="view-bookmarks" hidden>
-      <h2 class="subview-title">스크랩</h2>
+      <h2 class="section-name">스크랩</h2>
       <div class="bookmark-list" id="bookmarks-list"></div>
       <button type="button" class="quiet-btn" id="clear-bookmarks-btn" hidden>스크랩 모두 지우기</button>
     </section>
 
     <section class="app-view" id="view-settings" hidden>
-      <h2 class="subview-title">설정</h2>
+      <h2 class="section-name">설정</h2>
       <div class="settings-list">
         <div class="setting-card">
           <div class="setting-row">
@@ -2081,6 +2103,20 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      /* Straight quotes become the curly ones of print */
+      function curl(text) {
+        return String(text || "")
+          .replace(/(^|[\s(\[{<「『《〈“‘·…—–-])"/g, "$1“").replace(/"/g, "”")
+          .replace(/(^|[\s(\[{<「『《〈“‘·…—–-])'/g, "$1‘").replace(/'/g, "’");
+      }
+
+      /* LaSc₂: the ready-made small figures are as wide as a Hangul syllable, so real ones take their place */
+      function lowered(html) {
+        return html.replace(/[₀-₉]+/g, function (n) {
+          return "<sub>" + n.replace(/./g, function (d) { return d.charCodeAt(0) - 8320; }) + "</sub>";
+        });
       }
 
       function safeUrl(url) {
@@ -2351,9 +2387,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       function renderSource(item, k, before, column, buttons) {
-        return '<div class="src"><p class="small">' + (before || "") + creditText(item, column) + renderAccessBadges(item.access_tags) +
-          "</p>" + (buttons || "") + renderBookmarkButton(k) + "</div>";
+        return '<div class="src"><div class="small">' + (before || "") + creditText(item, column) + renderAccessBadges(item.access_tags) +
+          "</div>" + (buttons || "") + renderBookmarkButton(k) + "</div>";
       }
+
+      /* A headline that stands still beside a long text is no line to be read: findPlace(), and the question panel when
+         it opens, look for the line being read among h3 and p, so what stands is marked up as a plain heading */
+      function standing(cls, html) { return '<div class="' + cls + '" role="heading" aria-level="3">' + html + "</div>"; }
+
+      function deckLine(text, body) { return text ? '<div class="deck">' + sense(text, body) + "</div>" : ""; }
 
       /* Keep a middle dot, or a particle after a closing quote, from starting a line */
       function noBreakDots(html) {
@@ -2405,7 +2447,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       ) + ")$");
       /* words that belong to what follows them */
       var LEANS_FORWARD = new RegExp("^(?:" + (
-        "첫|새|전|현|미|일|러|북|영|약|만|연|월|총|각|매|양|한|두|세|네|단|신|구|주|최|몇|수|대|범|친|반|비|탈|역대|사상|세계|최종|차기|추가|대규모|소규모|전방위|미공개|비공개|임시|공식|긴급|전격|전면|잠정|신속|" +
+        "첫|새|전|현|미|일|러|북|영|인니|약|만|연|월|총|각|매|양|한|두|세|네|단|신|구|주|최|몇|수|대|범|친|반|비|탈|역대|사상|세계|최종|차기|추가|대규모|소규모|전방위|미공개|비공개|임시|공식|긴급|전격|전면|잠정|신속|" +
         "즉각|집중|대폭|내년|올해|지난해|작년|이번|다음|향후|하루|평균|누적|사실상|본격|무기한|만장일치|단독|공동|연내|조기|순차|신규|주력|핵심|명목|실질|극우|극좌|보수|진보|중도|초대형|대형|소형|자체|상호|연쇄|강제|불법|" +
         "무력|집단|특별|정식|전략적|스스로|그대로|서로|바로|새로|거의"
       ) + "|제\\d+차?)$");
@@ -2421,6 +2463,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         "실장|특사|최고위원|수석최고위원|국무위원장|국가주석|왕세자|일가|가문|부부|스캔들|사태|체제|정권|정부|내각"
       ) + ")" + TAIL + "$");
       /* nouns that finish the phrase before them */
+      /* what is done, after the bare name of the place or the thing: 텍사스 투자, 반도체 수출 */
+      var DONE_THERE = /^(?:투자|수출|수입|공장|협상|합의|회담|전쟁|공격|공습|매각|인수|합병|개발|판매|이전|철수|파병|제재|규제|관세)(?:을|를|이|가|은|는|에|의|로|와|과|도)?$/;
       var CLOSES = new RegExp("^(?:" + (
         "시기|기간|여부|방안|조건|가능성|필요성|이유|배경|여파|혐의|의혹|논란|우려|사태|절차|계획|시도|요구|방침|조치|문제|효과|결과|과정|책임|부담|압박|위협|경고"
       ) + ")" + TAIL + "$");
@@ -2447,13 +2491,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
-      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
       function gapCost(units, i, spaced, quoted, story) {
         var before = units[i], after = units[i + 1];
         var a = bare(before), b = bare(after);
@@ -2466,6 +2503,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           var left = a.slice(0, -1);
           var chained = (i && !spaced[i - 1]) || /·$/.test(after);
           if (/^[원명건곳개주석척발세%]$/.test(left.slice(-1)) && /^\d|^.$/.test(left)) cost = 0.3;
+          else if (/^\d[\d,.]*[천만억조]*$/.test(prior)) cost = 0.3; /* 900억 달러·공짜 군사지원 */
           else if (LEANS_FORWARD.test(b)) cost = 0.3;
           else if (chained) cost = 0.9;
           else if (left.length <= 2 && b.length <= 2) cost = 1.1;
@@ -2491,7 +2529,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         else if (MODIFIES.test(a) && !NOT_A_MODIFIER.test(a)) cost = 0.5;
         else if (a.length > 1 && /[을를]$/.test(a) && !NOT_A_PARTICLE.test(a)) cost = 0.25;
         else if (a.length > 2 && PARTICLE.test(a) && !NOT_A_PARTICLE.test(a) && !/\d자$/.test(a)) cost = 0.12;
-        else cost = FOLLOWS_A_NAME.test(b) ? 0.95 : 0.5;
+        else cost = FOLLOWS_A_NAME.test(b) ? 0.95 : DONE_THERE.test(b) ? 0.85 : 0.5;
         /* a word that leans forward opens a new phrase */
         var opens = cost === 0.5 && LEANS_FORWARD.test(b);
 
@@ -2518,7 +2556,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       function sense(text, body) {
-        var raw = String(text || "").trim().replace(/\s+/g, " ");
+        var raw = curl(String(text || "").trim().replace(/\s+/g, " "));
         var story = bare(body);
         var gaps = gapsIn(raw);
         var spaced = gaps.map(function (at) { return raw[at] === " "; });
@@ -2610,7 +2648,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var space = wide(" ");
         var cuts = chooseBreaks(widths, gaps.map(function (at) { return node.data[at] === " " ? space : 0; }), costs, room,
           /* the big headlines may take a line more to keep a phrase whole */
-          box.closest(".cover, .band") ? 0.05 : 0.3);
+          box.matches(".cover-title, .deepdive-title") ? 0.05 : 0.3);
         if (!cuts || !cuts.length) return;
         for (var g = gaps.length - 1; g >= 0; g--) {
           var cut = cuts.indexOf(g) >= 0;
@@ -2621,6 +2659,12 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       function setHeadlines(again) {
         document.querySelectorAll(".sense").forEach(function (el) { setLines(el, again === true); });
+        seatPages();
+      }
+
+      /* A standing page taller than the window first shows all of itself, then stands */
+      function seatPages() {
+        document.querySelectorAll(".stand").forEach(function (el) { el.style.top = Math.min(0, window.innerHeight - el.offsetHeight) + "px"; });
       }
 
       function renderAccessBadges(tags) {
@@ -2628,14 +2672,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var hasSub = tags.indexOf("구독 필요") >= 0;
         var hasPub = tags.indexOf("공개 정보 기반") >= 0;
         var merged = [];
-        if (hasSub && hasPub) merged.push("유료·공개요약");
+        if (hasSub && hasPub) merged.push("원문은 유료, 공개된 부분을 요약");
         tags.forEach(function (t) {
           if (hasSub && hasPub && (t === "구독 필요" || t === "공개 정보 기반")) return;
           merged.push(t);
         });
         return merged
           .map(function (t) {
-            return '<span class="badge">' + esc(t) + "</span>";
+            return '. <span class="badge">' + esc(t) + "</span>";
           })
           .join("");
       }
@@ -2667,7 +2711,12 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       function formatInlineBold(str) {
-        return noBreakDots(esc(str)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
+        return lowered(noBreakDots(esc(curl(str)))).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
+      }
+
+      function summaryParagraphs(text) {
+        return String(text || "").split(/\n{2,}/).filter(Boolean)
+          .map(function (p) { return '<p class="story-summary">' + formatInlineBold(setColumn(p)) + "</p>"; }).join("");
       }
 
       function renderBlockParagraphs(text, cls) {
@@ -2687,7 +2736,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* lines: the breaks an editor has already set */
       function renderLinkedTitle(title, url, rKey, body, lines) {
         var label = lines
-          ? lines.map(function (l) { return '<span class="line">' + noBreakDots(esc(l)) + "</span>"; }).join(" ")
+          ? lines.map(function (l) { return '<span class="line">' + noBreakDots(esc(curl(l))) + "</span>"; }).join(" ")
           : sense(title, body);
         var u = safeUrl(url);
         if (u === "#") return label;
@@ -2719,101 +2768,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       /* ---- Figures: drawn only from numbers written in the note ---- */
-      var SERIES = ["var(--fig-1)", "var(--fig-2)", "var(--fig-3)", "var(--fig-4)", "var(--fig-5)"];
-
-      function seriesColors(items) {
-        var used = {};
-        var out = items.map(function (it) {
-          var c = /민주당/.test(it.label) ? SERIES[0] : /공화당|국민의힘/.test(it.label) ? SERIES[1] : null;
-          if (c && !used[c]) { used[c] = 1; return c; }
-          return null;
-        });
-        return out.map(function (c) {
-          if (c) return c;
-          for (var i = 0; i < SERIES.length; i++) {
-            if (!used[SERIES[i]]) { used[SERIES[i]] = 1; return SERIES[i]; }
-          }
-          return SERIES[SERIES.length - 1];
-        });
-      }
-
-      function seatPaths(items, colors) {
-        var total = items.reduce(function (a, it) { return a + it.value; }, 0);
-        var r0 = 104, r1 = 250, rows = 1, gap = 60, cap = 0;
-        for (rows = total <= 20 ? 1 : 2; rows < 30; rows++) {
-          gap = rows === 1 ? 60 : (r1 - r0) / (rows - 1);
-          cap = 0;
-          for (var i = 0; i < rows; i++) cap += (Math.PI * (r0 + gap * i)) / gap + 1;
-          if (rows === 1 || cap >= total * 0.97) break;
-        }
-        var radii = [], sum = 0;
-        for (i = 0; i < rows; i++) {
-          radii.push(rows === 1 ? 200 : r0 + gap * i);
-          sum += radii[i];
-        }
-        var left = total, seats = [];
-        radii.forEach(function (r, ri) {
-          var n = ri === rows - 1 ? left : Math.round((total * r) / sum);
-          left -= n;
-          for (var j = 0; j < n; j++) {
-            var a = n === 1 ? Math.PI / 2 : (Math.PI * j) / (n - 1);
-            seats.push([a, 280 - r * Math.cos(a), 264 - r * Math.sin(a)]);
-          }
-        });
-        seats.sort(function (p, q) { return p[0] - q[0]; });
-        var at = 0;
-        var width = rows === 1 ? Math.min(44, (Math.PI * 200 * 0.7) / total) : Math.min(28, gap * 0.66);
-        return items
-          .map(function (it, k) {
-            var d = seats.slice(at, at + it.value)
-              .map(function (s) { return "M" + s[1].toFixed(1) + " " + s[2].toFixed(1) + "h0"; })
-              .join("");
-            at += it.value;
-            return '<path d="' + d + '" fill="none" stroke-linecap="round" stroke-width="' + width.toFixed(1) +
-              '" style="stroke:' + colors[k] + '"></path>';
-          })
-          .join("");
-      }
-
-      function renderSeats(fig) {
-        if (!fig || !Array.isArray(fig.items) || fig.items.length < 1) return "";
-        var items = fig.items;
-        var open = '<figure class="figure ';
-        var caption = noBreakDots(esc(fig.title));
-        if (fig.type === "seats") {
-          var colors = seriesColors(items);
-          var label = fig.title + ". " + items.map(function (it) { return it.label + " " + it.text; }).join(", ");
-          var inner = "";
-          if (items.length === 2) {
-            inner = items
-              .map(function (it, i) {
-                var x = i ? 288 : 272, anchor = i ? "start" : "end";
-                return '<g text-anchor="' + anchor + '" style="fill:' + colors[i] + '"><text x="' + x +
-                  '" y="234" font-size="36" font-weight="500" letter-spacing="-1">' + esc(it.value) +
-                  '</text><text x="' + x + '" y="258" font-size="15" font-weight="500" letter-spacing="-0.6">' +
-                  esc(it.label) + "</text></g>";
-              })
-              .join("");
-          } else {
-            inner = '<text x="280" y="258" text-anchor="middle" font-size="36" font-weight="500" letter-spacing="-1" style="fill:var(--ink)">' +
-              items.reduce(function (a, it) { return a + it.value; }, 0) + "</text>";
-          }
-          var legend = items.length === 2
-            ? ""
-            : '<ul class="fig-legend">' +
-              items.map(function (it, i) {
-                return '<li><i style="background:' + colors[i] + '"></i>' + esc(it.label) + " " + esc(it.text) + "</li>";
-              }).join("") + "</ul>";
-          return open + 'fig-seats"><svg viewBox="0 0 560 272" role="img" aria-label="' + esc(label) + '">' +
-            seatPaths(items, colors) + inner + "</svg>" + legend + "<figcaption>" + caption +
-            (fig.note ? " (" + noBreakDots(esc(fig.note)) + ")" : "") + "</figcaption></figure>";
-        }
-        return "";
-      }
-
-      function flutes(gap) {
-        return '<svg aria-hidden="true"><defs><pattern id="flute' + gap + '" width="' + gap + '" height="10" patternUnits="userSpaceOnUse"><path d="M' + gap / 2 +
-          ' 0v10" stroke="var(--ink)"/></pattern></defs><rect width="100%" height="100%" fill="url(#flute' + gap + ')"/></svg>';
+      var fluteCount = 0;
+      function flutes() {
+        var id = "flute" + (fluteCount += 1);
+        return '<svg aria-hidden="true"><defs><pattern id="' + id + '" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M2 0v10" stroke="var(--engraved)"/></pattern></defs>' +
+          '<rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>';
       }
 
       function figureTitle(fig) {
@@ -2821,36 +2780,18 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return allPercent ? String(fig.title).replace(/\s*\(([^()]*,\s*)?%\)\s*$/, function (m, more) { return more ? " (" + more.replace(/,\s*$/, "") + ")" : ""; }) : fig.title;
       }
 
-      /* Beside a news story: the bare figures in a row */
-      function renderFacts(fig) {
+      /* One form for every number in the paper: what is measured, then label, engraved bar and value, then the source.
+         Bars start at zero. Shares are measured against 100, seats against the whole house. */
+      function renderFigure(fig) {
         if (!fig || !Array.isArray(fig.items) || !fig.items.length) return "";
-        if (fig.type === "seats") return renderSeats(fig);
-        return '<p class="small facts-title">' + noBreakDots(esc(figureTitle(fig))) + (fig.note ? " (" + noBreakDots(esc(fig.note)) + ")" : "") + '</p><dl class="facts">' +
-          fig.items.map(function (it) { return "<div><dt>" + noBreakDots(esc(it.label)) + "</dt><dd>" + esc(it.text) + "</dd></div>"; }).join("") + "</dl>";
-      }
-
-      function figureMax(fig) {
-        return Math.max.apply(null, fig.items.map(function (it) { return it.high || it.value; }).concat(fig.type === "share" ? [100] : []));
-      }
-
-      /* In the margin of a long piece: each figure over a bar drawn from zero */
-      function renderAmounts(fig) {
-        if (!fig || !Array.isArray(fig.items) || !fig.items.length) return "";
-        if (fig.type === "seats") return renderSeats(fig);
-        var max = figureMax(fig) || 1;
-        return '<figure class="amounts"><figcaption>' + sense(figureTitle(fig), "") + "</figcaption>" +
+        var top = function (it) { return Math.max(0, it.high || it.value || 0); };
+        var most = Math.max.apply(null, fig.items.map(top));
+        var whole = fig.type === "seats" ? fig.items.reduce(function (a, it) { return a + top(it); }, 0) : fig.type === "share" ? Math.max(100, most) : 0;
+        return '<figure class="fig"><figcaption>' + sense(figureTitle(fig), "") + '</figcaption><div class="fig-rows">' +
           fig.items.map(function (it) {
-            return "<p><span>" + noBreakDots(esc(it.label)) + "</span><span>" + esc(it.text) + '</span></p><i style="width:' +
-              (((it.high || it.value) / max) * 100).toFixed(1) + '%">' + flutes(4) + "</i>";
-          }).join("") + (fig.note ? '<span class="small">' + noBreakDots(esc(fig.note)) + "</span>" : "") + "</figure>";
-      }
-
-      /* On the blue plate of a long piece: the same figures as engraved columns */
-      function renderColumns(fig) {
-        var max = Math.max.apply(null, fig.items.map(function (it) { return it.high || it.value; })) || 1;
-        return '<div class="columns' + (fig.items.length > 3 ? " is-many" : "") + '">' + fig.items.map(function (it) {
-          return "<div><b>" + esc(it.text) + '</b><i style="height:' + (((it.high || it.value) / max) * 82).toFixed(1) + '%">' + flutes(6) + "</i></div>";
-        }).join("") + "</div>";
+            return '<div class="fig-row"><span>' + lowered(noBreakDots(esc(curl(it.label)))) + "</span><b>" + esc(it.text) + '</b><i class="' + (whole ? "of-whole" : "") +
+              '"><span style="width:' + ((top(it) / (whole || most || 1)) * 100).toFixed(1) + '%">' + flutes() + "</span></i></div>";
+          }).join("") + "</div>" + (fig.note ? '<div class="small">' + lowered(noBreakDots(esc(curl(fig.note)))) + "</div>" : "") + "</figure>";
       }
 
       /* ---- The day's news by place. 속보 is a mark on a story; papers saved before that still carry it as a section ---- */
@@ -2876,35 +2817,43 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return lead ? Object.assign({ front: {} }, lead) : null;
       }
 
+      /* The paper is due at 07:30. When today's is missing the reader is told, and told which one this is. */
+      function lateNote(day) {
+        var now = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000); /* the clock in Seoul */
+        var two = function (n) { return (n < 10 ? "0" : "") + n; };
+        var today = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+        if (day !== archive[0] || day.date >= today || now.getHours() * 60 + now.getMinutes() < 510 || navigator.onLine === false) return "";
+        return '<p class="small late">오늘 신문은 아직 나오지 않았습니다. ' + esc(String(day.display_date || day.date).replace(/^\d{4}년 /, "").replace(/ \S+요일$/, "")) + " 신문입니다.</p>";
+      }
+
       function renderCover(day, lead) {
         var item = lead.item, front = lead.front;
         var k = itemKey(item, day.date, lead.label);
         registerSnapshot(k, day, lead.label, item, item.summary);
         var parts = splitHeadline(item.title);
-        var deck = parts.deck ? '<p class="cover-deck">' + sense(parts.deck, item.summary) + "</p>" : "";
-        var tell = '<p class="story-summary">' + formatInlineBold(setColumn(item.summary)) + "</p>";
+        var deck = deckLine(parts.deck, item.summary);
+        var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "이어지는 소식. " : "");
-        return '<section class="cover briefing-section' + (front.plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
-          '<div class="board"><div class="words"><p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
+        return '<section class="cover on-field briefing-section' + (front.plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
+          '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
           (front.plate ? deck + tell + source : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div>" +
           (front.plate ? '<div class="plate">' + front.plate + "</div>" : "") + "</div></section>" +
           (front.why || (front.plate && front.caption)
             ? '<p class="small plate-note">' + (front.why ? "<span>1면에 고른 까닭: " + noBreakDots(esc(front.why)) + "</span>" : "") +
-              (front.plate && front.caption ? "<span>" + noBreakDots(esc(front.caption)) + "</span>" : "") + "</p>"
+              (front.plate && front.caption ? '<span class="is-caption">' + noBreakDots(esc(front.caption)) + "</span>" : "") + "</p>"
             : "");
       }
 
+      /* Headline and figure on the left page, the text on the right */
       function renderStory(day, item, label) {
         var k = itemKey(item, day.date, label);
         registerSnapshot(k, day, label, item, item.summary);
         var parts = splitHeadline(item.title);
-        return '<li class="story-card' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="story-head">' +
-          (item.is_flash ? '<span class="flash">속보</span>' : "") +
-          '<h3 class="story-title">' + renderLinkedTitle(parts.head, item.url, k, item.summary) + "</h3>" +
-          (parts.deck ? '<p class="story-deck">' + sense(parts.deck, item.summary) + "</p>" : "") +
-          renderSource(item, k, item.is_followup ? "이어지는 소식. " : "", "", '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
-          '</div><div class="story-more"><p class="story-summary">' + formatInlineBold(setColumn(item.summary)) + "</p>" + renderFacts(item.figure) + "</div></li>";
+        return '<li class="story-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' + '<div class="story-head"><h3 class="headline">' + renderLinkedTitle(parts.head, item.url, k, item.summary) + "</h3>" + deckLine(parts.deck, item.summary) +
+          renderSource(item, k, (item.is_flash ? '<span class="flash">속보.</span> ' : "") + (item.is_followup ? "이어지는 소식. " : ""), "",
+            '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
+          '</div><div class="story-more">' + summaryParagraphs(item.summary) + "</div>" + renderFigure(item.figure) + "</li>";
       }
 
       function minutesFor(text) { return Math.max(1, Math.round(String(text || "").length / 500)); }
@@ -2915,30 +2864,30 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '" target="_blank" rel="noopener noreferrer">원문 읽기</a></p>';
       }
 
+      /* The left page of a long piece stands still while the right one is read. It carries the day's drawing; without
+         a drawing, the headline and the figures. With a drawing the headline opens the right page, and the figures
+         follow the part that argues with them. */
       function renderDeepdive(day, item, i) {
         var k = itemKey(item, day.date, "심층취재");
         var prose = Array.isArray(item.body_paragraphs) ? item.body_paragraphs : [];
         registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
-        var body = storyText(item), head = splitHeadline(item.title), figures = item.figures || [];
-        var front = i === 0 && day.front ? day.front : {};
-        var fig = figures.find(function (f) { return f.type !== "seats"; });
-        var plate = front.deep_plate || (fig ? renderColumns(fig) : "");
-        var note = front.deep_plate ? esc(front.deep_caption) : fig
-          ? esc(figureTitle(fig)) + ". 왼쪽부터 " + fig.items.map(function (it) { return esc(it.label); }).join(", ") + "." : "";
+        var body = storyText(item), head = splitHeadline(item.title), front = i === 0 && day.front ? day.front : {};
+        var figures = (item.figures || []).map(renderFigure).join("");
         var parts = [["배경", item.context], ["근거", item.evidence], ["쟁점", item.impact], ["앞으로", item.watch_points]].filter(function (p) { return p[1]; });
         if (!parts.length) parts = [["본문", prose.join("\n\n")]];
         var beside = Math.min(1, parts.length - 1);
         var html = parts.map(function (p, n) {
-          return '<section class="part' + (n ? "" : " is-first") + '"><h4 class="part-name">' + p[0] + '</h4><div class="prose">' + renderBlockParagraphs(p[1], "body-text") + "</div>" +
-            (n === beside && figures.length ? '<div class="margin">' + figures.map(renderAmounts).join("") + "</div>" : "") + "</section>";
+          return '<section class="part"><h4 class="part-name">' + p[0] + '</h4><div class="prose">' + renderBlockParagraphs(p[1], "body-text") + "</div>" +
+            (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
-        return '<article class="deepdive-card' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><header class="band' + (plate ? "" : " is-type") + '"><div class="board"><div class="words">' +
-          '<p class="kicker">심층취재</p><h3 class="deepdive-title">' + renderLinkedTitle(head.head, item.url, k, body) + "</h3>" +
-          (head.deck ? '<p class="cover-deck">' + sense(head.deck, body) + "</p>" : "") +
-          (item.original_title ? '<p class="small orig-title">' + sense(item.original_title, "") + "</p>" : "") +
-          renderSource(item, k) + '<p class="small">읽는 데 약 ' + minutesFor(body) + "분</p></div>" +
-          (plate ? '<div class="plate' + (front.deep_plate ? "" : " is-columns") + '">' + plate + "</div>" : "") + "</div></header>" +
-          (note ? '<p class="small plate-note is-caption"><span>' + noBreakDots(note) + "</span></p>" : "") +
+        var words = '<h2 class="section-name">심층취재</h2>' + standing("deepdive-title", renderLinkedTitle(head.head, item.url, k, body)) + deckLine(head.deck, body) +
+          '<div class="credit">' + (item.original_title ? '<div class="small orig-title">' + sense(item.original_title, "") + "</div>" : "") +
+          renderSource(item, k) + '<div class="small">읽는 데 약 ' + minutesFor(body) + "분</div></div>";
+        return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
+          (front.deep_plate
+            ? '<header class="words on-field">' + words + '</header><figure class="plate-page on-field"><div class="plate">' + front.deep_plate + "</div>" +
+              (front.deep_caption ? '<figcaption class="small plate-caption">' + noBreakDots(esc(front.deep_caption)) + "</figcaption>" : "") + "</figure>"
+            : '<header class="stand on-field' + (figures ? "" : " is-type") + '"><div class="words">' + words + "</div>" + (figures ? '<div class="figs">' + figures + "</div>" : "") + "</header>") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest part-rest">' + html.slice(1).join("") + "</div>" : "") +
           (html.length > 1 ? '<button type="button" class="skim-expand-btn long-end" aria-expanded="false">이어 읽기</button>' : "") + renderReadLink(item, k) + "</div></article>";
       }
@@ -2950,24 +2899,28 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var rest = [item.arguments, item.new_perspective, item.significance_limits].filter(Boolean)
           .map(function (text) { return renderBlockParagraphs(text, "body-text"); }).join("");
         var u = safeUrl(item.url);
-        return '<article class="opinion-card' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="long-head-side">' +
-          '<h3 class="opinion-title">' + renderLinkedTitle(head.head, item.url, k, body) + "</h3>" +
-          (head.deck ? '<p class="story-deck">' + sense(head.deck, body) + "</p>" : "") +
-          (item.original_title ? '<p class="small orig-title">' + sense(item.original_title, "") + "</p>" : "") +
-          renderSource(item, k, "", t.column) + '<p class="small">읽는 데 약 ' + minutesFor(body) + '분</p></div><div class="long-body">' +
-          (item.core_claim ? '<p class="opinion-claim">' + formatInlineBold(item.core_claim) + "</p>" : "") +
+        return '<article class="opinion-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="long-head-side">' +
+          standing("headline", renderLinkedTitle(head.head, item.url, k, body)) + deckLine(head.deck, body) +
+          (item.original_title ? '<div class="small orig-title">' + sense(item.original_title, "") + "</div>" : "") +
+          renderSource(item, k, "", t.column) + '<div class="small">읽는 데 약 ' + minutesFor(body) + '분</div></div><div class="long-body">' +
+          (item.core_claim ? '<p class="body-text">' + formatInlineBold(item.core_claim) + "</p>" : "") +
           (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn"><span>이어 읽기</span></summary><div class="prose">' + rest +
-            (u === "#" ? "" : '<p><a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">원문 읽기</a></p>') +
-            "</div></details>" : "") + "</div></article>";
+            '<p class="long-end">' + (u === "#" ? "" : '<a class="read-link title-link" data-read-key="' + esc(k) + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">원문 읽기</a>') +
+            '<button type="button" class="more-btn essay-close">접기</button></p></div></details>' : "") + "</div></article>";
       }
 
-      /* A past paper as a small book: its date, its lead, its plate */
-      function renderBooks() {
+      /* A past paper as a small book: its date, its lead, its plate. Below today's paper the shelf holds the other
+         papers in whole rows of seven, a week to a row; the rest wait under 지난 신문. */
+      function renderBooks(others) {
+        var shown = 0, room = archive.length - 1 < 7 ? 7 : Math.floor((archive.length - 1) / 7) * 7;
         return archive.map(function (d, i) {
-          var lead = leadOf(d);
+          if (others && i === currentIdx) return "";
+          shown += 1;
+          var lead = leadOf(d), deep = ((d.sections || {}).deepdive || [])[0];
+          var item = lead ? lead.item : deep;
           var day = String(d.display_date || d.date).replace(/^\d{4}년 /, "");
-          return '<button type="button" class="book" data-day="' + esc(weekdayOf(d)) + '" data-archive-idx="' + i + '" aria-current="' + (i === currentIdx) + '">' +
-            '<span class="d">' + esc(day) + "</span><b>" + (lead ? sense(splitHeadline(lead.item.title).head, storyText(lead.item)) : "") + "</b>" +
+          return '<button type="button" class="book' + (others && shown > room ? " is-over" : "") + '" data-day="' + esc(weekdayOf(d)) + '" data-archive-idx="' + i + '" aria-current="' + (i === currentIdx) + '">' +
+            '<span class="d">' + esc(day) + "</span><b>" + (item ? sense(splitHeadline(item.title).head, storyText(item)) : "") + "</b>" +
             ((lead && lead.front.plate) || "") + "</button>";
         }).join("");
       }
@@ -3063,12 +3016,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           html += '<section class="essays briefing-section" id="sec-opinion"><h2 class="section-name">사설·오피니언</h2>' +
             opinion.map(function (it) { return renderOpinion(day, it); }).join("") + "</section>";
         }
-        if (archive.length > 1) html += '<section class="shelf"><h2 class="section-name">지난 신문</h2><div class="books">' + renderBooks() + "</div></section>";
+        if (archive.length > 1) html += '<section class="shelf"><h2 class="section-name">지난 신문</h2><div class="books">' + renderBooks(true) + "</div></section>";
 
         var links = function (cls) {
           return function (def) { return '<a class="' + cls + '" data-sec-id="' + def.id + '" href="#sec-' + def.id + '">' + def.label + "</a>"; };
         };
         document.getElementById("section-pills").innerHTML = defs.map(links("pill")).join("");
+        document.getElementById("section-pills").setAttribute("data-date", document.getElementById("masthead-date").textContent);
         document.getElementById("head-sections").innerHTML = defs.filter(function (d) { return d.id !== "front"; }).map(links("")).join("");
         document.getElementById("briefing-main").innerHTML = html ||
           '<div class="empty-state">이날은 실린 기사가 없습니다.</div>';
@@ -3106,17 +3060,16 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             var parts = splitHeadline(bm.title);
             var when = [String(bm.display_date || bm.date || "").replace(/^\d{4}년 /, ""), bm.section].filter(Boolean).join(", ");
             return (
-              '<article class="story-card' +
+              '<article class="story-card hung' +
               (isRead(bm.key) ? " is-read" : "") +
               '" data-card-key="' +
               esc(bm.key) +
-              '"><div class="story-head"><p class="small">' + esc(when) + '</p><h3 class="story-title">' +
+              '"><div class="story-head"><h3 class="headline">' +
               renderLinkedTitle(parts.head, bm.url, bm.key, bm.summary) +
-              "</h3>" +
-              (parts.deck ? '<p class="story-deck">' + sense(parts.deck, bm.summary) + "</p>" : "") +
-              (bm.original_title ? '<p class="small orig-title">' + sense(bm.original_title, "") + "</p>" : "") +
-              renderSource(bm, bm.key) + "</div>" +
-              (bm.summary ? '<div class="story-more"><p class="story-summary">' + formatInlineBold(setColumn(bm.summary)) + "</p></div>" : "") +
+              "</h3>" + deckLine(parts.deck, bm.summary) +
+              (bm.original_title ? '<div class="small orig-title">' + sense(bm.original_title, "") + "</div>" : "") +
+              renderSource(bm, bm.key, when ? esc(when) + ". " : "") + "</div>" +
+              (bm.summary ? '<div class="story-more">' + summaryParagraphs(bm.summary) + "</div>" : "") +
               "</article>"
             );
           })
@@ -3318,6 +3271,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           return;
         }
 
+        var fold = e.target.closest(".essay-close");
+        if (fold) {
+          fold.closest("details").open = false;
+          fold.closest(".opinion-card").scrollIntoView({ block: "start", behavior: "instant" });
+          return;
+        }
+
         var expBtn = e.target.closest(".skim-expand-btn");
         if (expBtn) {
           var parentCard = expBtn.closest(".deepdive-card, .opinion-card");
@@ -3509,6 +3469,16 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           });
       }
 
+      var lastLook = Date.now();
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden || window.location.protocol === "file:" || Date.now() - lastLook < 15 * 60000) return;
+        lastLook = Date.now();
+        fetch("./data/meta.json?_=" + lastLook, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (m) { if (m && archive.length && m.latest_date > archive[0].date) fetchLatestArchive(true); })
+          .catch(function () {});
+      });
+
       document.getElementById("refresh-btn").addEventListener("click", function () {
         fetchLatestArchive(true);
       });
@@ -3602,6 +3572,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       if (document.fonts && document.fonts.addEventListener) {
         document.fonts.addEventListener("loadingdone", function () { setHeadlines(true); });
       }
+
+      window.addEventListener("resize", seatPages);
 
       initApp();
 
