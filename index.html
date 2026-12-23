@@ -20,8 +20,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    /* The paper is an open spread. Everything on it stands on two lines, --edge on the left page and the same distance
-       past the fold on the right page: names, headlines, drawings and figures on the left, what is read on the right.
+    /* Every section opens alike: its name on the left edge, one rule under it across the page. News then stands on two
+       lines, headline and figure left of the fold, text right of it. A long piece stands on one: a single column in the
+       middle of the page. A field of full colour always ends in an ink line; what is read stands on a breath of it.
        One typeface, one ink. The front page takes a colour for the weekday, 심층취재 is blue, 사설 is apricot;
        a small red word marks 속보. Everything else is paper. */
     :root {
@@ -45,6 +46,7 @@
       --t-label: 0.875rem;
       --t-ui: 0.9375rem;
       --t-text: 1.125rem;
+      --t-read: 1.125rem;
       --t-deck: 1.125rem;
       --t-part: 1.3125rem;
       --t-title: 1.3125rem;
@@ -58,6 +60,7 @@
       --inner: clamp(28px, calc(var(--room) * 0.0442), 60px);
       --left: calc(var(--fold) - var(--edge) - var(--inner));
       --right: calc(var(--room) - var(--fold) - var(--edge) - var(--inner));
+      --column: min(calc(var(--room) - 2 * var(--edge)), 40rem); /* the one column of a long piece: 32 full letters of its text */
       --pad: 52px;
       --name-h: calc(var(--t-name) * 1.3 + 18px);
       --top: 104px; /* where a view starts under the masthead */
@@ -91,7 +94,7 @@
     [data-day="금"] { --day: #D9C1CD; --night: #432A38; }
     [data-day="토"] { --day: #B7D0C6; --night: #1F3933; }
     .deep { --day: #B5C8DA; --night: #22334A; }
-    .essays { --day: #F0C99E; --night: #4A3218; }
+    .essays { --day: #F0C99E; --night: #432F1D; }
 
     [data-day],
     .deep,
@@ -173,7 +176,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* Text to be read: one size from the front page to the last essay, whole words, ink a shade softer than the headlines */
+    /* Text to be read: whole words, ink a shade softer than the headlines */
     .story-summary,
     .body-text {
       color: var(--ink-body);
@@ -182,7 +185,8 @@
       text-wrap: pretty;
     }
 
-    .body-text + .body-text { margin-top: 1.2em; }
+    .body-text + .body-text,
+    .block-paras + .block-paras { margin-top: 1.2em; }
     .story-summary + .story-summary { margin-top: 0.9em; }
 
     .title-link:hover .sense,
@@ -202,6 +206,7 @@
     /* ---- What every section is made of ---- */
     .section-name {
       height: var(--name-h);
+      border-bottom: 1px solid var(--ink);
       font-weight: 400;
       font-size: var(--t-name);
       line-height: 1.3;
@@ -226,20 +231,9 @@
       word-break: keep-all;
     }
 
-    /* A piece hangs from a rule: one over the headline, one over the text */
-    .hung { position: relative; padding: 26px 0 36px; }
-
-    .hung::before,
-    .hung::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      border-top: 1px solid var(--rule, var(--ink));
-    }
-
-    .hung::after { display: none; }
+    /* A rule across the page parts one piece from the next; the first hangs from the rule under the name */
+    .hung { padding: 26px 0 36px; }
+    .hung + .hung { border-top: 1px solid var(--rule, var(--ink)); }
 
     .flash { color: var(--accent); }
 
@@ -529,27 +523,34 @@
     /* ---- 국내, 해외 ---- */
     .news { padding: var(--pad) var(--edge) 0; }
     .story-card { --rule: var(--border); }
-    .story-card:first-child { --rule: var(--ink); }
     .story-more { margin-top: 8px; }
+    .story-card .orig-title { margin-top: 8px; } /* only a scrap carries it here */
     .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
 
     .is-read .headline,
     .is-read .deck,
     .is-read .story-more,
     .is-read .fig,
+    .is-read .display,
     .is-read .long-body { opacity: 0.6; }
 
     .news + .deep,
     .news + .essays { margin-top: 44px; }
 
-    /* ---- 심층취재: the left page stands still, the right page is read ---- */
-    .deep { background: var(--tint); }
-    .stand { padding: var(--pad) var(--edge) 44px; }
-    .deep .words { position: relative; }
+    /* ---- Long pieces: one column in the middle of the page, and nothing beside it ---- */
+    .deep,
+    .essays { background: var(--tint); }
+    .opening { padding-top: var(--pad); border-bottom: 1px solid var(--ink); }
+    .deep .section-name { margin: 0 var(--edge); }
 
-    .deepdive-title {
-      padding-top: 22px;
-      border-top: 1px solid var(--ink);
+    .long-head,
+    .long-body,
+    .opening .figs,
+    .plate-caption { width: var(--column); margin: 0 auto; }
+
+    .deep .long-head { padding: 24px 0 32px; }
+
+    .display {
       font-weight: 400;
       font-size: clamp(1.75rem, 8cqi, 2.25rem);
       line-height: 1.34;
@@ -558,19 +559,21 @@
       overflow-wrap: anywhere;
     }
 
-    .has-plate > .words { padding: var(--pad) var(--edge) 30px; }
     .deep .deck { margin-top: 12px; }
-    .orig-title { margin-top: 10px; }
-    .stand .fig { margin-top: 36px; }
-    .stand .fig + .fig { margin-top: 26px; }
 
-    .deep .plate { overflow: clip; aspect-ratio: 640 / 700; border-bottom: 1px solid var(--ink); }
-    .plate-caption { padding: 12px var(--edge) 14px; color: inherit; }
+    /* source, minutes, mark: one quiet line */
+    .long-head .src { flex-wrap: wrap; gap: 0 18px; margin-top: 8px; }
+    .long-head .src .small { padding: 4px 0; }
+    .long-head .bm-btn { margin: -6px 0 -6px -12px; }
 
-    .long-body { padding: 44px var(--edge) 56px; }
-    .part { padding: 20px 0 0; }
+    .opening .figs { padding: 4px 0 44px; }
+    .deep .plate { overflow: clip; aspect-ratio: 640 / 700; }
+    .plate-caption { padding-top: 14px; }
+
+    .long-body .body-text { font-size: var(--t-read); }
+    .deep .long-body { padding: 48px 0 56px; }
     .part + .part,
-    .part-rest { margin-top: 44px; }
+    .part-rest { margin-top: 48px; }
 
     .part-name {
       padding-bottom: 8px;
@@ -580,7 +583,8 @@
       letter-spacing: -0.03em;
     }
 
-    .part .fig { margin-top: 40px; }
+    .part .figs { margin: 48px 0; }
+    .figs .fig + .fig { margin-top: 32px; }
 
     .read-link,
     .skim-expand-btn,
@@ -599,24 +603,22 @@
       cursor: pointer;
     }
 
-    .long-end { margin-top: 22px; }
+    /* the way to the original stands at the end of the text, with the name it has there */
+    .long-end { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin-top: 28px; font-size: var(--t-label); }
+    .long-end .orig-title { flex: 1 1 0; }
 
     /* ---- 사설·오피니언 ---- */
-    .essays { padding: var(--pad) var(--edge) 28px; background: var(--tint); }
-    .opinion-card .long-body { padding: 10px 0 0; }
+    .essays { padding: var(--pad) var(--edge) 28px; }
+    .opinion-card { scroll-margin-top: 48px; }
+    .essays .long-body { padding-top: 10px; }
     .essay-more { margin-top: 10px; }
+    .essay-more[open] { margin-top: 1.2em; }
     .essay-more summary { list-style: none; }
     .essay-more summary::-webkit-details-marker { display: none; }
-    .essay-more[open] { margin-top: 1.2em; }
     .essay-more[open] summary { display: none; } /* an opened essay is closed at its end */
-    .essay-close { margin-left: 24px; }
-    .essay-close:first-child { margin-left: 0; }
-    .opinion-card { scroll-margin-top: 48px; }
-    .prose .block-paras + .block-paras { margin-top: 1.2em; }
 
     /* A paper without news opens on whatever comes first, clear of the masthead */
-    #briefing-main > .essays:first-child { padding-top: calc(var(--top) + 24px); }
-    #briefing-main > .deep:first-child { --pad: calc(var(--top) + 24px); }
+    #briefing-main > :is(.deep, .essays):first-child { --pad: calc(var(--top) + 24px); }
 
     /* ---- 지난 신문: each paper is a small book with its own plate ---- */
     .shelf {
@@ -625,12 +627,12 @@
       contain-intrinsic-size: auto 560px;
     }
 
-    .books { display: grid; gap: 18px; }
+    .books { display: grid; gap: 18px; padding-top: 26px; }
 
     .shelf .books {
       display: flex;
       margin: 0 calc(-1 * var(--edge));
-      padding: 8px var(--edge) 28px;
+      padding: 26px var(--edge) 28px;
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -649,7 +651,6 @@
       border: none;
       background: var(--field);
       text-align: left;
-      box-shadow: 0 1px 1px rgb(39 26 36 / 0.16), 0 10px 18px -12px rgb(39 26 36 / 0.4);
       transition: transform 0.25s ease;
     }
 
@@ -704,15 +705,13 @@
     #view-bookmarks,
     #view-settings { padding: 76px var(--edge) 60px; }
 
-    #archive-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; padding-top: 6px; }
+    #archive-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
     .settings-list,
     .empty-state { font-size: var(--t-ui); }
-    .empty-state { padding: 24px 0; border-top: 1px solid var(--ink); line-height: 1.8; color: var(--ink-secondary); word-break: keep-all; }
-    #briefing-main > .empty-state { margin: calc(var(--top) + 40px) var(--edge) 60px; }
+    .empty-state { padding: 24px 0; line-height: 1.8; color: var(--ink-secondary); word-break: keep-all; }
+    #briefing-main > .empty-state { margin: calc(var(--top) + 40px) var(--edge) 60px; border-top: 1px solid var(--ink); }
 
-    .setting-card { padding: 6px 0; border-top: 1px solid var(--border); }
-    .setting-card:first-child { border-top-color: var(--ink); }
-    .setting-card:last-child { border-bottom: 1px solid var(--border); }
+    .setting-card { padding: 6px 0; border-bottom: 1px solid var(--border); }
     #install-card { padding: 18px 0; }
 
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; }
@@ -774,7 +773,7 @@
     html.skim-mode .news .story-card:not(.is-expanded) .story-more,
     html.skim-mode .news .story-card:not(.is-expanded) .fig,
     html.skim-mode .deepdive-card:not(.is-expanded) .long-rest { display: none; }
-    html.skim-mode .deepdive-card .skim-expand-btn { display: block; }
+    html.skim-mode .deepdive-card .skim-expand-btn { display: block; margin-top: 20px; }
 
     /* ---- Bottom menu; the last place on a phone belongs to the question button ---- */
     .bottom-nav {
@@ -856,9 +855,9 @@
       * { transition: none !important; scroll-behavior: auto !important; }
     }
 
-    /* ---- Where the fold lies: in the middle of a wide window; further left in a narrow one, so that the text keeps its measure ---- */
+    /* ---- Where the fold lies: in a wide window the text right of it has 32 full letters to the line, like the long pieces ---- */
     @media (min-width: 1240px) {
-      :root { --fold: calc(var(--room) * 0.5); }
+      :root { --fold: calc(var(--room) - var(--edge) - var(--inner) - 576px); }
     }
 
     @media (min-width: 960px) {
@@ -872,7 +871,7 @@
     }
 
     @media (min-width: 1632px) {
-      html.ask-open { --fold: calc(var(--room) * 0.5); }
+      html.ask-open { --fold: calc(var(--room) - var(--edge) - var(--inner) - 576px); }
     }
 
     /* ---- A window with a menu across the top instead of along the bottom ---- */
@@ -944,13 +943,12 @@
       #view-today,
       #view-archive,
       #view-bookmarks,
-      #view-settings { --pad: 84px; --t-title: 1.5rem; --t-name: 1.875rem; --name-h: calc(var(--t-name) * 1.3 + 20px); }
+      #view-settings { --pad: 84px; --t-read: 1.25rem; --t-title: 1.5rem; --t-name: 1.875rem; --name-h: calc(var(--t-name) * 1.3 + 20px); }
 
       .cover .board,
       .cover .under,
-      .hung,
+      .story-card,
       .plate-note,
-      .site-footer,
       .setting-row,
       #view-settings .setting-row:has(.ctrl-group),
       #install-card {
@@ -960,14 +958,12 @@
       }
 
       .hung { padding: 30px 0 44px; }
-      .hung::before { width: var(--left); }
-      .hung::after { display: block; left: auto; right: 0; width: var(--right); }
 
       /* the front page */
       .cover { --tall: min(860px, 100svh); display: grid; min-height: var(--tall); }
       .cover .words { align-self: center; padding: 28px 0 56px; }
-      .cover-title { margin-top: 16px; font-size: clamp(2.125rem, 3.9cqi, 3.375rem); }
-      .cover-title.is-long { font-size: clamp(1.875rem, 3.1cqi, 2.625rem); }
+      .cover-title { margin-top: 16px; font-size: clamp(2rem, var(--left) * 0.1, 3.375rem); }
+      .cover-title.is-long { font-size: clamp(1.75rem, var(--left) * 0.078, 2.625rem); }
       .cover .plate { aspect-ratio: auto; height: 100%; min-height: 380px; }
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
@@ -1000,86 +996,46 @@
       html.skim-mode .news .fig { grid-area: 3 / 1; }
       html.skim-mode .news .story-head:not(:has(.deck)) .src { grid-area: 1 / 2; }
 
-      /* the long read */
-      .deepdive-card {
-        display: grid;
-        grid-template-columns: var(--fold) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        background: linear-gradient(var(--field), var(--field)) 0 0 / var(--fold) 100% no-repeat;
-      }
-
-      .stand {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        position: sticky;
-        top: 0;
-        align-self: start;
-        display: flex;
-        flex-direction: column;
-        min-height: min(100svh, 900px);
-        padding: var(--pad) var(--inner) 56px var(--edge);
-      }
-
-      .stand .figs { margin-top: auto; padding-top: 40px; }
-
-      /* neither drawing nor figure: like the front page without a plate, a poster of type, the credits at its foot */
-      .stand.is-type .words { flex: 1; display: flex; flex-direction: column; }
-      .stand.is-type .deepdive-title { font-size: clamp(2.125rem, 4.1cqi, 3.5rem); line-height: 1.28; }
-      .stand.is-type .deck { margin-top: 18px; }
-      .stand.is-type .credit { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ink); }
-      .stand.is-type .credit > :first-child { margin-top: 0; }
-      .stand .fig { margin-top: 0; }
-      .deepdive-title { padding-top: 24px; font-size: clamp(1.875rem, 3cqi, 2.625rem); }
-      .long-body {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        padding: calc(var(--pad) + var(--name-h)) var(--edge) 88px var(--inner);
-      }
-
-      .deep .part { position: relative; padding-top: 26px; }
-      .deep .part::before { content: ""; position: absolute; inset: 0 0 auto; border-top: 1px solid var(--ink); }
+      /* the long pieces */
+      .deep .long-head { padding: 38px 0 56px; }
+      .display { font-size: clamp(2.25rem, 3cqi, 2.625rem); line-height: 1.3; }
+      .deep .deck { margin-top: 16px; }
+      .long-head .deck { font-size: var(--t-read); }
+      .long-head .src { margin-top: 12px; }
+      .opening .figs { padding: 0 0 64px; }
+      .long-body { line-height: 1.86; }
+      .deep .long-body { padding: 64px 0 96px; }
       .part + .part,
-      .part-rest { margin-top: 56px; }
+      .part-rest { margin-top: 64px; }
+      .part .figs { margin: 64px 0; }
 
-      /* with a drawing, the drawing is the left page and the headline stands over the text */
-      .has-plate .words { grid-column: 2; grid-row: 1; background: none; padding: var(--pad) var(--edge) 0 var(--inner); }
-      .has-plate .long-body { grid-row: 2; padding-top: 48px; }
-      .has-plate .plate-page {
-        --tall: min(100svh, 900px);
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        position: sticky;
-        top: 0;
-        align-self: start;
-        height: var(--tall);
-        display: flex;
-        flex-direction: column;
-        overflow: clip;
-      }
+      /* the name of the essays stands on a band of their colour, and the band ends in the rule */
+      .essays { padding-bottom: 40px; }
+      .essays .section-name { height: calc(var(--pad) + var(--name-h)); margin: calc(-1 * var(--pad)) calc(-1 * var(--edge)) 0; padding: var(--pad) var(--edge) 0; background: var(--field); }
+      .opinion-card { padding: 38px 0 56px; }
+      .essays .headline { font-weight: 400; font-size: clamp(1.875rem, 2.4cqi, 2.125rem); line-height: 1.35; }
+      .essays .long-body { padding-top: 20px; }
 
-      .has-plate .plate { flex: 1; aspect-ratio: auto; }
-      .has-plate .plate > svg { left: auto; right: 0; width: min(100%, calc((var(--tall) - 100px) * 0.8)); }
+      /* with a drawing the opening fills the window. The subject of every drawing starts 60 of its 640 units from the
+         left; that point stands on the line of the text, and the ground is the ink line that ends the colour */
+      .has-plate .opening { display: flex; flex-direction: column; min-height: clamp(720px, 100svh - 48px, 1000px); }
+      .has-plate .long-head { padding-bottom: 8px; }
+      .has-plate .plate { flex: 1 0 380px; aspect-ratio: auto; }
+      .has-plate .plate > svg { left: calc((100% - var(--column)) / 2); width: auto; height: 100%; transform: translateX(-9.375%); }
 
-      /* essays */
-      .essays { background: linear-gradient(var(--field), var(--field)) 0 0 / var(--fold) 100% no-repeat var(--tint); padding-bottom: 40px; }
-      .opinion-card .long-head-side { position: sticky; top: 64px; align-self: start; }
-      .opinion-card .long-body { grid-row: 1; padding: 0.2rem 0 0; }
+      /* two figures share their columns, so that the whole is the same whole */
+      .figs { display: grid; font-size: 1rem; grid-template-columns: fit-content(46%) minmax(0, 1fr) auto; column-gap: 18px; }
+      .figs .fig { display: grid; font-size: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; container-type: normal; }
+      .figs .fig > * { grid-column: 1 / -1; }
+      .figs .fig-rows { grid-template-columns: subgrid; }
 
       .shelf { padding-bottom: 56px; }
-      .site-footer { padding: 26px 0 40px; }
-      .site-footer span:nth-child(n + 2) { grid-column: 2; }
+      .site-footer { display: flex; gap: 0.4em; padding: 26px 0 40px; }
+      .site-footer span:first-child { width: calc(var(--left) + 2 * var(--inner)); margin-right: -0.4em; }
 
       #archive-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
       .primary-btn { margin-top: 0; }
       .setting-row > :nth-child(2) { justify-self: start; }
-    }
-
-    /* two figures on one left page share their columns, so that the whole is the same whole */
-    @container page (min-width: 1240px) {
-      .stand .figs { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr) auto; column-gap: 18px; }
-      .stand .figs .fig { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; container-type: normal; }
-      .stand .figs .fig > * { grid-column: 1 / -1; }
-      .stand .figs .fig-rows { grid-template-columns: subgrid; }
     }
 
     @container page (min-width: 1120px) {
@@ -1087,7 +1043,7 @@
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
         margin: 0;
-        padding: 8px 0 28px;
+        padding: 30px 0 28px;
         overflow: visible;
       }
 
@@ -2389,7 +2345,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function creditText(item, column) {
         var writers = writersOf(item.author || column);
         return noBreakDots(esc(sourceNames(item.source).map(wholeName)
-          .concat(writers.length > 2 ? [writers[0] + " 외"] : writers).join(", ")));
+          .concat(writers.length > 2 ? [writers[0] + "\u00a0외"] : writers).join(", ")));
       }
 
       function renderSource(item, k, before, column, buttons) {
@@ -2397,17 +2353,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           "</div>" + (buttons || "") + renderBookmarkButton(k) + "</div>";
       }
 
-      /* A headline that stands still beside a long text is no line to be read: findPlace(), and the question panel when
-         it opens, look for the line being read among h3 and p, so what stands is marked up as a plain heading */
-      function standing(cls, html) { return '<div class="' + cls + '" role="heading" aria-level="3">' + html + "</div>"; }
-
       function deckLine(text, body) { return text ? '<div class="deck">' + sense(text, body) + "</div>" : ""; }
 
-      /* Keep a middle dot, or a particle after a closing quote, from starting a line */
+      /* Keep a middle dot, or a particle after a closing quote or a per cent sign, from starting a line */
       function noBreakDots(html) {
         return html
           .replace(/·/g, "\u2060·")
-          .replace(/([’”〉」』)])(?=[가-힣])/g, "$1\u2060");
+          .replace(/([’”〉」』)%])(?=[가-힣])/g, "$1\u2060");
       }
 
       /* Newspaper setting may break inside a word, but not between a figure or a Latin name and
@@ -2654,7 +2606,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var space = wide(" ");
         var cuts = chooseBreaks(widths, gaps.map(function (at) { return node.data[at] === " " ? space : 0; }), costs, room,
           /* the big headlines may take a line more to keep a phrase whole */
-          box.matches(".cover-title, .deepdive-title") ? 0.05 : 0.3);
+          box.matches(".cover-title, .display") ? 0.05 : 0.3);
         if (!cuts || !cuts.length) return;
         for (var g = gaps.length - 1; g >= 0; g--) {
           var cut = cuts.indexOf(g) >= 0;
@@ -2665,12 +2617,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       function setHeadlines(again) {
         document.querySelectorAll(".sense").forEach(function (el) { setLines(el, again === true); });
-        seatPages();
-      }
-
-      /* A standing page taller than the window first shows all of itself, then stands */
-      function seatPages() {
-        document.querySelectorAll(".stand").forEach(function (el) { el.style.top = Math.min(0, window.innerHeight - el.offsetHeight) + "px"; });
       }
 
       function renderAccessBadges(tags) {
@@ -2732,7 +2678,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<div class="block-paras">' +
           paras
             .map(function (p) {
-              return '<p class="' + cls + '">' + formatInlineBold(p) + "</p>";
+              return '<p class="' + cls + '">' + formatInlineBold(setColumn(p)) + "</p>";
             })
             .join("") +
           "</div>"
@@ -2868,8 +2814,17 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '" target="_blank" rel="noopener noreferrer">원문 읽기</a>';
       }
 
-      /* The left page of a long piece stands still while the right one is read. It carries the day's drawing; without
-         a drawing, the headline and the figures. With a drawing the headline opens the right page, and the figures
+      /* headline, deck, then source, minutes and mark on one line */
+      function longHead(item, k, body, head, cls, column) {
+        return '<div class="long-head"><h3 class="' + cls + '">' + renderLinkedTitle(head.head, item.url, k, body) + "</h3>" + deckLine(head.deck, body) +
+          renderSource(item, k, "", column, '<span class="small">읽는 데 약 ' + minutesFor(body) + "분</span>") + "</div>";
+      }
+
+      function longEnd(item, k, buttons) {
+        return '<p class="long-end">' + readLink(item, k) + (item.original_title ? '<span class="small orig-title">' + typeset(item.original_title) + "</span>" : "") + (buttons || "") + "</p>";
+      }
+
+      /* 심층취재 opens on full colour with the day's drawing; without one, with its figures. After a drawing the figures
          follow the part that argues with them. */
       function renderDeepdive(day, item, i) {
         var k = itemKey(item, day.date, "심층취재");
@@ -2877,24 +2832,21 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
         var body = storyText(item), head = splitHeadline(item.title), front = i === 0 && day.front ? day.front : {};
         var figures = (item.figures || []).map(renderFigure).join("");
+        if (figures) figures = '<div class="figs">' + figures + "</div>";
         var parts = [["배경", item.context], ["근거", item.evidence], ["쟁점", item.impact], ["앞으로", item.watch_points]].filter(function (p) { return p[1]; });
         if (!parts.length) parts = [["본문", prose.join("\n\n")]];
         var beside = Math.min(1, parts.length - 1);
         var html = parts.map(function (p, n) {
-          return '<section class="part"><h4 class="part-name">' + p[0] + '</h4><div class="prose">' + renderBlockParagraphs(p[1], "body-text") + "</div>" +
+          return '<section class="part"><h4 class="part-name">' + p[0] + '</h4>' + renderBlockParagraphs(p[1], "body-text") +
             (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
-        var words = '<h2 class="section-name">심층취재</h2>' + standing("deepdive-title", renderLinkedTitle(head.head, item.url, k, body)) + deckLine(head.deck, body) +
-          '<div class="credit">' + (item.original_title ? '<div class="small orig-title">' + sense(item.original_title, "") + "</div>" : "") +
-          renderSource(item, k) + '<div class="small">읽는 데 약 ' + minutesFor(body) + "분</div></div>";
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
-          (front.deep_plate
-            ? '<header class="words on-field">' + words + '</header><figure class="plate-page on-field"><div class="plate">' + front.deep_plate + "</div>" +
-              (front.deep_caption ? '<figcaption class="small plate-caption">' + typeset(front.deep_caption) + "</figcaption>" : "") + "</figure>"
-            : '<header class="stand on-field' + (figures ? "" : " is-type") + '"><div class="words">' + words + "</div>" + (figures ? '<div class="figs">' + figures + "</div>" : "") + "</header>") +
+          '<header class="opening on-field"><h2 class="section-name">심층취재</h2>' + longHead(item, k, body, head, "display") +
+          (front.deep_plate ? '<div class="plate">' + front.deep_plate + "</div>" : figures) + "</header>" +
+          (front.deep_plate && front.deep_caption ? '<div class="small plate-caption">' + typeset(front.deep_caption) + "</div>" : "") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest part-rest">' + html.slice(1).join("") + "</div>" : "") +
-          (html.length > 1 ? '<button type="button" class="skim-expand-btn long-end" aria-expanded="false">이어 읽기</button>' : "") +
-          '<p class="long-end">' + readLink(item, k) + "</p></div></article>";
+          (html.length > 1 ? '<button type="button" class="skim-expand-btn" aria-expanded="false">이어 읽기</button>' : "") +
+          longEnd(item, k) + "</div></article>";
       }
 
       function renderOpinion(day, item) {
@@ -2903,14 +2855,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var t = opinionTitle(item.title), head = splitHeadline(t.title), body = storyText(item);
         var rest = [item.arguments, item.new_perspective, item.significance_limits].filter(Boolean)
           .map(function (text) { return renderBlockParagraphs(text, "body-text"); }).join("");
-        return '<article class="opinion-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="long-head-side">' +
-          standing("headline", renderLinkedTitle(head.head, item.url, k, body)) + deckLine(head.deck, body) +
-          (item.original_title ? '<div class="small orig-title">' + sense(item.original_title, "") + "</div>" : "") +
-          renderSource(item, k, "", t.column) + '<div class="small">읽는 데 약 ' + minutesFor(body) + '분</div></div><div class="long-body">' +
-          (item.core_claim ? '<p class="body-text">' + formatInlineBold(item.core_claim) + "</p>" : "") +
-          (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn">이어 읽기</summary><div class="prose">' + rest +
-            '<p class="long-end">' + readLink(item, k) +
-            '<button type="button" class="more-btn essay-close">접기</button></p></div></details>' : "") + "</div></article>";
+        return '<article class="opinion-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' + longHead(item, k, body, head, "headline", t.column) +
+          '<div class="long-body">' + (item.core_claim ? '<p class="body-text">' + formatInlineBold(setColumn(item.core_claim)) + "</p>" : "") +
+          (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn">이어 읽기</summary>' + rest +
+            longEnd(item, k, '<button type="button" class="more-btn essay-close">접기</button>') + "</details>" : "") + "</div></article>";
       }
 
       /* A past paper as a small book: its date, its lead, its plate. Below today's paper the shelf holds the other
@@ -3602,7 +3550,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.fonts.addEventListener("loadingdone", function () { setHeadlines(true); });
       }
 
-      window.addEventListener("resize", seatPages);
 
       initApp();
 
