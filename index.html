@@ -18,7 +18,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&display=swap" rel="stylesheet" />
   <style>
     /* Every section opens alike: its name on the left edge, one rule under it across the page. News then stands on two
        lines, headline and figure left of the fold, text right of it. A long piece stands on one: a single column in the
@@ -27,13 +27,13 @@
        a small red word marks 속보. Everything else is paper. */
     :root {
       --bg: #FDFCFB;
-      --ink: #271A24;
-      --ink-body: #3A2C36;
-      --ink-secondary: #6A5C66;
-      --ink-tertiary: #7A6C76;
+      --ink: #1D1219;
+      --ink-body: #21161E;
+      --ink-secondary: #4C4048;
+      --ink-tertiary: #5F525A;
       --border: #DDD6DA;
-      --border-strong: #271A24;
-      --accent: #97262A;
+      --border-strong: #1D1219;
+      --accent: #8C1D22;
       --deep-accent: #2B4C6E;
       --nav-bg: #FDFCFB;
 
@@ -41,6 +41,12 @@
       --pane: #FFFDF8;
       --shade: #271A24;
       --hatch: #271A24;
+
+      /* How heavily the one typeface is printed: text, small print, headlines, large headlines */
+      --w-text: 400;
+      --w-small: 450;
+      --w-head: 500;
+      --w-display: 400;
 
       /* Every text takes one of these sizes; the two display headlines scale with their page */
       --t-label: 0.875rem;
@@ -71,10 +77,10 @@
 
     html[data-theme="dark"] {
       --bg: #1A1418;
-      --ink: #EFE7E6;
-      --ink-body: #DDD3D3;
-      --ink-secondary: #AB9FA5;
-      --ink-tertiary: #998D93;
+      --ink: #F4EEEC;
+      --ink-body: #EAE2E1;
+      --ink-secondary: #C6BCC0;
+      --ink-tertiary: #AFA4AA;
       --border: #3D3339;
       --border-strong: #CFC3C6;
       --accent: #EEA29B;
@@ -83,6 +89,15 @@
       --pane: #F1DFAE;
       --shade: #140E12;
       --hatch: #8D7F85;
+      --w-text: 440;
+      --w-small: 480;
+      --w-head: 560;
+      --w-display: 430;
+    }
+
+    /* A Mac prints dark type a little heavier than it is drawn. A touch screen does not, so there the type itself is heavier */
+    @media (pointer: coarse) {
+      :root { --w-text: 510; --w-small: 520; --w-head: 620; --w-display: 490; }
     }
 
     /* Weekday colours never take the blue or the apricot */
@@ -131,11 +146,12 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font: 400 var(--t-text)/1.88 var(--serif);
+      font: var(--w-text) var(--t-text)/1.88 var(--serif);
       letter-spacing: -0.015em;
       overflow-x: clip;
-      -webkit-font-smoothing: antialiased;
     }
+
+    html[data-theme="dark"] body { -webkit-font-smoothing: antialiased; } /* pale type on a dark page swells without it */
 
     h1, h2, h3, h4, p, ol, dl, dd, figure { margin: 0; padding: 0; }
     ol { list-style: none; }
@@ -145,6 +161,7 @@
 
     button {
       font-family: var(--sans);
+      font-weight: inherit;
       letter-spacing: inherit;
       color: inherit;
       cursor: pointer;
@@ -170,13 +187,14 @@
 
     .small {
       font-size: var(--t-label);
+      font-weight: var(--w-small);
       line-height: 1.6;
       color: var(--ink-secondary);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
 
-    /* Text to be read: whole words, ink a shade softer than the headlines */
+    /* Text to be read: whole words, in the full ink */
     .story-summary,
     .body-text {
       color: var(--ink-body);
@@ -207,7 +225,7 @@
     .section-name {
       height: var(--name-h);
       border-bottom: 1px solid var(--ink);
-      font-weight: 400;
+      font-weight: var(--w-display);
       font-size: var(--t-name);
       line-height: 1.3;
       letter-spacing: -0.04em;
@@ -215,7 +233,7 @@
     }
 
     .headline {
-      font-weight: 500;
+      font-weight: var(--w-head);
       font-size: var(--t-title);
       line-height: 1.46;
       letter-spacing: -0.045em;
@@ -246,6 +264,9 @@
     }
 
     .src .small { padding: 6px 0; }
+
+    /* the first name is the paper the story was read in, and leads there */
+    .src .origin { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 
     .bm-btn,
     .skim-chevron {
@@ -286,7 +307,7 @@
       overflow-wrap: anywhere;
     }
 
-    .fig figcaption { padding: 11px 0 9px; font-weight: 500; }
+    .fig figcaption { padding: 11px 0 9px; font-weight: var(--w-head); }
 
     .fig-rows {
       display: grid;
@@ -306,7 +327,7 @@
 
     .fig-row b {
       grid-column: 3;
-      font-weight: 400;
+      font-weight: inherit;
       font-size: 1.1875rem;
       line-height: 1.4;
       text-align: right;
@@ -351,11 +372,12 @@
       align-items: center;
       padding: 12px var(--edge) 0;
       font-size: 14px;
+      font-weight: var(--w-small);
       line-height: 1.5;
     }
 
     .nameplate {
-      font-weight: 500;
+      font-weight: var(--w-head);
       font-size: 28px;
       line-height: 1.2;
       letter-spacing: 0.02em;
@@ -439,6 +461,7 @@
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       font-size: 14px;
+      font-weight: var(--w-small);
       line-height: 1;
       transform: translateY(-101%);
       visibility: hidden;
@@ -488,7 +511,7 @@
 
     .cover-title {
       margin-top: 12px;
-      font-weight: 400;
+      font-weight: var(--w-display);
       font-size: clamp(1.875rem, 8.7cqi, 2.375rem);
       line-height: 1.3;
       letter-spacing: -0.045em;
@@ -516,11 +539,7 @@
       overflow: visible;
     }
 
-    .plate-note {
-      display: grid;
-      gap: 4px;
-      padding: 14px var(--edge) 0;
-    }
+    .plate-note { display: none; } /* a phone has the caption right under the drawing */
 
     /* ---- 국내, 해외 ---- */
     .news { padding: var(--pad) var(--edge) 0; }
@@ -529,12 +548,17 @@
     .story-card .orig-title { margin-top: 8px; } /* only a scrap carries it here */
     .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
 
-    .is-read .headline,
-    .is-read .deck,
-    .is-read .story-more,
-    .is-read .fig,
-    .is-read .display,
-    .is-read .long-body { opacity: 0.6; }
+    /* a story whose original has been opened says so; its text stays as dark as the rest */
+    .is-read .src::after {
+      content: "읽음";
+      font-size: var(--t-label);
+      font-weight: var(--w-small);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .on-field .is-read .src::after,
+    .is-read .on-field .src::after { color: inherit; }
 
     .news + .deep,
     .news + .essays { margin-top: 44px; }
@@ -553,7 +577,7 @@
     .deep .long-head { padding: 24px 0 32px; }
 
     .display {
-      font-weight: 400;
+      font-weight: var(--w-display);
       font-size: clamp(1.75rem, 8cqi, 2.25rem);
       line-height: 1.34;
       letter-spacing: -0.045em;
@@ -564,9 +588,11 @@
     .deep .deck { margin-top: 12px; }
 
     /* source, minutes, mark: one quiet line */
-    .long-head .src { flex-wrap: wrap; gap: 0 18px; margin-top: 8px; }
+    .long-head .src { align-items: flex-start; gap: 18px; margin-top: 8px; }
     .long-head .src .small { padding: 4px 0; }
-    .long-head .bm-btn { margin: -6px 0 -6px -12px; }
+    .long-head .src .small + .small { flex: none; }
+    .long-head .bm-btn { margin: -5px 0 -5px -12px; }
+    .long-head .src::after { padding: 4px 0; }
 
     .opening .figs { padding: 4px 0 44px; }
     .deep .plate { overflow: clip; aspect-ratio: 640 / 700; }
@@ -579,7 +605,7 @@
 
     .part-name {
       padding-bottom: 8px;
-      font-weight: 500;
+      font-weight: var(--w-head);
       font-size: var(--t-part);
       line-height: 1.5;
       letter-spacing: -0.03em;
@@ -596,6 +622,7 @@
       border: none;
       background: none;
       font-size: var(--t-label);
+      font-weight: var(--w-small);
       line-height: 1.6;
       text-align: left;
       word-break: keep-all;
@@ -611,6 +638,8 @@
 
     /* ---- 사설·오피니언 ---- */
     .essays { padding: var(--pad) var(--edge) 28px; }
+    /* the name stands on a band of the full colour, and the band ends in the rule */
+    .essays .section-name { height: calc(var(--pad) + var(--name-h)); margin: calc(-1 * var(--pad)) calc(-1 * var(--edge)) 0; padding: var(--pad) var(--edge) 0; background: var(--field); }
     .opinion-card { scroll-margin-top: 48px; }
     .essays .long-body { padding-top: 10px; }
     .essay-more { margin-top: 10px; }
@@ -640,7 +669,7 @@
     }
 
     .shelf .books::-webkit-scrollbar { display: none; }
-    .shelf .book { flex: 0 0 166px; }
+    .shelf .book { flex: 0 0 clamp(138px, 38cqi, 166px); aspect-ratio: 10 / 24; } /* on a phone the third one looks in from the edge */
 
     .book {
       position: relative;
@@ -657,13 +686,13 @@
     }
 
     .book:hover { transform: translateY(-5px); }
-    .book .d { position: relative; z-index: 1; font-size: 13px; line-height: 1.5; }
+    .book .d { position: relative; z-index: 1; font-size: 13px; font-weight: var(--w-small); line-height: 1.5; }
 
     .book b {
       position: relative;
       z-index: 1;
       margin-top: 6px;
-      font-weight: 500;
+      font-weight: var(--w-head);
       font-size: 16px;
       line-height: 1.55;
       letter-spacing: -0.05em;
@@ -697,6 +726,7 @@
       padding: 22px 0 34px;
       border-top: 1px solid var(--border);
       font-size: var(--t-label);
+      font-weight: var(--w-small);
       line-height: 1.7;
       color: var(--ink-secondary);
       word-break: keep-all;
@@ -719,9 +749,9 @@
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; }
     .setting-row > :first-child { flex: 1 1 7rem; }
     .setting-row:has(.ctrl-group) { flex-wrap: wrap; }
-    .setting-label { font-weight: 500; line-height: 1.6; }
-    .setting-label span { margin-left: 4px; font-weight: 400; color: var(--ink-secondary); }
-    .setting-desc { font-size: var(--t-label); line-height: 1.6; color: var(--ink-secondary); word-break: keep-all; text-wrap: pretty; }
+    .setting-label { font-weight: var(--w-head); line-height: 1.6; }
+    .setting-label span { margin-left: 4px; font-weight: var(--w-text); color: var(--ink-secondary); }
+    .setting-desc { font-size: var(--t-label); font-weight: var(--w-small); line-height: 1.6; color: var(--ink-secondary); word-break: keep-all; text-wrap: pretty; }
 
     .ctrl-btn,
     .primary-btn {
@@ -785,6 +815,7 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--nav-bg);
       border-top: 1px solid var(--border);
+      font-weight: var(--w-small);
     }
 
     .bottom-nav-inner {
@@ -810,8 +841,8 @@
 
     .nav-tab:hover,
     .nav-tab.is-active { color: var(--ink); }
-    .nav-tab.is-active { font-weight: 500; }
-    .nav-badge { font-size: 12px; font-weight: 400; }
+    .nav-tab.is-active { font-weight: var(--w-head); }
+    .nav-badge { font-size: 12px; font-weight: var(--w-small); }
 
     .app-toast,
     .resume-bar {
@@ -908,7 +939,7 @@
 
       .bottom-nav-inner { display: flex; gap: 22px; height: 32px; padding: 0; }
       .nav-tab { color: var(--ink); }
-      .nav-tab.is-active { font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+      .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
       .section-pills::before {
         content: attr(data-date);
@@ -948,7 +979,6 @@
       .words-text .story-summary { color: var(--ink-body); }
       .words-text .small,
       .words-text .bm-btn { color: var(--ink-secondary); }
-      .plate-note .is-caption { display: none; }
     }
 
     /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
@@ -961,7 +991,6 @@
       .cover .board,
       .cover .under,
       .story-card,
-      .plate-note,
       .setting-row,
       #view-settings .setting-row:has(.ctrl-group),
       #install-card {
@@ -994,7 +1023,7 @@
       .under .tell { margin-top: 0; }
       .under .src:first-child { margin-top: 0; }
 
-      .plate-note span:only-child.is-caption { grid-column: 2; }
+      .plate-note { display: block; padding: 14px var(--edge) 0 calc(var(--fold) + var(--inner)); }
 
       /* news */
       .story-card { grid-template-rows: auto 1fr; }
@@ -1025,11 +1054,9 @@
       .part-rest { margin-top: 64px; }
       .part .figs { margin: 64px 0; }
 
-      /* the name of the essays stands on a band of their colour, and the band ends in the rule */
       .essays { padding-bottom: 40px; }
-      .essays .section-name { height: calc(var(--pad) + var(--name-h)); margin: calc(-1 * var(--pad)) calc(-1 * var(--edge)) 0; padding: var(--pad) var(--edge) 0; background: var(--field); }
       .opinion-card { padding: 38px 0 56px; }
-      .essays .headline { font-weight: 400; font-size: clamp(1.875rem, 2.4cqi, 2.125rem); line-height: 1.35; }
+      .essays .headline { font-weight: var(--w-display); font-size: clamp(1.875rem, 2.4cqi, 2.125rem); line-height: 1.35; }
       .essays .long-body { padding-top: 20px; }
 
       /* with a drawing the opening fills the window. The subject of every drawing starts 60 of its 640 units from the
@@ -1063,6 +1090,7 @@
         overflow: visible;
       }
 
+      .shelf .book { aspect-ratio: 10 / 22.5; }
       .shelf .book.is-over { display: none; }
       #archive-list { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; }
     }
@@ -1940,7 +1968,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         <button type="button" id="text-smaller" aria-label="글자 작게" title="글자 작게">가</button>
         <button type="button" id="text-larger" class="is-large" aria-label="글자 크게" title="글자 크게">가</button>
         <button type="button" id="theme-toggle" title="밝게·어둡게">밤</button>
-        <button type="button" id="refresh-btn" aria-label="최신 브리핑 새로고침" title="새로고침">
+        <button type="button" id="refresh-btn" aria-label="새로고침" title="새로고침">
           <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5"></path><path d="M19.2 14.5A7.7 7.7 0 1 1 17.6 6.6L20 10"></path></svg>
         </button>
       </div>
@@ -1996,7 +2024,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         <div class="setting-card">
           <div class="setting-row">
             <div>
-              <div class="setting-label">읽은 기사 흐리게</div>
+              <div class="setting-label">읽음 표시</div>
               <div class="setting-desc">원문을 연 기사</div>
             </div>
             <button type="button" class="ctrl-btn" id="toggle-dim-read-btn">켬</button>
@@ -2341,7 +2369,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         "Al Jazeera": "알자지라", "Nature": "네이처", "MIT Technology Review": "MIT 테크놀로지 리뷰",
         "Axios": "악시오스", "NBC News": "NBC 뉴스", "The Times of Israel": "타임스 오브 이스라엘",
         "Aeon": "이온", "Noema": "노에마", "Quanta Magazine": "콴타 매거진", "Social Europe": "소셜 유럽",
-        "Le Monde": "르몽드", "Le Monde diplomatique": "르몽드 디플로마티크", "Reuters Breakingviews": "로이터 브레이킹뷰스",
+        "Le Monde": "르몽드", "Die Zeit": "디차이트", "Der Spiegel": "슈피겔", "Noema Magazine": "노에마", "NYT": "뉴욕타임스", "Le Monde diplomatique": "르몽드 디플로마티크", "Reuters Breakingviews": "로이터 브레이킹뷰스",
         "Nikkei Asia": "니케이 아시아", "The Diplomat": "더 디플로맷", "Rest of World": "레스트 오브 월드",
         "The Interpreter": "로위 인스티튜트", "Lowy Institute": "로위 인스티튜트", "Semafor": "세마포어"
       };
@@ -2357,14 +2385,17 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function writersOf(author) { return String(author || "").split("·").map(wholeName).filter(Boolean); }
 
       /* "로이터, BBC" or, when a writer is named, "이온, 피터 살린스"; more than two writers become "첫 필자 외" */
-      function creditText(item, column) {
-        var writers = writersOf(item.author || column);
-        return noBreakDots(esc(sourceNames(item.source).map(wholeName)
-          .concat(writers.length > 2 ? [writers[0] + "\u00a0외"] : writers).join(", ")));
+      function creditText(item, k, column) {
+        var writers = writersOf(item.author || column), url = safeUrl(item.url);
+        var names = sourceNames(item.source).map(wholeName).concat(writers.length > 2 ? [writers[0] + "\u00a0외"] : writers)
+          .map(function (name) { return noBreakDots(esc(name)); });
+        if (names.length && url !== "#") names[0] = '<a class="title-link origin" title="원문" data-read-key="' + esc(k) + '" href="' + esc(url) +
+          '" target="_blank" rel="noopener noreferrer">' + names[0] + "</a>";
+        return names.join(", ");
       }
 
       function renderSource(item, k, before, column, buttons) {
-        return '<div class="src"><div class="small">' + (before || "") + creditText(item, column) + renderAccessBadges(item.access_tags) +
+        return '<div class="src"><div class="small">' + (before || "") + creditText(item, k, column) + renderAccessBadges(item.access_tags) +
           "</div>" + (buttons || "") + renderBookmarkButton(k) + "</div>";
       }
 
@@ -2815,10 +2846,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           (plate
             ? deck + '</div><div class="plate">' + plate + '</div><div class="words-text">' + (caption ? '<div class="small caption-below">' + caption + "</div>" : "") + tell + source
             : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div></div></section>" +
-          (front.why || caption
-            ? '<p class="small plate-note">' + (front.why ? "<span>선정 이유: " + typeset(front.why) + "</span>" : "") +
-              (caption ? '<span class="is-caption">' + caption + "</span>" : "") + "</p>"
-            : "");
+          (caption ? '<p class="small plate-note">' + caption + "</p>" : "");
       }
 
       /* Headline and figure on the left page, the text on the right */
@@ -2917,9 +2945,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function estimateReadMinutes(day) {
         var chars = 0;
         var s = day.sections || {};
-        if (Array.isArray(day.executive_brief)) {
-          day.executive_brief.forEach(function (ln) { chars += String(ln || "").length; });
-        }
         ["breaking", "domestic", "international"].forEach(function (k) {
           (s[k] || []).forEach(function (it) {
             chars += String(it.title || "").length + String(it.summary || "").length;
@@ -3005,11 +3030,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<div class="empty-state">실린 기사가 없습니다.</div>';
         tintStatusBar();
         setHeadlines();
+        markTab();
 
         try {
           var url = new URL(window.location.href);
-          url.searchParams.set("date", day.date);
-          window.history.replaceState({}, "", url.toString());
+          /* without a date the address always opens the newest paper, also tomorrow morning */
+          if (currentIdx) url.searchParams.set("date", day.date);
+          else url.searchParams.delete("date");
+          url.hash = "";
+          window.history.replaceState(window.history.state, "", url.toString());
         } catch (e) {}
 
         currentActiveSecId = "";
@@ -3143,12 +3172,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       window.addEventListener("pagehide", savePlace);
       document.addEventListener("visibilitychange", function () { if (document.hidden) savePlace(); });
 
-      function switchTab(tab, fromTop) {
-        if (tab === activeTab) {
-          document.documentElement.classList.remove("topbar-hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
+      /* A past paper belongs to 지난 신문 */
+      function markTab() {
+        var on = activeTab === "today" && currentIdx > 0 ? "archive" : activeTab;
+        document.querySelectorAll(".nav-tab").forEach(function (btn) { btn.classList.toggle("is-active", btn.getAttribute("data-tab") === on); });
+      }
+
+      function switchTab(tab) {
         if (activeTab === "today") {
           savePlace();
           todayPlace = window.scrollY > 0 ? findPlace() : null;
@@ -3162,51 +3192,89 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           var el = document.getElementById("view-" + v);
           if (el) el.hidden = v !== tab;
         });
-        document.querySelectorAll(".nav-tab").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.getAttribute("data-tab") === tab);
-        });
+        markTab();
         document.documentElement.classList.remove("bar-on");
         tintStatusBar();
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
         setHeadlines();
         window.scrollTo({ top: 0, behavior: "instant" });
-        if (tab === "today" && !fromTop && !(todayPlace && goToPlace(todayPlace))) resumePlace();
+        if (tab === "today" && !(todayPlace && goToPlace(todayPlace))) resumePlace();
         lastScrollY = window.scrollY;
         if (tab === "today") updateActiveSectionPill();
       }
 
+      function show(tab, idx) {
+        var other = tab === "today" && idx !== currentIdx;
+        if (other && activeTab === "today") return showDay(idx);
+        if (other) { renderDay(idx); todayPlace = null; }
+        if (tab !== activeTab) switchTab(tab);
+      }
+
+      /* ---- Where the back gesture leads ----
+         From a list, a past paper or a section chosen in the menu back to the newest paper, from a paper opened in the list of past
+         papers back to that list, each time to the line that was left. Two steps at most; one more leaves the app.
+         `trail` is the step the page stands on: 0 is home. */
+      var trail = { step: Number((window.history.state || {}).step) || 0, tab: "today", date: "" };
+      function stamp(how, at) { try { window.history[how](at, ""); } catch (e) {} }
+      try { window.history.scrollRestoration = "manual"; } catch (e) {}
+      stamp("replaceState", trail);
+
+      function stepTo(at) {
+        if (at.step > trail.step) {
+          stamp("replaceState", Object.assign({}, window.history.state, { y: window.scrollY }));
+          stamp("pushState", at);
+        } else if (at.step < trail.step) window.history.go(at.step - trail.step);
+        else stamp("replaceState", at);
+        trail = at;
+      }
+
+      /* Every way the reader takes through the paper; `nested` is a paper opened in the list */
+      function go(tab, idx, nested) {
+        var same = tab === activeTab && (tab !== "today" || idx === currentIdx);
+        var date = tab === "today" && idx ? archive[idx].date : "";
+        stepTo({ step: tab === "today" && !idx ? 0 : nested ? Math.min(2, trail.step + 1) : tab === "archive" ? 1 : Math.max(1, trail.step), tab: tab, date: date });
+        if (same) window.scrollTo({ top: 0, behavior: "smooth" });
+        else show(tab, idx);
+      }
+
+      window.addEventListener("popstate", function (e) {
+        var at = e.state && e.state.tab ? e.state : { step: 0, tab: "today", date: "" };
+        if (at.step === trail.step) return stamp("replaceState", trail); /* the page is already there, or only the question sheet has closed */
+        trail = at;
+        show(at.tab, at.date ? Math.max(0, archive.findIndex(function (d) { return d.date === at.date; })) : 0);
+        document.getElementById("resume-bar").hidden = true;
+        window.scrollTo({ top: at.y || 0, behavior: "instant" });
+      });
+
       document.querySelectorAll(".nav-tab").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          switchTab(btn.getAttribute("data-tab") || "today");
-        });
+        btn.addEventListener("click", function () { go(btn.getAttribute("data-tab") || "today", 0); });
+      });
+
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest("[data-sec-id]");
+        if (!link || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        document.documentElement.classList.remove("topbar-hidden");
+        if (!trail.step) stepTo({ step: 1, tab: "today", date: trail.date });
+        document.getElementById("sec-" + link.getAttribute("data-sec-id")).scrollIntoView();
       });
 
       document.getElementById("prev-day").addEventListener("click", function () {
-        if (currentIdx < archive.length - 1) {
-          showDay(currentIdx + 1);
-        }
+        if (currentIdx < archive.length - 1) go("today", currentIdx + 1);
       });
       document.getElementById("next-day").addEventListener("click", function () {
-        if (currentIdx > 0) {
-          showDay(currentIdx - 1);
-        }
+        if (currentIdx > 0) go("today", currentIdx - 1);
       });
 
       document.getElementById("briefing-main").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-archive-idx]");
-        if (btn) showDay(parseInt(btn.getAttribute("data-archive-idx"), 10));
+        if (btn) go("today", parseInt(btn.getAttribute("data-archive-idx"), 10));
       });
 
       document.getElementById("archive-list").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-archive-idx]");
-        if (!btn) return;
-        var idx = parseInt(btn.getAttribute("data-archive-idx"), 10);
-        if (!isNaN(idx)) {
-          renderDay(idx);
-          switchTab("today", true);
-          resumePlace();
-        }
+        if (btn) go("today", parseInt(btn.getAttribute("data-archive-idx"), 10), true);
       });
 
       document.addEventListener("click", function (e) {
@@ -3233,7 +3301,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           return;
         }
 
-        var link = e.target.closest("a.title-link");
+        /* in 속독 a tap on a closed story opens it, also on its headline; once it is open the headline leads to the original */
+        var shut = skimMode && e.target.closest("#briefing-main .story-card:not(.is-expanded) h3");
+        if (shut) e.preventDefault();
+
+        var link = !shut && e.target.closest("a.title-link");
         if (link) {
           var rKey = link.getAttribute("data-read-key");
           if (rKey) {
@@ -3271,7 +3343,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (skimMode) {
           var skimBtn = e.target.closest(".skim-chevron");
           var storyCard = e.target.closest("#briefing-main .story-card");
-          if (!storyCard || (!skimBtn && e.target.closest("a, button"))) return;
+          if (!storyCard || (!skimBtn && !shut && e.target.closest("a, button"))) return;
           var isOpen = storyCard.classList.contains("is-expanded");
           var picking = window.getSelection && !window.getSelection().isCollapsed;
           if (skimBtn || (!isOpen && !picking)) {
@@ -3315,12 +3387,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
       }
 
-      document.getElementById("section-pills").addEventListener("click", function (e) {
-        if (e.target.closest(".pill")) {
-          document.documentElement.classList.remove("topbar-hidden");
-        }
-      });
-
       window.addEventListener("scroll", function () {
         var y = window.scrollY || 0;
         if (activeTab === "today") {
@@ -3360,14 +3426,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
         if (dx > 0) {
           if (currentIdx < archive.length - 1) {
-            showDay(currentIdx + 1);
+            go("today", currentIdx + 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
             showToast("가장 오래된 신문");
           }
         } else {
           if (currentIdx > 0) {
-            showDay(currentIdx - 1);
+            go("today", currentIdx - 1);
             showToast(archive[currentIdx].display_date || archive[currentIdx].date);
           } else {
             showToast("최신 신문");
@@ -3390,6 +3456,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           if (qDate) {
             var found = archive.findIndex(function (d) { return d.date === qDate; });
             if (found >= 0) startIdx = found;
+            if (found > 0) { trail.date = qDate; stamp("replaceState", trail); }
           }
         } catch (e) {}
         return startIdx;
@@ -3463,13 +3530,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       document.getElementById("fresh-open").addEventListener("click", function () {
-        if (activeTab !== "today") switchTab("today", true);
+        go("today", 0);
         fetchLatestArchive(true);
       });
 
       var lastLook = Date.now();
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden || window.location.protocol === "file:" || Date.now() - lastLook < 15 * 60000) return;
+      function lookForPaper() {
+        if (document.hidden || window.location.protocol === "file:" || Date.now() - lastLook < 3 * 60000) return;
         lastLook = Date.now();
         fetch("./data/meta.json?_=" + lastLook, { cache: "no-store" })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -3480,9 +3547,12 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             offerPaper();
           })
           .catch(function () {});
-      });
+      }
+      document.addEventListener("visibilitychange", lookForPaper);
+      setInterval(lookForPaper, 10 * 60000); /* a window left open overnight */
 
       document.getElementById("refresh-btn").addEventListener("click", function () {
+        go("today", 0);
         fetchLatestArchive(true);
       });
 
@@ -3780,7 +3850,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   closeBtn.title = "닫기 (Esc)";
   closeBtn.setAttribute("aria-label", "닫기");
   closeBtn.appendChild(ICONS.close());
-  closeBtn.addEventListener("click", close);
+  closeBtn.addEventListener("click", leave);
 
   headActions.appendChild(resetBtn);
   headActions.appendChild(closeBtn);
@@ -4191,6 +4261,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       fab.setAttribute("aria-expanded", "true");
       remember("1");
       seat();
+      if (window.innerWidth < 960 && !stepped) {
+        stepped = true;
+        history.pushState(Object.assign({}, history.state, { ask: true }), "");
+      }
     }
     if (connect || needsSetup()) showSetup();
     else {
@@ -4198,6 +4272,17 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       if (focus) input.focus({ preventScroll: true });
     }
   }
+
+  /* On a phone the panel is a sheet over the page, and the back gesture puts it away */
+  var stepped = false;
+  function leave() {
+    if (stepped) history.back(); else close();
+  }
+  window.addEventListener("popstate", function (e) {
+    if (!stepped || (e.state && e.state.ask)) return;
+    stepped = false;
+    close();
+  });
 
   function close() {
     if (panel.hidden) return;
@@ -4766,7 +4851,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !panel.hidden && !e.isComposing) close();
+    if (e.key === "Escape" && !panel.hidden && !e.isComposing) leave();
   });
 
   loadDays();
