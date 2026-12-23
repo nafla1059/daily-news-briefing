@@ -1464,38 +1464,35 @@
         padding: 18px 0 48px;
       }
 
-      .long-card {
-        display: grid;
-        grid-template-columns: minmax(220px, 1fr) minmax(0, 660px);
-        column-gap: 64px;
-        align-items: start;
+      /* Heading centred over a single column of text */
+      .band .section-title {
+        text-align: center;
       }
 
-      /* "top" is set from the height of the block, so a tall one can still be read to its end */
       .long-head {
-        position: sticky;
-        top: 72px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 860px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .long-head .credit {
+        justify-content: center;
       }
 
       .long-head .figure {
-        max-width: 400px;
-        container-type: inline-size;
+        order: 1;
+        width: 100%;
+        max-width: 660px;
+        margin: 20px 0 18px;
+        text-align: left;
       }
 
-      /* In a narrow title column each label sits above its bar */
-      @container (max-width: 300px) {
-        .long-head .fig-bars dl {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 4px;
-        }
-
-        .long-head .fig-bars dt {
-          max-width: none;
-        }
-
-        .long-head .fig-bars dd + dt {
-          margin-top: 8px;
-        }
+      .long-body {
+        max-width: 660px;
+        margin: 0 auto;
       }
 
       .long-body > :first-child {
@@ -1518,8 +1515,9 @@
 
       .band .deepdive-title,
       .band .opinion-title {
-        margin-top: 8px;
-        font-size: 2rem;
+        margin-top: 14px;
+        font-size: 2.5rem;
+        line-height: 1.28;
       }
 
       .band .opinion-kicker + .opinion-title {
@@ -2247,7 +2245,6 @@ html[data-theme="dark"] .setting-select {
   }
   html.ask-open .front-rail > * + * { border-top: none; padding-top: 0; }
   html.ask-open .rail-teaser .figure { display: none; }
-  html.ask-open .long-card { column-gap: 40px; }
 }
 
 /* Narrow window / Mobile: floating bottom sheet */
@@ -3133,17 +3130,6 @@ html[data-theme="dark"] .setting-select {
         );
       }
 
-      /* Hold the heading under the tab bar; when it is taller than the window, let its end stay in view instead */
-      function placeHeads() {
-        var bar = document.getElementById("section-pills").offsetHeight;
-        document.querySelectorAll(".long-head").forEach(function (el) {
-          el.style.top = Math.min(bar + 22, window.innerHeight - el.offsetHeight - 24) + "px";
-        });
-      }
-
-      var headWatch = window.ResizeObserver ? new ResizeObserver(placeHeads) : null;
-      window.addEventListener("resize", placeHeads);
-
       function renderDeepdiveSection(day, items) {
         var bodyHtml = items
           .map(function (item) {
@@ -3278,11 +3264,6 @@ html[data-theme="dark"] .setting-select {
           .join("");
         document.getElementById("briefing-main").innerHTML = visibleDefs.map(function (def) { return def.html; }).join("");
         balanceFront();
-        placeHeads();
-        if (headWatch) {
-          headWatch.disconnect();
-          document.querySelectorAll(".long-head").forEach(function (el) { headWatch.observe(el); });
-        }
 
         try {
           var url = new URL(window.location.href);
@@ -3392,7 +3373,6 @@ html[data-theme="dark"] .setting-select {
           for (var i = 0; i < lines.length; i++) {
             var r = lines[i].getBoundingClientRect();
             if (!r.height || r.bottom <= READ_LINE) continue;
-            if (getComputedStyle(lines[i].closest(".long-head") || lines[i]).position === "sticky") continue;
             return {
               k: cards[c].getAttribute("data-card-key"),
               i: i,
@@ -4432,8 +4412,6 @@ html[data-theme="dark"] .setting-select {
     for (var i = 0; i < lines.length; i++) {
       var r = lines[i].getBoundingClientRect();
       if (!r.height || r.bottom <= 100) continue;
-      /* a title held beside its text does not move with it */
-      if (getComputedStyle(lines[i].closest(".long-head") || lines[i]).position === "sticky") continue;
       return lines[i];
     }
     return null;
@@ -4444,11 +4422,9 @@ html[data-theme="dark"] .setting-select {
     var sel = window.getSelection();
     var node = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0) : null;
     var at = node && node.commonAncestorContainer;
-    var held = at && (at.nodeType === 1 ? at : at.parentElement).closest(".long-head");
     var top = node ? node.getBoundingClientRect().top : 0;
-    /* the chosen words are the anchor only while they are on screen and move with the text */
-    if (node && !panel.contains(at) && top > 0 && top < window.innerHeight &&
-        !(held && getComputedStyle(held).position === "sticky")) anchor = node;
+    /* the chosen words are the anchor only while they are on screen */
+    if (node && !panel.contains(at) && top > 0 && top < window.innerHeight) anchor = node;
     else if (window.scrollY > 80) anchor = readingLine();
     var a = anchor && anchor.getBoundingClientRect();
     if (a && anchor !== node && a.top < 100) share = (100 - a.top) / a.height;
