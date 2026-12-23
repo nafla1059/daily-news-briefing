@@ -229,7 +229,13 @@
       justify-content: space-between;
       gap: 4px 12px;
       padding-bottom: 8px;
-      border-bottom: 3px double var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .nameplate {
+      order: 3;
+      flex-basis: 100%;
+      text-align: center;
     }
 
     .nameplate h1 {
@@ -252,11 +258,11 @@
       align-items: center;
       font-weight: 700;
       white-space: nowrap;
-      margin-right: -12px;
+      margin-left: -12px;
     }
 
     .folio-info {
-      flex-basis: 100%;
+      align-self: center;
       color: var(--ink-secondary);
       text-align: right;
     }
@@ -286,7 +292,8 @@
       top: 0;
       z-index: 25;
       display: flex;
-      gap: 24px;
+      justify-content: safe center;
+      gap: 28px;
       overflow-x: auto;
       background: var(--bg);
       box-shadow: 0 0 0 100vmax var(--bg);
@@ -344,48 +351,179 @@
       color: var(--ink-secondary);
     }
 
-    /* Front page: on a phone one column, key points first, then stories in order of weight */
+    /* Front page: one ruled grid. Key points, the lead with its rail, then equal cards.
+       It answers to its own width, so it also holds beside the question panel. */
     .front {
-      display: flex;
-      flex-direction: column;
-      padding: 22px 0 32px;
+      container-type: inline-size;
+      padding: 18px 0 20px;
     }
 
-    .front-main,
-    .front-cols,
-    .front-left,
-    .front-center,
-    .front-pair,
-    .front-rail {
-      display: contents;
-    }
-
-    .front .story-card {
-      order: 3;
-    }
-
-    .front .story-card.is-top {
-      order: 1;
-    }
-
-    .front .story-card.is-lead {
-      order: 2;
-    }
-
-    .front .story-card.is-lead.is-first {
-      order: 1;
+    .front .section-title {
+      font-size: 0.92rem;
     }
 
     .front .exec-brief {
-      order: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .rail-teaser {
-      display: none;
+    .front-top {
+      display: grid;
+      gap: 34px 48px;
+      padding: 26px 0 34px;
     }
 
+    .front-rail {
+      display: grid;
+      gap: 20px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .rail-teaser + .rail-teaser {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rail-teaser.is-deep .section-title {
+      color: var(--deep-accent);
+    }
+
+    .rail-teaser.is-opinion .section-title {
+      color: var(--opinion-accent);
+    }
+
+    .rail-teaser h3 {
+      margin-top: 9px;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.2rem;
+      line-height: 1.42;
+      letter-spacing: -0.05em;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .rail-teaser a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .rail-item + .rail-item {
+      margin-top: 14px;
+    }
+
+    .rail-by {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      word-break: keep-all;
+    }
+
+    /* The cards share rows: titles, texts and sources start level across the page */
     .front-more {
-      padding-bottom: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 48px;
+      position: relative;
+    }
+
+    .front-more::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: var(--border-strong);
+    }
+
+    .front-more .story-card {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      padding: 17px 0 14px;
+    }
+
+    .front-more .story-body {
+      display: contents;
+    }
+
+    .front-more .story-head {
+      grid-row: 1;
+    }
+
+    .front-more .story-summary {
+      grid-row: 2;
+      margin-top: 10px;
+    }
+
+    .front-more .credit {
+      grid-row: 3;
+    }
+
+    /* Quiet type: the title speaks, the rest keeps its voice down */
+    .front .story-summary {
+      word-break: keep-all;
+      text-wrap: pretty;
+    }
+
+    .front .story-summary strong {
+      font-weight: inherit;
+      color: inherit;
+    }
+
+    .front .story-deck,
+    .front .badge {
+      color: var(--ink-secondary);
+    }
+
+    .front .badge {
+      font-weight: 400;
+    }
+
+    @container (min-width: 620px) and (max-width: 859.9px) {
+      .front-more {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .front-more .story-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @container (min-width: 860px) {
+      .front .exec-brief-list,
+      .front-top {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 48px;
+      }
+
+      .front .is-lead {
+        grid-column: span 2;
+      }
+
+      .front-top.no-rail .is-lead {
+        grid-column: 1 / -1;
+      }
+
+      .front-more {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .front-more .story-card {
+        grid-column: span 2;
+      }
+
+      .front-more .story-card.is-half {
+        grid-column: span 3;
+      }
+
+      .front-more .story-card.is-full {
+        grid-column: 1 / -1;
+      }
     }
 
     /* Stories */
@@ -416,15 +554,6 @@
       line-height: 1.3;
     }
 
-    .is-top .story-title {
-      font-size: 1.95rem;
-      line-height: 1.24;
-    }
-
-    .is-top.is-long .story-title {
-      font-size: 1.7rem;
-    }
-
     .story-deck {
       margin-top: 8px;
       font-size: 1rem;
@@ -440,27 +569,57 @@
       margin-top: 8px;
     }
 
-    .is-top,
-    .is-lead {
-      border-top-color: var(--border-strong);
-    }
-
-    .is-lead .figure {
-      margin-bottom: 12px;
+    /* The lead: title first, its figures as a small table beside the text */
+    .front .is-lead {
+      padding: 0;
+      border-top: none;
     }
 
     .is-lead .story-title {
-      font-size: clamp(1.7rem, 7vw, 2.1rem);
+      font-size: clamp(2.05rem, 4.2cqi, 3.2rem);
+      line-height: 1.2;
+    }
+
+    .is-lead.is-long .story-title {
+      font-size: clamp(1.85rem, 3.6cqi, 2.7rem);
       line-height: 1.24;
-      text-align: center;
-      width: 111.1%;
-      margin-left: -5.55%;
-      transform-origin: 50% 50%;
     }
 
     .is-lead .story-deck {
-      font-size: 1.04rem;
-      text-align: center;
+      margin-top: 12px;
+      font-size: 1.18rem;
+    }
+
+    .lead-cols {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px 44px;
+      margin-top: 18px;
+    }
+
+    .lead-cols .story-body {
+      flex: 999 1 320px;
+      min-width: 0;
+      max-width: 680px;
+    }
+
+    .lead-cols .figure {
+      flex: 1 1 210px;
+      margin-top: 5px;
+    }
+
+    .lead-cols .fig-seats {
+      flex-basis: 290px;
+    }
+
+    .lead-cols .fig-seats text[font-size="15"] {
+      font-size: 23px;
+    }
+
+    .is-lead .story-summary {
+      margin-top: 0;
+      font-size: 1.12rem;
+      line-height: 1.8;
     }
 
     .title-link:hover,
@@ -563,6 +722,52 @@
       background: var(--fig-1);
     }
 
+    .fig-table figcaption {
+      padding-bottom: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .fig-table dl {
+      margin: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fig-table div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 12px;
+      align-items: baseline;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .fig-table dt {
+      font-size: 0.94rem;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .fig-table dd {
+      margin: 0;
+      font-size: 1.16rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fig-table i {
+      grid-column: 1 / -1;
+      height: 3px;
+      margin-top: 7px;
+      background: var(--fig-soft);
+    }
+
+    .fig-table .is-max i {
+      background: var(--fig-1);
+    }
+
     .fig-share dl {
       margin: 0;
       display: grid;
@@ -655,10 +860,22 @@
       min-width: 44px;
       padding: 0;
       text-align: right;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
+      color: var(--ink-secondary);
+    }
+
+    .bm-btn svg {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      vertical-align: middle;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+    }
+
+    .bm-btn[aria-pressed="true"] svg {
+      fill: currentColor;
     }
 
     .bm-btn:hover,
@@ -675,10 +892,6 @@
     }
 
     /* Key points */
-    .exec-brief {
-      padding-bottom: 8px;
-    }
-
     .exec-brief-list {
       margin: 0;
       padding: 0;
@@ -686,17 +899,13 @@
     }
 
     .exec-brief-list li {
-      padding: 10px 0;
-      border-top: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: 0.97rem;
       font-weight: 500;
-      line-height: 1.48;
+      line-height: 1.5;
       letter-spacing: -0.03em;
       word-break: keep-all;
       text-wrap: pretty;
-    }
-
-    .exec-brief-list li:first-child {
-      border-top: none;
     }
 
     /* In-depth on blue, opinion on apricot: the tint runs to both edges, the rule stays in the column */
@@ -857,6 +1066,7 @@
 
     html.skim-mode #briefing-main .story-card:not(.is-expanded) .story-summary,
     html.skim-mode .rail-teaser .story-summary,
+    html.skim-mode .is-lead:not(.is-expanded) .figure,
     html.skim-mode .long-card:not(.is-expanded) .long-rest {
       display: none;
     }
@@ -1128,7 +1338,7 @@
       }
     }
 
-    /* Broadsheet: three columns of about 1 : 2 : 1 */
+    /* Broadsheet */
     @media (min-width: 960px) {
       :root {
         --page: 1264px;
@@ -1184,6 +1394,7 @@
       .nameplate {
         grid-column: 2;
         grid-row: 1;
+        order: 0;
       }
 
       .nameplate h1 {
@@ -1209,255 +1420,27 @@
 
       .section-pills {
         justify-content: center;
-        gap: 40px;
-        border-bottom: 3px double var(--border-strong);
+        gap: 36px;
+        border-bottom: 1px solid var(--border-strong);
       }
 
       .front {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 30px;
-        padding: 24px 0 40px;
-      }
-
-      /* Columns set the order here, not the phone sequence */
-      .front .exec-brief,
-      .front .story-card,
-      .front .story-card.is-top,
-      .front .story-card.is-lead,
-      .front .story-card.is-lead.is-first {
-        order: 0;
-      }
-
-      .front-main {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-        min-width: 0;
-      }
-
-      .front-cols {
-        display: grid;
-        grid-template-columns: minmax(0, 28fr) minmax(0, 54fr);
-        gap: 30px;
-      }
-
-      .front-cols.no-left {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .front-left,
-      .front-center {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        min-width: 0;
-      }
-
-      .front-pair {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 28px;
-        border-top: 1px solid var(--border);
-        padding-top: 18px;
-      }
-
-      .story-card,
-      .front-more .story-card {
-        padding: 0;
-      }
-
-      .front-left .story-card + .story-card {
-        padding-top: 18px;
-      }
-
-      .front-left .story-card:first-child,
-      .front-center .story-card,
-      .front-rail > .story-card:first-child {
-        border-top: none;
+        padding: 18px 0 30px;
       }
 
       #view-bookmarks .story-card {
         padding: 20px 0 8px;
       }
 
-      .front .story-title {
-        font-size: 1.32rem;
-      }
-
-      .front .is-top .story-title {
-        font-size: 1.82rem;
-        line-height: 1.25;
-      }
-
-      .front .is-top.is-long .story-title {
-        font-size: 1.62rem;
-        line-height: 1.27;
-      }
-
-      .front .is-lead .story-title {
-        font-size: clamp(2rem, 3vw, 2.4rem);
-        line-height: 1.22;
-      }
-
-      .front .is-lead.is-long .story-title {
-        font-size: clamp(1.85rem, 2.7vw, 2.15rem);
-      }
-
-      /* No picture that day: type carries the middle of the page */
-      .front .is-lead.is-typographic .story-title {
-        font-size: clamp(2.5rem, 4vw, 3.2rem);
-        line-height: 1.18;
-      }
-
-      .front .is-lead.is-typographic.is-long .story-title {
-        font-size: clamp(2.2rem, 3.4vw, 2.7rem);
-      }
-
-      .is-lead.is-typographic {
-        padding: 6px 0 10px;
-      }
-
-      .is-lead .story-deck {
-        font-size: 1.06rem;
-      }
-
-      .is-typographic .story-deck {
-        margin-top: 12px;
-        font-size: 1.2rem;
-      }
-
-      .is-lead .story-body {
-        max-width: 520px;
-        margin: 0 auto;
-      }
-
-      .is-lead .fig-bars,
-      .is-lead .fig-share {
-        padding: 4px 0 12px;
-      }
-
-      .is-lead .fig-bars {
-        font-size: 1rem;
-      }
-
-      .is-lead .fig-bars dd {
-        font-size: 1.3rem;
-      }
-
-      .is-lead .fig-bars dd i {
-        height: 2.8rem;
-      }
-
-      .story-summary {
-        font-size: 1rem;
-        line-height: 1.66;
-      }
-
-      /* One story laid across the left and middle columns */
-      .story-card.is-wide {
-        display: grid;
-        grid-template-columns: minmax(0, 28fr) minmax(0, 54fr);
-        gap: 30px;
-        border-top: 1px solid var(--border-strong);
-        padding-top: 18px;
-      }
-
-      .is-wide .story-summary {
-        margin-top: 0;
-      }
-
-      .front .is-wide .story-title {
-        font-size: 1.5rem;
-        line-height: 1.28;
-      }
-
-      .front-rail {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 24px 30px;
-        align-content: start;
-        min-width: 0;
-        border-top: 1px solid var(--border-strong);
-        padding-top: 18px;
-      }
-
-      .exec-brief {
-        padding: 0;
-      }
-
-      .rail-teaser {
-        display: block;
-      }
-
-      .rail-teaser .section-title a:hover,
-      .rail-teaser h3 a:hover {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 4px;
-      }
-
-      .rail-teaser.is-deep .section-title {
-        color: var(--deep-accent);
-      }
-
-      .rail-teaser.is-opinion .section-title,
-      .rail-teaser.is-opinion .kicker {
-        color: var(--opinion-accent);
-      }
-
-      .rail-teaser .kicker {
-        margin: 7px 0 0;
-      }
-
-      .rail-teaser h3 {
-        margin-top: 7px;
-        font-family: var(--serif);
-        font-weight: 700;
-        font-size: 1.44rem;
-        line-height: 1.38;
-        letter-spacing: -0.05em;
-        word-break: keep-all;
-        text-wrap: balance;
-      }
-
-      .rail-teaser .figure {
-        margin: 10px 0 2px;
-      }
-
-      .rail-teaser + .rail-teaser.is-opinion .section-title {
-        display: none;
-      }
-
-      .front-more {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 26px 60px;
-        border-top: 1px solid var(--border-strong);
-        padding: 20px 0 40px;
-        margin-top: -12px;
-      }
-
-      .front-more .story-card {
-        position: relative;
-        border-top: none;
-      }
-
-      .front-more .story-card:nth-child(n+3) {
-        border-top: 1px solid var(--border);
-        padding-top: 20px;
-      }
-
-      .front-more .story-card:nth-child(even)::before {
-        content: "";
-        position: absolute;
-        inset: 0 auto 0 -30px;
-        border-left: 1px solid var(--border);
-      }
-
       .front-more .story-title {
-        font-size: 1.5rem;
-        line-height: 1.28;
+        font-size: 1.44rem;
+        line-height: 1.32;
+      }
+
+      .front-more .story-summary,
+      .rail-teaser .story-summary {
+        font-size: 1rem;
+        line-height: 1.74;
       }
 
       .band {
@@ -1524,38 +1507,6 @@
         margin-top: 2px;
       }
 
-    }
-
-    /* Wide enough for the right-hand rail */
-    @media (min-width: 1140px) {
-      .front {
-        grid-template-columns: minmax(0, 856fr) minmax(0, 314fr);
-      }
-
-      .front-rail {
-        display: flex;
-        flex-direction: column;
-        gap: 26px;
-        border-top: none;
-        border-left: 1px solid var(--border);
-        padding: 0 0 0 28px;
-      }
-
-      .front-rail > * + * {
-        border-top: 1px solid var(--border-strong);
-        padding-top: 16px;
-      }
-
-      .front-rail > .rail-teaser + .rail-teaser.is-opinion {
-        border-top-color: var(--border);
-      }
-
-    }
-
-    @media (min-width: 960px) and (max-width: 1139px) {
-      .rail-teaser .figure {
-        display: none;
-      }
     }
 
   </style>
@@ -1865,6 +1816,7 @@ html[data-theme="dark"] .setting-select {
   font-weight: 500;
   letter-spacing: -0.02em;
   text-align: left;
+  word-break: keep-all;
   transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
 .ask-starter:hover {
@@ -2233,20 +2185,6 @@ html[data-theme="dark"] .setting-select {
   html.ask-open { --gutter: 24px; }
 }
 
-/* Not wide enough for three columns beside the panel: the rail moves below */
-@media (min-width: 1140px) and (max-width: 1399px) {
-  html.ask-open .front { grid-template-columns: minmax(0, 1fr); }
-  html.ask-open .front-rail {
-    display: grid;
-    gap: 24px 30px;
-    border-left: none;
-    border-top: 1px solid var(--border-strong);
-    padding: 18px 0 0;
-  }
-  html.ask-open .front-rail > * + * { border-top: none; padding-top: 0; }
-  html.ask-open .rail-teaser .figure { display: none; }
-}
-
 /* Narrow window / Mobile: floating bottom sheet */
 @media (max-width: 959px) {
   .ask-panel {
@@ -2512,9 +2450,7 @@ html[data-theme="dark"] .setting-select {
         return Boolean(dimRead && readMap && readMap[key]);
       }
 
-      function starSvg(filled) {
-        return filled ? "스크랩됨" : "스크랩";
-      }
+      var BOOKMARK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"></path></svg>';
 
       function renderBookmarkButton(key) {
         var saved = isBookmarked(key);
@@ -2525,8 +2461,8 @@ html[data-theme="dark"] .setting-select {
           (saved ? "true" : "false") +
           '" aria-label="' +
           (saved ? "스크랩 취소" : "이 기사 스크랩") +
-          '">' +
-          starSvg(saved) +
+          '" title="스크랩">' +
+          BOOKMARK_SVG +
           "</button>"
         );
       }
@@ -2960,40 +2896,44 @@ html[data-theme="dark"] .setting-select {
         return "";
       }
 
-      /* Under a picture, lead with the half of the title that the picture shows */
-      function headlineFor(item) {
-        var parts = splitHeadline(item.title);
-        var fig = item.figure;
-        if (!fig || !parts.deck) return parts;
-        var hits = function (str) {
-          return fig.items.filter(function (it) { return str.replace(/,/g, "").indexOf(String(it.value)) >= 0; }).length;
-        };
-        return hits(parts.deck) > hits(parts.head) ? { head: parts.deck, deck: parts.head } : parts;
+      /* Beside the lead: a small table. Bars only where the values differ enough to see. */
+      function renderLeadFigure(fig) {
+        if (!fig || fig.type === "seats") return renderFigure(fig);
+        if (!Array.isArray(fig.items) || !fig.items.length) return "";
+        var values = fig.items.map(function (it) { return it.high || it.value; });
+        var max = Math.max.apply(null, values);
+        var bars = values.length > 1 && max > 0 && Math.min.apply(null, values) / max <= 0.8;
+        var allPercent = fig.items.every(function (it) { return /%$/.test(it.text); });
+        var title = allPercent ? String(fig.title).replace(/\s*\(%\)\s*$/, "") : fig.title;
+        title = String(title).replace(/\([^()]*\)$/, function (unit) { return unit.replace(/ /g, "\u00a0"); });
+        return '<figure class="figure fig-table"><figcaption>' + noBreakDots(esc(title)) +
+          (fig.note ? '<span class="fig-note">' + noBreakDots(esc(fig.note)) + "</span>" : "") + "</figcaption><dl>" +
+          fig.items.map(function (it, i) {
+            return "<div" + (values[i] === max ? ' class="is-max"' : "") + "><dt>" + noBreakDots(esc(it.label)) + "</dt><dd>" + esc(it.text) + "</dd>" +
+              (bars ? '<i aria-hidden="true" style="width:' + ((values[i] / max) * 100).toFixed(1) + '%"></i>' : "") + "</div>";
+          }).join("") + "</dl></figure>";
       }
 
-      /* role: top (left, first), lead (middle), wide, or plain */
+      /* role: lead, half or full (how much of the row a card takes), or none */
       function renderStory(day, entry, role) {
         var item = entry.item;
         var k = itemKey(item, day.date, entry.label);
         registerSnapshot(k, day, entry.label, item, item.summary);
-        var isLead = role.indexOf("lead") >= 0;
-        var fig = isLead ? renderFigure(item.figure) : "";
-        var parts = fig ? headlineFor(item) : splitHeadline(item.title);
-        var kicker = (entry.id === "breaking" ? ["속보"] : []).concat(item.is_followup ? ["후속"] : []).join(", ");
+        var isLead = role === "lead";
+        var parts = splitHeadline(item.title);
+        var kicker = (isLead && entry.id !== "breaking" ? [] : [entry.label]).concat(item.is_followup ? ["후속"] : []).join(", ");
         var badges = renderSentimentBadge(item.sentiment) + renderAccessBadges(item.access_tags);
-        var cls = role.split(" ").filter(Boolean).map(function (r) { return " is-" + r; }).join("");
-        if (isLead && !fig) cls += " is-typographic";
-        if (parts.head.length > (isLead ? 30 : 34)) cls += " is-long";
-        return (
-          '<article class="story-card' + cls + (isRead(k) ? " is-read" : "") +
-          '" data-card-key="' + esc(k) + '">' + fig +
-          '<div class="story-head">' +
-          (kicker && !isLead ? '<p class="kicker' + (entry.id === "breaking" ? " kicker-breaking" : "") + '">' + kicker + "</p>" : "") +
-          '<h3 class="story-title jang">' + renderLinkedTitle(parts.head, item.url, k) + "</h3>" +
-          (parts.deck ? '<p class="story-deck">' + noBreakDots(esc(parts.deck)) + "</p>" : "") +
-          '</div><div class="story-body"><p class="story-summary">' + formatInlineBold(item.summary) + "</p>" +
+        var body = '<div class="story-body"><p class="story-summary">' + formatInlineBold(item.summary) + "</p>" +
           renderCredit(item, badges, '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>' + renderBookmarkButton(k)) +
-          "</div></article>"
+          "</div>";
+        return (
+          '<article class="story-card' + (role ? " is-" + role : "") + (isLead && parts.head.length > 34 ? " is-long" : "") +
+          (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="story-head">' +
+          (kicker ? '<p class="kicker' + (entry.id === "breaking" ? " kicker-breaking" : "") + '">' + kicker + "</p>" : "") +
+          '<h3 class="story-title jang">' + renderLinkedTitle(parts.head, item.url, k) + "</h3>" +
+          (parts.deck ? '<p class="story-deck">' + noBreakDots(esc(parts.deck)) + "</p>" : "") + "</div>" +
+          (isLead ? '<div class="lead-cols">' + body + renderLeadFigure(item.figure) + "</div>" : body) +
+          "</article>"
         );
       }
 
@@ -3013,87 +2953,52 @@ html[data-theme="dark"] .setting-select {
         return m ? { column: m[1], title: m[2] } : { column: "", title: title || "" };
       }
 
-      function renderRailTeasers(deepdive, opinion) {
-        var out = opinion.map(function (item) {
-          var t = opinionTitle(item.title);
-          return (
-            '<section class="rail-teaser is-opinion"><h2 class="section-title"><a href="#sec-opinion">사설·오피니언</a></h2>' +
-            (item.author ? '<p class="kicker">' + noBreakDots(esc(item.author)) + "</p>" : "") +
-            '<h3><a href="#sec-opinion">' + noBreakDots(esc(t.title)) + "</a></h3>" +
-            (item.core_claim ? '<p class="story-summary">' + formatInlineBold(item.core_claim) + "</p>" : "") +
-            "</section>"
-          );
-        });
-        deepdive.forEach(function (item) {
+      /* "한겨레, 김희강"; more than two writers become "첫 필자 외" */
+      function teaserBy(item, column) {
+        var writers = String(item.author || column || "").split("·").map(function (w) { return w.trim(); }).filter(Boolean);
+        return sourceNames(item.source).concat(writers.length > 2 ? [writers[0] + " 외"] : writers).join(", ");
+      }
+
+      function renderTeaser(target, title, by, text) {
+        return '<div class="rail-item"><h3><a href="#sec-' + target + '">' + noBreakDots(esc(title)) + "</a></h3>" +
+          (by ? '<p class="rail-by">' + noBreakDots(esc(by)) + "</p>" : "") +
+          (text ? '<p class="story-summary">' + formatInlineBold(text) + "</p>" : "") + "</div>";
+      }
+
+      /* The rail only points the way: the pieces themselves follow in full below */
+      function renderRail(deepdive, opinion) {
+        var deep = deepdive.map(function (item) {
           var lead = String(item.context || (item.body_paragraphs || [])[0] || "").replace(/\s+/g, " ");
           var stop = lead.indexOf("다. ", 60);
-          var opening = stop > 0 ? lead.slice(0, stop + 2) : lead;
-          out.push(
-            '<section class="rail-teaser is-deep"><h2 class="section-title"><a href="#sec-deepdive">심층취재</a></h2>' +
-            '<h3><a href="#sec-deepdive">' + noBreakDots(esc(item.title)) + "</a></h3>" +
-            renderFigure((item.figures || [])[0]) +
-            '<p class="story-summary">' + formatInlineBold(opening) + "</p></section>"
-          );
-        });
-        return out;
+          return renderTeaser("deepdive", splitHeadline(item.title).head, teaserBy(item), stop > 0 ? lead.slice(0, stop + 2) : lead);
+        }).join("");
+        var views = opinion.map(function (item) {
+          var o = opinionTitle(item.title);
+          return renderTeaser("opinion", o.title, teaserBy(item, o.column), "");
+        }).join("");
+        return (deep ? '<section class="rail-teaser is-deep"><h2 class="section-title">심층취재</h2>' + deep + "</section>" : "") +
+          (views ? '<section class="rail-teaser is-opinion"><h2 class="section-title">사설·오피니언</h2>' + views + "</section>" : "");
       }
 
       function renderFront(day, entries, deepdive, opinion) {
-        var briefHtml = renderExecutiveBrief(day.executive_brief);
-        var teasers = renderRailTeasers(deepdive, opinion);
         var leadIdx = entries.findIndex(function (e) { return Boolean(e.item.figure); });
         var ordered = leadIdx >= 0 ? entries.slice() : freshFirst(entries);
         var lead = ordered.splice(Math.max(0, leadIdx), 1)[0];
         var rest = freshFirst(ordered);
-        var left = rest.splice(0, 2);
-
-        /* A light right-hand rail (no in-depth piece, say) takes a story or two */
-        var railN = Math.min(rest.length, Math.max(0, 3 - teasers.length - (briefHtml ? 1 : 0)));
-        if (rest.length - railN === 1 && railN > 0) railN -= 1;
-        var pair = rest.length - railN >= 2 ? rest.splice(0, 2) : [];
-        var rail = rest.splice(0, railN);
-        var wide = rest.length % 2 ? rest.splice(0, 1) : [];
-
-        var draw = function (role) {
-          return function (e, i) { return renderStory(day, e, typeof role === "function" ? role(i) : role); };
-        };
-        var main = lead
-          ? '<div class="front-main"><div class="front-cols' + (left.length ? "" : " no-left") + '">' +
-            (left.length
-              ? '<div class="front-left">' + left.map(draw(function (i) { return i === 0 ? "top" : ""; })).join("") + "</div>"
-              : "") +
-            '<div class="front-center">' +
-            renderStory(day, lead, "lead" + (leadIdx >= 0 && left.length ? "" : " first")) +
-            (pair.length ? '<div class="front-pair">' + pair.map(draw("")).join("") + "</div>" : "") +
-            "</div></div>" + wide.map(draw("wide")).join("") + "</div>"
-          : "";
+        var rail = renderRail(deepdive, opinion);
+        /* Rows of three; what is left over closes the page in halves, so no row ends in a hole */
+        var halves = rest.length === 1 ? 0 : [0, 4, 2][rest.length % 3];
+        var cards = rest.map(function (e, i) {
+          return renderStory(day, e, rest.length === 1 ? "full" : i >= rest.length - halves ? "half" : "");
+        }).join("");
         return (
           '<section class="briefing-section" id="sec-front" aria-label="1면"><div class="front">' +
-          main +
-          '<div class="front-rail">' + briefHtml + teasers.join("") + rail.map(draw("")).join("") + "</div></div>" +
-          (rest.length ? '<div class="front-more">' + rest.map(draw("")).join("") + "</div>" : "") +
-          "</section>"
+          renderExecutiveBrief(day.executive_brief) +
+          '<div class="front-top' + (rail ? "" : " no-rail") + '">' + (lead ? renderStory(day, lead, "lead") : "") +
+          (rail ? '<aside class="front-rail" aria-label="심층취재와 사설 안내">' + rail + "</aside>" : "") + "</div>" +
+          (cards ? '<div class="front-more">' + cards + "</div>" : "") +
+          "</div></section>"
         );
-      }
-
-      /* When the rail ends well short of the main columns, move the laid-across story into it */
-      function balanceFront() {
-        var main = document.querySelector("#briefing-main .front-main");
-        var rail = document.querySelector("#briefing-main .front-rail");
-        var wide = main && main.querySelector(":scope > .is-wide");
-        if (!rail || !wide || !rail.lastElementChild) return;
-        if (!window.matchMedia("(min-width: 1140px)").matches) return;
-        var gap = function () {
-          return main.lastElementChild.getBoundingClientRect().bottom - rail.lastElementChild.getBoundingClientRect().bottom;
-        };
-        var before = gap();
-        if (before < 200) return;
-        wide.classList.remove("is-wide");
-        rail.appendChild(wide);
-        if (Math.abs(gap()) >= before) {
-          wide.classList.add("is-wide");
-          main.appendChild(wide);
-        }
       }
 
       function renderReadLink(url, k) {
@@ -3263,7 +3168,6 @@ html[data-theme="dark"] .setting-select {
           })
           .join("");
         document.getElementById("briefing-main").innerHTML = visibleDefs.map(function (def) { return def.html; }).join("");
-        balanceFront();
 
         try {
           var url = new URL(window.location.href);
@@ -3333,7 +3237,7 @@ html[data-theme="dark"] .setting-select {
           .sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
         if (!entries.length) {
           listEl.innerHTML =
-            '<div class="empty-state">아직 스크랩한 기사가 없습니다. 기사 아래 ‘스크랩’을 누르면 여기에 모입니다.</div>';
+            '<div class="empty-state">아직 스크랩한 기사가 없습니다. 기사 아래 책갈피를 누르면 여기에 모입니다.</div>';
           return;
         }
         listEl.innerHTML = entries
@@ -3515,7 +3419,6 @@ html[data-theme="dark"] .setting-select {
           document.querySelectorAll('[data-bm-key]').forEach(function (el) {
             if (el.getAttribute("data-bm-key") === key) {
               el.setAttribute("aria-pressed", saved ? "true" : "false");
-              el.textContent = starSvg(saved);
               el.setAttribute("aria-label", saved ? "스크랩 취소" : "이 기사 스크랩");
             }
           });
@@ -3670,7 +3573,7 @@ html[data-theme="dark"] .setting-select {
       /* Text reflows once the web fonts arrive; do not wait for them for long */
       function afterFonts(fn) {
         var done = false;
-        var run = function () { if (!done) { done = true; balanceFront(); fn(); } };
+        var run = function () { if (!done) { done = true; fn(); } };
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
         setTimeout(run, 1500);
       }
@@ -3827,7 +3730,6 @@ html[data-theme="dark"] .setting-select {
           fetchLatestArchive(false);
         }
 
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(balanceFront);
       }
 
       initApp();
@@ -4564,11 +4466,11 @@ html[data-theme="dark"] .setting-select {
       return { title: title ? title.textContent : "", source: "", date: "", text: texts.join("\n") };
     }
     /* Teasers beside the front page stand for the full piece below */
-    var teaser = at.closest(".rail-teaser");
+    var teaser = at.closest(".rail-item");
     var day = currentDay();
     if (teaser && day) {
       var name = teaser.querySelector("h3").textContent.replace(/\u2060/g, "").trim();
-      var list = (day.sections || {})[teaser.classList.contains("is-deep") ? "deepdive" : "opinion"] || [];
+      var list = (day.sections || {})[teaser.closest(".is-deep") ? "deepdive" : "opinion"] || [];
       var piece = list.find(function (it) { return String(it.title).indexOf(name) >= 0; });
       if (piece) return describe(piece, day);
     }
