@@ -474,6 +474,16 @@
       text-underline-offset: 4px;
     }
 
+    .rail-deck {
+      margin-top: 3px;
+      font-size: var(--t-ui);
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.03em;
+      word-break: keep-all;
+      color: var(--ink-body);
+    }
+
     .rail-item + .rail-item {
       margin-top: 18px;
     }
@@ -2688,6 +2698,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function applyFontScale(scale) {
         var clamped = Math.max(0.88, Math.min(1.24, scale));
         document.documentElement.style.setProperty("--font-scale", clamped.toFixed(2));
+        setHeadlines();
         var pctEl = document.getElementById("font-scale-pct");
         if (pctEl) pctEl.textContent = Math.round(clamped * 100) + "%";
         try { localStorage.setItem("briefing_font_scale", clamped.toFixed(2)); } catch (e) {}
@@ -2817,11 +2828,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .filter(Boolean);
       }
 
+      function wholeName(name) { return String(name).trim().replace(/ /g, "\u00a0"); }
+      function writersOf(author) { return String(author || "").split("·").map(wholeName).filter(Boolean); }
+
       /* "출처: 로이터, BBC" or, when a writer is named, "출처: 〈이온〉, 필자" */
       function renderCredit(item, badgesHtml, actionsHtml) {
         var names = sourceNames(item.source);
+        names = names.map(wholeName);
         var text = item.author
-          ? (names.length ? "〈" + names.join(", ") + "〉, " : "") + item.author
+          ? (names.length ? "〈" + names.join(", ") + "〉, " : "") + writersOf(item.author).join("·\u200b")
           : names.join(", ");
         return (
           '<div class="credit"><p class="credit-text">' +
@@ -2849,17 +2864,255 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .replace(/[가-힣]{2,3}[.!?”’)]*$/, function (last) { return last.split("").join("\u2060"); });
       }
 
-      /* Korean headlines join two clauses with "…": set the first as headline, the rest as deck */
+      /* "앞 절…뒤 절" is a headline and its deck; "제목: 부제" is a title and its subtitle */
       function splitHeadline(title) {
         var t = String(title || "").trim();
-        for (var i = t.indexOf("…"); i > 0; i = t.indexOf("…", i + 1)) {
-          var head = t.slice(0, i).trim();
-          var deck = t.slice(i + 1).trim();
-          var count = function (ch) { return head.split(ch).length; };
-          var closed = count("“") === count("”") && count("‘") === count("’") && count("(") === count(")");
-          if (closed && head.length >= 6 && deck.length >= 4) return { head: head, deck: deck };
+        var marks = ["…", ": "];
+        for (var m = 0; m < marks.length; m++) {
+          for (var i = t.indexOf(marks[m]); i > 0; i = t.indexOf(marks[m], i + 1)) {
+            var head = t.slice(0, i).trim();
+            var deck = t.slice(i + marks[m].length).trim();
+            var count = function (ch) { return head.split(ch).length; };
+            var closed = count("“") === count("”") && count("‘") === count("’") && count("(") === count(")");
+            if (!closed || deck.length < 4) continue;
+            if (m === 0 && head.length >= 6) return { head: head, deck: deck, subtitle: false };
+            /* a name before a quotation is a speaker, not a title */
+            if (m === 1 && head.length >= 2 && !/^[“‘"']/.test(deck)) return { head: head, deck: deck, subtitle: true };
+          }
         }
-        return { head: t, deck: "" };
+        return { head: t, deck: "", subtitle: false };
+      }
+
+      /* ---- Headlines break where an editor would break them ----
+         sense() prices every gap between two words when the page is drawn: nothing after a comma, little
+         after a particle, much inside a name or between a figure and its unit. setLines() then picks the
+         breaks for the width at hand, weighing those prices against lines of very unequal length. */
+      var NOT_A_PARTICLE = new RegExp("(?:" + (
+        "국가|평가|증가|추가|물가|주가|유가|원가|단가|공모가|전문가|작가|허가|휴가|참가|불가|결과|효과|성과|통과|경과|초과|부과|학과|사과|니카라과|제도|속도|한도|태도|시도|보도|정도|온도|각도|강도|고도|반도|인도|수도|지도|" +
+        "주도|밀도|의도|철도|궤도|부도|구도|연도|년도|양도|압도|선도|유도|용도|빈도|과도|중도|독도|울릉도|제주도|경기도|여의도|신뢰도|경로|진로|유로|회로|항로|통로|활로|제로|메트로|프로|원자로|서로|별로|바로|따로|새로|스스로|" +
+        "그대로|몬테네그로|마두로|파블로|카스트로|페드로|이치로|디에고|오르테가|이시카와|오카와|차이|사이|아이|나이|높이|길이|깊이|어린이|화웨이|상하이|하와이|두바이|파라과이|우루과이|플레이|브로드웨이|투자|환자|필자|저자|노동자|" +
+        "유권자|소비자|피해자|당사자|후보자|기자|학자|사망자|가입자|이용자|사업자|생산자|지도자|적자|흑자|부자|범죄자|창업자|경영자|관계자|이민자|확진자|부상자|희생자|근로자|실업자|퇴직자|독자|한자|숫자|양자|입자|전자|원자|의자|" +
+        "과자|공급자|수요자|개발자|경고|최고|사고|보고|광고|재고|창고|금고|신고|선고|권고|중고|상고|항고|원고|피고|국고|제고|시카고|샌디에이고|산티아고|측면|화면|국면|전면|정면|장면|표면|이면|지면|보고서|질서|순서|부서|문서|" +
+        "각서|계약서|성명서|의견서|신고서|합의서|백서|교과서|경찰서|증명서|판결서|이해|피해|올해|침해|방해|재해|견해|흑해|홍해|북해|지중해|저해|오해|새해|최후|배후|기후|지속|접속|약속|구속|금속|가속|소속|연속|계속|신속|마을|" +
+        "가을|노을|대만|불만|비만|오만|자만|낭만"
+      ) + ")$");
+      /* words that belong to what follows them */
+      var LEANS_FORWARD = new RegExp("^(?:" + (
+        "첫|새|전|현|미|일|러|북|영|약|만|연|월|총|각|매|양|한|두|세|네|단|신|구|주|최|몇|수|대|범|친|반|비|탈|역대|사상|세계|최종|차기|추가|대규모|소규모|전방위|미공개|비공개|임시|공식|긴급|전격|전면|잠정|신속|" +
+        "즉각|집중|대폭|내년|올해|지난해|작년|이번|다음|향후|하루|평균|누적|사실상|본격|무기한|만장일치|단독|공동|연내|조기|순차|신규|주력|핵심|명목|실질|극우|극좌|보수|진보|중도|초대형|대형|소형|자체|상호|연쇄|강제|불법|" +
+        "무력|집단|특별|정식|전략적|스스로|그대로|서로|바로|새로|거의"
+      ) + "|제\\d+차?)$");
+      /* words, and units of a figure, that belong to what comes before them */
+      var TAIL = "(?:[은는이가을를에의도로와과서]|에서|에게|까지|부터|으로)?";
+      var LEANS_BACK = new RegExp("^(?:(?:" + (
+        "등|및|외|간|중|대|만에|만의|새|이상|이하|미만|이내|이후|이전|전|후|뒤|속|내|때|땐|째|규모|상당|당시|대신|대비|직전|직후|앞두고|넘게|가량|연속|위해|위한|따라|통해|대해|대한|없이|달하는|이르는|어린|아니라|아닌"
+      ) + "|" +
+        "원|달러|유로|엔|위안|파운드|명|개|건|곳|년|개월|달|시간|척|기|발|석|배|톤|가구|차례|번째|주|쪽|종|편|호|살|세" + ")" + TAIL + ")$");
+      /* posts and the like that follow a name */
+      var FOLLOWS_A_NAME = new RegExp("^(?:" + (
+        "대통령|총리|부총리|장관|차관|총재|대법원장|헌법재판소장|의원|대표|원내대표|위원장|사무총장|회장|부회장|사장|총장|국왕|교황|검사|판사|최고경영자|CEO|감독|교수|변호사|후보|당서기|국정원장|원장|대사|여사|주석|국장|청장|" +
+        "실장|특사|최고위원|수석최고위원|국무위원장|국가주석|왕세자|일가|가문|부부|스캔들|사태|체제|정권|정부|내각"
+      ) + ")" + TAIL + "$");
+      /* nouns that finish the phrase before them */
+      var CLOSES = new RegExp("^(?:" + (
+        "시기|기간|여부|방안|조건|가능성|필요성|이유|배경|여파|혐의|의혹|논란|우려|사태|절차|계획|시도|요구|방침|조치|문제|효과|결과|과정|책임|부담|압박|위협|경고"
+      ) + ")" + TAIL + "$");
+      var MODIFIES = /(?:(?:하|되|있|없|않|받|넘|막|잡|짓|떠받치|둘러싸|앞두|흔들리)는|[같높낮적많깊젊넓받남맞늦잃담]은|(?:겨냥|비판|돌파|약정|위반|참여|강행|동반)한|앞둔|둘러싼|떠받친|벌어진|올라선|[가-힣]{2,}[된될던]|어린|알던)$/;
+      var LOOSELY_MODIFIES = /(?:(?:대|통|관|향|인|위|의)한|따른)$/;
+      var NOT_A_MODIFIER = /(?:제한|권한|북한|기한|시한|상한|하한|유한|무한)$/;
+      var ENDS_IN_UI = /(?:회의|합의|논의|동의|주의|항의|심의|결의|제의|협의|정의|강의|건의|유의|호의|이의|창의|예의)$/;
+      var ENDS_IN_JEOK = /(?:실적|목적|업적|추적|기적|누적|표적|흔적|국적|서적|인적|물적)$/;
+      var FOREIGN = /[블르드트프크츠즈브그흐슨런핏폴캐맥잭톰켈텔렌렐롤룰펠필팔벤린랜턴튼젠켄헨첸쉬슈셰퀴휘엘]/;
+      var COUNTED = /^(?:명|척|건|곳|기|개|발|석|마리|가구|대)/;
+      var PARTICLE = /(?:은|는|이|가|에|서|로|와|과|도|만|까지|부터|보다|에게|께|처럼|마다|며|고|면|자|해|지만|는데)$/;
+
+      function bare(text) {
+        return String(text || "").replace(/[*‘’“”'"「」『』《》〈〉\u2060\u200b]/g, "").replace(/[\s\u00a0]+/g, " ");
+      }
+
+      /* where a line could end: at a space, or after a middle dot or "…" inside a word */
+      function gapsIn(text) {
+        var out = [];
+        for (var i = 1; i < text.length - 1; i++) {
+          if (text[i] === " " || (/[·…]/.test(text[i]) && !/[ …·’”'")\]]/.test(text[i + 1]))) out.push(i);
+        }
+        return out;
+      }
+
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      /* gap i lies between units[i] and units[i + 1]; a unit ends in the middle dot or "…" it carries */
+      function gapCost(units, i, spaced, quoted, story) {
+        var before = units[i], after = units[i + 1];
+        var a = bare(before), b = bare(after);
+        var prior = i && spaced[i - 1] ? bare(units[i - 1]) : "";
+        var next = bare(units[i + 2]);
+        var cost;
+        if (/…$/.test(before) && !spaced[i]) cost = 0;
+        else if (/·$/.test(before)) {
+          var left = a.slice(0, -1);
+          var chained = (i && !spaced[i - 1]) || /·$/.test(after);
+          if (/^[원명건곳개주석척발세%]$/.test(left.slice(-1)) && /^\d|^.$/.test(left)) cost = 0.3;
+          else if (LEANS_FORWARD.test(b)) cost = 0.3;
+          else if (chained) cost = 0.9;
+          else if (left.length <= 2 && b.length <= 2) cost = 1.1;
+          else if (left.length === 1) cost = 1.1;
+          else if (left.length <= 4 && b.length <= 4 && (!prior || /[,적의]$/.test(prior)) && !/[히게]$/.test(b)) cost = 0.9;
+          else cost = left.length <= 3 && b.length <= 3 ? 0.42 : 0.3;
+        }
+        else if (/[가-힣]\.$/.test(a) || /[:;…?!]$/.test(a)) cost = -0.35;
+        else if (/,$/.test(a)) cost = 0;
+        else if (/\d[\d,.]*(?:여|천|만|억|조)*$/.test(a) && !/^(?:19|20)\d\d$/.test(a)) cost = 1.6;
+        else if (/\d(?:년|월|시|시간)$/.test(a) && /^\d+(?:개월|월|일|분)/.test(b)) cost = 1.6;
+        else if (b === "만") cost = /(?:년|월|일|주|시간)$/.test(a) ? 1.2 : 0.4;
+        else if (LEANS_BACK.test(b) || /^(?:것|뿐)[가-힣]{0,4}$/.test(b)) cost = 1.2;
+        else if (a === "등") cost = /^\d/.test(b) ? 0.8 : 0.3;
+        else if (/^(?:만에|중|후|뒤|때|땐|속|이후|이전|직후|직전|아니라)$/.test(a)) cost = 0.12;
+        else if (LEANS_FORWARD.test(a)) cost = 1.1;
+        else if (/^최[대소초고저악]$/.test(a)) cost = 0.6;
+        else if (/[A-Za-z]$/.test(a) && /^(?:of|with|to|for|in|on|at|by|from|and|or|that|as|than|when|if|but)$/i.test(b)) cost = 0.15;
+        else if (/^(?:of|the|a|an|to|in|on|at|for|and|or|with|by|from|as|is|are|that|its|their|our|your|be)$/i.test(a)) cost = 0.8;
+        else if (/의$/.test(a) && !ENDS_IN_UI.test(a)) cost = 0.85;
+        else if (/[가-힣]적$/.test(a) && !ENDS_IN_JEOK.test(a)) cost = 1;
+        else if (LOOSELY_MODIFIES.test(a)) cost = 0.35;
+        else if (MODIFIES.test(a) && !NOT_A_MODIFIER.test(a)) cost = 0.5;
+        else if (a.length > 1 && /[을를]$/.test(a) && !NOT_A_PARTICLE.test(a)) cost = 0.25;
+        else if (a.length > 2 && PARTICLE.test(a) && !NOT_A_PARTICLE.test(a) && !/\d자$/.test(a)) cost = 0.12;
+        else cost = FOLLOWS_A_NAME.test(b) ? 0.95 : 0.5;
+        /* a word that leans forward opens a new phrase */
+        var opens = cost === 0.5 && LEANS_FORWARD.test(b);
+
+        if (spaced[i] && cost >= 0.1) {
+          if (MODIFIES.test(b) && !NOT_A_MODIFIER.test(b)) cost += 0.35;
+          else if (cost === 0.5 && (COUNTED.test(b.replace(/^\d[\d,.]*여?/, "")) && /^\d/.test(b) || /^\d[\d,.]*(?:천|만|억)*여?$/.test(b) && COUNTED.test(next))) cost += 0.35;
+          /* two foreign words, or two words just before a post, are most likely one person */
+          else if (cost === 0.5 && !/^[‘“'"]/.test(after) && ((FOREIGN.test(a) && FOREIGN.test(b)) ||
+            (/^[가-힣]{2,6}$/.test(a) && /^[가-힣]{2,6}$/.test(b) && !LEANS_FORWARD.test(b) && (FOLLOWS_A_NAME.test(next) || FOLLOWS_A_NAME.test(bare(units[i + 3])))))) cost += 0.45;
+          else if (cost === 0.5 && CLOSES.test(b)) cost += 0.3;
+          /* a bare noun before a noun with its particle is usually part of the same phrase */
+          else if (cost === 0.5 && b.length > 2 && /(?:을|를|에|서|로|와|과|에게|까지)$/.test(b) && !NOT_A_PARTICLE.test(b)) cost += 0.15;
+          /* two words that stand side by side in the story itself are one thing: a name, a title, a term */
+          if (a.length > 1 && cost >= 0.4) {
+            var core = b.replace(/(?:으로|에서|에게|까지|[은는이가을를에의도로와과서])$/, "");
+            if (core.length > 1 && story.indexOf(a + " " + core) >= 0) cost += FOREIGN.test(a) || FOREIGN.test(b) ? 0.6 : 0.4;
+            else if (story.indexOf(a + " " + b.slice(0, 2)) >= 0) cost += 0.3;
+          }
+        }
+        if (opens) cost -= 0.12;
+        if (quoted) cost += quoted;
+        else if (/^[‘“'"「『《〈]/.test(after)) cost -= 0.12;
+        return Math.min(1.8, cost);
+      }
+
+      function sense(text, body) {
+        var raw = String(text || "").trim().replace(/\s+/g, " ");
+        var story = bare(body);
+        var gaps = gapsIn(raw);
+        var spaced = gaps.map(function (at) { return raw[at] === " "; });
+        var units = gaps.concat(raw.length).map(function (at, i) {
+          return raw.slice(i ? gaps[i - 1] + 1 : 0, spaced[i] || i === gaps.length ? at : at + 1);
+        });
+        var quotes = raw.match(/‘[^‘’]*’|“[^“”]*”|'[^']*'|"[^"]*"|《[^《》]*》/g) || [];
+        var from = 0;
+        var inQuotes = quotes.map(function (q) { var k = raw.indexOf(q, from); from = k + q.length; return [k, from - 1, q.length]; });
+        var costs = gaps.map(function (at, i) {
+          var hold = inQuotes.filter(function (q) { return at > q[0] && at < q[1]; })[0];
+          return Math.round(gapCost(units, i, spaced, hold ? (hold[2] <= 20 ? 0.45 : 0.1) : 0, story) * 100);
+        });
+        return '<span class="sense" data-gaps="' + costs.join(" ") + '">' +
+          noBreakDots(esc(raw)).replace(/([-–\/])(?=[^\s;])/g, "$1\u2060") + "</span>";
+      }
+
+      /* cheapest way to set the words in as few lines as they need */
+      function chooseBreaks(widths, spaces, costs, room, extraLine) {
+        var n = widths.length;
+        var span = function (i, j) {
+          var w = 0;
+          for (var k = i; k <= j; k++) w += widths[k] + (k < j ? spaces[k] : 0);
+          return w;
+        };
+        var lines = 1, at = 0;
+        for (var k = 0; k < n; k++) {
+          if (widths[k] > room) return null;
+          if (span(at, k) > room) { lines++; at = k; }
+        }
+        if (lines === 1) return [];
+        /* one line more than needed is allowed, at a price, when fewer lines would split a name */
+        var plan = function (count) {
+          var mean = span(0, n - 1) / count;
+          var seen = {};
+          var best = function (i, left) {
+            var key = i + ":" + left;
+            if (seen[key]) return seen[key];
+            var top = { cost: Infinity, cuts: null };
+            for (var j = i; j < n && span(i, j) <= room; j++) {
+              if (left === 1 && j < n - 1) continue;
+              if (left > 1 && n - 1 - j < left - 1) break;
+              var off = (span(i, j) - mean) / mean;
+              var cost = (2 / count) * off * off;
+              var rest = { cost: 0, cuts: [] };
+              if (left > 1) {
+                rest = best(j + 1, left - 1);
+                if (!rest.cuts) continue;
+                cost += costs[j] / 100;
+              }
+              if (cost + rest.cost < top.cost) top = { cost: cost + rest.cost, cuts: left > 1 ? [j].concat(rest.cuts) : [] };
+            }
+            seen[key] = top;
+            return top;
+          };
+          return best(0, count);
+        };
+        var fewest = plan(lines), roomier = plan(lines + 1);
+        return (roomier.cost + extraLine < fewest.cost ? roomier : fewest).cuts;
+      }
+
+      var ruler = document.createElement("canvas").getContext("2d");
+
+      /* Only spaces change, so a reader's selection inside a headline survives */
+      function setLines(el, again) {
+        var node = el.firstChild;
+        if (!node || node.nodeType !== 3 || !ruler) return;
+        var box = el.parentNode;
+        while (getComputedStyle(box).display.indexOf("inline") === 0) box = box.parentNode;
+        var room = (box.parentNode.classList.contains("long-head") ? box.parentNode : box).clientWidth - 3;
+        var css = getComputedStyle(box);
+        var key = [room, css.fontSize, css.fontWeight].join();
+        if (room < 40 || (!again && el.getAttribute("data-set") === key)) return;
+        el.setAttribute("data-set", key);
+
+        for (var i = node.length - 1; i >= 0; i--) {
+          if (node.data[i] === "\u200b") node.deleteData(i, 1);
+          else if (node.data[i] === "\u00a0") node.replaceData(i, 1, " ");
+        }
+        ruler.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
+        var track = parseFloat(css.letterSpacing) || 0;
+        var wide = function (t) { t = t.replace(/\u2060/g, ""); return ruler.measureText(t).width + track * t.length; };
+        var gaps = gapsIn(node.data);
+        var costs = (el.getAttribute("data-gaps") || "").split(" ").filter(Boolean).map(Number);
+        if (!gaps.length || costs.length !== gaps.length) return;
+        var widths = gaps.concat(node.length).map(function (at, k) {
+          return wide(node.data.slice(k ? gaps[k - 1] + 1 : 0, k < gaps.length && node.data[at] !== " " ? at + 1 : at));
+        });
+        var space = wide(" ");
+        var cuts = chooseBreaks(widths, gaps.map(function (at) { return node.data[at] === " " ? space : 0; }), costs, room,
+          /* a card that grows a line pushes down its whole row */
+          box.closest(".front-more") && window.innerWidth >= 700 ? 0.5 : 0.3);
+        if (!cuts || !cuts.length) return;
+        for (var g = gaps.length - 1; g >= 0; g--) {
+          var cut = cuts.indexOf(g) >= 0;
+          if (node.data[gaps[g]] === " ") { if (!cut) node.replaceData(gaps[g], 1, "\u00a0"); }
+          else if (cut) node.insertData(gaps[g] + 1, "\u200b");
+        }
+      }
+
+      function setHeadlines(again) {
+        document.querySelectorAll(".sense").forEach(function (el) { setLines(el, again === true); });
       }
 
       function renderAccessBadges(tags) {
@@ -2927,8 +3180,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return sentiment === "긍정" || sentiment === "부정" ? '<span class="badge">' + sentiment + "</span>" : "";
       }
 
-      function renderLinkedTitle(title, url, rKey) {
-        var label = noBreakDots(esc(title));
+      function renderLinkedTitle(title, url, rKey, body) {
+        var label = sense(title, body);
         var u = safeUrl(url);
         if (u === "#") return label;
         return (
@@ -2942,7 +3195,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         );
       }
 
-      function renderExecutiveBrief(lines, issueLine) {
+      function renderExecutiveBrief(lines, issueLine, body) {
         if (!Array.isArray(lines) || !lines.length) return "";
         return (
           '<aside class="exec-brief" aria-label="오늘의 핵심 흐름">' +
@@ -2950,7 +3203,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '</span></div><ul class="exec-brief-list">' +
           lines
             .map(function (line) {
-              return "<li>" + formatInlineBold(line) + "</li>";
+              return "<li>" + (/\*/.test(line) ? formatInlineBold(line) : sense(line, body)) + "</li>";
             })
             .join("") +
           "</ul></aside>"
@@ -3030,7 +3283,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .join("");
       }
 
-      function renderFigure(fig) {
+      function renderFigure(fig, body) {
         if (!fig || !Array.isArray(fig.items) || fig.items.length < 1) return "";
         var items = fig.items;
         var open = '<figure class="figure ';
@@ -3063,18 +3316,17 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             seatPaths(items, colors) + inner + "</svg>" + legend + "<figcaption>" + caption +
             (fig.note ? " (" + noBreakDots(esc(fig.note)) + ")" : "") + "</figcaption></figure>";
         }
-        return renderTable(fig);
+        return renderTable(fig, body);
       }
 
       /* A ruled table. Bars only where the values differ enough to see. */
-      function renderTable(fig) {
+      function renderTable(fig, body) {
         var values = fig.items.map(function (it) { return it.high || it.value; });
         var max = Math.max.apply(null, values);
         var bars = values.length > 1 && max > 0 && Math.min.apply(null, values) / max <= 0.8;
         var allPercent = fig.items.every(function (it) { return /%$/.test(it.text); });
         var title = allPercent ? String(fig.title).replace(/\s*\(%\)\s*$/, "") : fig.title;
-        title = String(title).replace(/\([^()]*\)$/, function (unit) { return unit.replace(/ /g, "\u00a0"); });
-        return '<figure class="figure fig-table"><figcaption>' + noBreakDots(esc(title)) +
+        return '<figure class="figure fig-table"><figcaption>' + sense(title, body) +
           (fig.note ? '<span class="fig-note">' + noBreakDots(esc(fig.note)) + "</span>" : "") + "</figcaption><dl>" +
           fig.items.map(function (it, i) {
             return "<div" + (values[i] === max ? ' class="is-max"' : "") + "><dt>" + noBreakDots(esc(it.label)) + "</dt><dd>" + esc(it.text) + "</dd>" +
@@ -3098,9 +3350,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<article class="story-card' + (role ? " is-" + role : "") + (isLead && parts.head.length > 34 ? " is-long" : "") +
           (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="story-head">' +
           '<p class="kicker">' + kicker + "</p>" +
-          '<h3 class="story-title jang">' + renderLinkedTitle(parts.head, item.url, k) + "</h3>" +
-          (parts.deck ? '<p class="story-deck">' + noBreakDots(esc(parts.deck)) + "</p>" : "") + "</div>" +
-          (isLead ? '<div class="lead-cols">' + body + renderFigure(item.figure) + "</div>" : body) +
+          '<h3 class="story-title jang">' + renderLinkedTitle(parts.head, item.url, k, item.summary) + "</h3>" +
+          (parts.deck ? '<p class="story-deck">' + sense(parts.deck, item.summary) + "</p>" : "") + "</div>" +
+          (isLead ? '<div class="lead-cols">' + body + renderFigure(item.figure, item.title + " " + item.summary) + "</div>" : body) +
           "</article>"
         );
       }
@@ -3121,14 +3373,22 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return m ? { column: m[1], title: m[2] } : { column: "", title: title || "" };
       }
 
-      /* "한겨레, 김희강"; more than two writers become "첫 필자 외" */
-      function teaserBy(item, column) {
-        var writers = String(item.author || column || "").split("·").map(function (w) { return w.trim(); }).filter(Boolean);
-        return sourceNames(item.source).concat(writers.length > 2 ? [writers[0] + " 외"] : writers).join(", ");
+      function storyText(item) {
+        return [item.summary, item.context, item.evidence, item.impact, item.watch_points, item.core_claim, item.arguments,
+          item.new_perspective, item.significance_limits].concat(item.body_paragraphs || []).filter(Boolean).join(" ");
       }
 
-      function renderTeaser(target, title, by, text) {
-        return '<div class="rail-item"><h3><a href="#sec-' + target + '">' + noBreakDots(esc(title)) + "</a></h3>" +
+      /* "한겨레, 김희강"; more than two writers become "첫 필자 외" */
+      function teaserBy(item, column) {
+        var writers = writersOf(item.author || column);
+        return sourceNames(item.source).map(wholeName).concat(writers.length > 2 ? [writers[0] + " 외"] : writers).join(", ");
+      }
+
+      function renderTeaser(target, item, title, by, text) {
+        var parts = splitHeadline(title);
+        var body = storyText(item);
+        return '<div class="rail-item"><h3><a href="#sec-' + target + '">' + sense(parts.head, body) + "</a></h3>" +
+          (parts.subtitle ? '<p class="rail-deck">' + sense(parts.deck, body) + "</p>" : "") +
           (by ? '<p class="rail-by">' + noBreakDots(esc(by)) + "</p>" : "") +
           (text ? '<p class="story-summary">' + formatInlineBold(setColumn(text)) + "</p>" : "") + "</div>";
       }
@@ -3138,11 +3398,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var deep = deepdive.map(function (item) {
           var lead = String(item.context || (item.body_paragraphs || [])[0] || "").replace(/\s+/g, " ");
           var stop = lead.indexOf("다. ", 60);
-          return renderTeaser("deepdive", splitHeadline(item.title).head, teaserBy(item), stop > 0 ? lead.slice(0, stop + 2) : lead);
+          return renderTeaser("deepdive", item, item.title, teaserBy(item), stop > 0 ? lead.slice(0, stop + 2) : lead);
         }).join("");
         var views = opinion.map(function (item) {
           var o = opinionTitle(item.title);
-          return renderTeaser("opinion", o.title, teaserBy(item, o.column), "");
+          return renderTeaser("opinion", item, o.title, teaserBy(item, o.column), "");
         }).join("");
         return (deep ? '<section class="rail-teaser is-deep"><h2 class="section-title">심층취재</h2>' + deep + "</section>" : "") +
           (views ? '<section class="rail-teaser is-opinion"><h2 class="section-title">사설·오피니언</h2>' + views + "</section>" : "");
@@ -3161,7 +3421,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }).join("");
         return (
           '<section class="briefing-section" id="sec-front" aria-label="1면"><div class="front">' +
-          renderExecutiveBrief(day.executive_brief, issueLine) +
+          renderExecutiveBrief(day.executive_brief, issueLine, entries.map(function (e) { return e.item.title + " " + e.item.summary; }).join(" ")) +
           '<div class="front-top' + (rail ? "" : " no-rail") + '">' + (lead ? renderStory(day, lead, "lead") : "") +
           (rail ? '<aside class="front-rail" aria-label="심층취재와 사설 안내">' + rail + "</aside>" : "") + "</div>" +
           (cards ? '<div class="front-more">' + cards + "</div>" : "") +
@@ -3190,13 +3450,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* A long piece: who and what on one side, the text in a single column on the other */
       function renderLongCard(name, item, k, parts) {
         var head = splitHeadline(parts.title);
+        var body = storyText(item);
         return (
           '<article class="long-card ' + name + "-card" + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) +
           '"><div class="long-head">' +
           (parts.kicker ? '<p class="' + name + '-kicker">' + esc(parts.kicker) + "</p>" : "") +
-          '<h3 class="' + name + '-title">' + renderLinkedTitle(head.head, item.url, k) + "</h3>" +
-          (head.deck ? '<p class="long-deck">' + noBreakDots(esc(head.deck)) + "</p>" : "") +
-          (item.original_title ? '<p class="orig-title">' + esc(item.original_title) + "</p>" : "") +
+          '<h3 class="' + name + '-title">' + renderLinkedTitle(head.head, item.url, k, body) + "</h3>" +
+          (head.deck ? '<p class="long-deck">' + sense(head.deck, body) + "</p>" : "") +
+          (item.original_title ? '<p class="orig-title">' + sense(item.original_title, "") + "</p>" : "") +
           parts.figures +
           renderCredit(item, renderAccessBadges(item.access_tags), renderBookmarkButton(k)) +
           '</div><div class="long-body">' + parts.opening +
@@ -3218,7 +3479,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             ], "deepdive") || prose.map(function (p) { return '<p class="body-text">' + formatInlineBold(p) + "</p>"; }).join("");
             return renderLongCard("deepdive", item, k, {
               title: item.title,
-              figures: (item.figures || []).map(function (f) { return renderFigure(f); }).join(""),
+              figures: (item.figures || []).map(function (f) { return renderFigure(f, item.title + " " + storyText(item)); }).join(""),
               opening: renderBlocks([["핵심 의제와 배경", item.context]], "deepdive"),
               rest: rest
             });
@@ -3325,6 +3586,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           })
           .join("");
         document.getElementById("briefing-main").innerHTML = visibleDefs.map(function (def) { return def.html; }).join("");
+        setHeadlines();
 
         try {
           var url = new URL(window.location.href);
@@ -3343,6 +3605,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return news.find(function (it) { return Boolean(it.figure); }) || news[0] || (s.deepdive || [])[0] || (s.opinion || [])[0];
       }
 
+      function archiveTitle(title, body) {
+        var parts = splitHeadline(title);
+        return sense(parts.subtitle ? parts.head + ": " + parts.deck : parts.head, body);
+      }
+
       function renderArchiveView() {
         var listEl = document.getElementById("archive-list");
         if (!archive.length) {
@@ -3356,14 +3623,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             var more = function (list, name, cls) {
               return (list || []).slice(0, 1).map(function (it) {
                 return '<span class="archive-more ' + cls + '"><small>' + name + "</small><span>" +
-                  noBreakDots(esc(splitHeadline(opinionTitle(it.title).title).head)) + "</span></span>";
+                  archiveTitle(opinionTitle(it.title).title, storyText(it)) + "</span></span>";
               }).join("");
             };
             var date = String(d.display_date || d.date).replace(/^\d{4}년 /, "").split(/ (?=[^ ]+$)/);
             return (
               '<button type="button" class="archive-item' + (i === currentIdx ? " is-current" : "") + '" data-archive-idx="' + i + '">' +
               '<span class="archive-date">' + esc(date[0]) + " <small>" + esc([date[1], i === currentIdx ? "보는 중" : ""].filter(Boolean).join(", ")) + "</small></span>" +
-              '<span class="archive-main"><span class="archive-lead jang">' + noBreakDots(esc(lead ? splitHeadline(lead.title).head : "")) + "</span>" +
+              '<span class="archive-main"><span class="archive-lead jang">' + (lead ? sense(splitHeadline(lead.title).head, storyText(lead)) : "") + "</span>" +
               more(s.deepdive, "심층취재", "is-deep") + more(s.opinion, "사설", "is-opinion") +
               "</span></button>"
             );
@@ -3391,10 +3658,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
               '" data-card-key="' +
               esc(bm.key) +
               '"><p class="kicker">' + esc(when) + '</p><h3 class="story-title jang">' +
-              renderLinkedTitle(parts.head, bm.url, bm.key) +
+              renderLinkedTitle(parts.head, bm.url, bm.key, bm.summary) +
               "</h3>" +
-              (parts.deck ? '<p class="story-deck">' + noBreakDots(esc(parts.deck)) + "</p>" : "") +
-              (bm.original_title ? '<p class="orig-title">' + esc(bm.original_title) + "</p>" : "") +
+              (parts.deck ? '<p class="story-deck">' + sense(parts.deck, bm.summary) + "</p>" : "") +
+              (bm.original_title ? '<p class="orig-title">' + sense(bm.original_title, "") + "</p>" : "") +
               (bm.summary ? '<p class="story-summary">' + formatInlineBold(setColumn(bm.summary)) + "</p>" : "") +
               renderCredit(bm, "", renderBookmarkButton(bm.key)) +
               "</article>"
@@ -3483,8 +3750,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       });
       document.addEventListener("copy", function (e) {
         var text = String(window.getSelection() || "");
-        if (!e.clipboardData || text.indexOf("\u2060") < 0) return;
-        e.clipboardData.setData("text/plain", text.replace(/\u2060/g, ""));
+        if (!e.clipboardData || !/[\u2060\u200b\u00a0]/.test(text)) return;
+        e.clipboardData.setData("text/plain", text.replace(/[\u2060\u200b]/g, "").replace(/\u00a0/g, " "));
         e.preventDefault();
       });
 
@@ -3515,6 +3782,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         });
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
+        setHeadlines();
         window.scrollTo({ top: 0, behavior: "instant" });
         if (tab === "today" && !fromTop && !(todayPlace && goToPlace(todayPlace))) resumePlace();
         lastScrollY = window.scrollY;
@@ -3569,7 +3837,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
               el.setAttribute("aria-label", saved ? "스크랩 취소" : "이 기사 스크랩");
             }
           });
-          if (activeTab === "bookmarks") renderBookmarksView();
+          if (activeTab === "bookmarks") { renderBookmarksView(); setHeadlines(); }
           return;
         }
 
@@ -3707,7 +3975,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* Text reflows once the web fonts arrive; do not wait for them for long */
       function afterFonts(fn) {
         var done = false;
-        var run = function () { if (!done) { done = true; fn(); } };
+        var run = function () { if (!done) { done = true; setHeadlines(true); fn(); } };
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
         setTimeout(run, 1500);
       }
@@ -3860,6 +4128,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           fetchLatestArchive(false);
         }
 
+      }
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () { requestAnimationFrame(setHeadlines); }).observe(document.querySelector(".page-shell"));
+      }
+      /* Korean web fonts arrive in pieces, and each piece changes the measure */
+      if (document.fonts && document.fonts.addEventListener) {
+        document.fonts.addEventListener("loadingdone", function () { setHeadlines(true); });
       }
 
       initApp();
@@ -4599,7 +4875,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var teaser = at.closest(".rail-item");
     var day = currentDay();
     if (teaser && day) {
-      var name = teaser.querySelector("h3").textContent.replace(/\u2060/g, "").trim();
+      var name = teaser.querySelector("h3").textContent.replace(/[\u2060\u200b]/g, "").replace(/\u00a0/g, " ").trim();
       var list = (day.sections || {})[teaser.closest(".is-deep") ? "deepdive" : "opinion"] || [];
       var piece = list.find(function (it) { return String(it.title).indexOf(name) >= 0; });
       if (piece) return describe(piece, day);
@@ -4680,7 +4956,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var box = range.commonAncestorContainer;
     box = box.nodeType === 1 ? box : box.parentElement;
     if (!box || !box.closest("#briefing-main, #bookmarks-list")) return null;
-    var text = sel.toString().replace(/\u2060/g, "").replace(/\s+/g, " ").trim();
+    var text = sel.toString().replace(/[\u2060\u200b]/g, "").replace(/\s+/g, " ").trim();
     if (!text) return null;
     return { text: text.slice(0, 3000), article: articleAt(range.startContainer), range: range };
   }
