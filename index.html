@@ -29,12 +29,12 @@
     :root {
       --raw: #FFFDF7; /* the sheet before its grain is laid over it */
       --bg: #F6F4EE;  /* the sheet as it is seen, for whatever carries no grain */
-      --grain: url("./grain.jpg");
+      --grain: url("./grain.jpg") 0 0 / 220px;
       --blend: multiply; /* by day the grain lies over everything; at night, as an overlay, it ripples the dark ground and leaves the pale letters clean */
-      --sheet: var(--grain) 0 0 / 220px, var(--raw); /* with background-blend-mode: var(--blend) */
       --ink: #1D1219;
       --ink-body: #21161E;
       --ink-secondary: #4C4048;
+      --ink-small: var(--ink-secondary); /* small print; on coloured paper it, too, has the full ink */
       --ink-tertiary: #5F525A;
       --border: #D9D2C8;
       --border-strong: #1D1219;
@@ -70,10 +70,11 @@
       --column: min(var(--leaf), 768px); /* the one width of text. It does not follow the size of the letters: smaller ones make a longer line, not a wider margin */
       --right: min(768px, calc(var(--leaf) * 0.582));
       --inner: clamp(20px, calc(var(--leaf) * 0.0243), 32px);
-      --left: calc(var(--leaf) - var(--right) - 2 * var(--inner));
-      --fold: calc(var(--edge) + var(--left) + var(--inner));
+      --text-at: calc(var(--leaf) - var(--right)); /* where the right-hand text starts, from the edge of the leaf */
+      --left: calc(var(--text-at) - 2 * var(--inner));
       --pad: 52px;
-      --name-h: calc(var(--t-name) * 1.3 + 18px);
+      --bar: 46px;  /* the section bar; its line, or the menu's, is the horizon */
+      --menu: 54px;
       --top: 104px; /* where a view starts under the masthead */
       --radius: 2px;
       --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
@@ -83,7 +84,7 @@
     html[data-theme="dark"] {
       --raw: #1A1418;
       --bg: #1A1418;
-      --grain: url("./grain-night.jpg");
+      --grain: url("./grain-night.jpg") 0 0 / 220px;
       --blend: overlay;
       --ink: #F4EEEC;
       --ink-body: #EAE2E1;
@@ -130,7 +131,7 @@
 
     .cover,
     .deep,
-    .essays { background: var(--field); }
+    .essays { background: var(--field); --ink-small: var(--ink); }
 
     * {
       box-sizing: border-box;
@@ -191,7 +192,7 @@
       font-size: var(--t-label);
       font-weight: var(--w-small);
       line-height: 1.6;
-      color: var(--ink-secondary);
+      color: var(--ink-small);
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
@@ -237,14 +238,14 @@
       position: absolute;
       inset: 0;
       z-index: 8;
-      background: var(--grain) 0 0 / 220px;
+      background: var(--grain);
       mix-blend-mode: var(--blend);
       pointer-events: none;
     }
 
     /* ---- What every section is made of ---- */
     .section-name {
-      height: var(--name-h);
+      height: calc(var(--t-name) * 1.3 + 18px);
       border-bottom: 1px solid var(--ink);
       font-weight: var(--w-display);
       font-size: var(--t-name);
@@ -266,7 +267,7 @@
       margin-top: 6px;
       font-size: var(--t-deck);
       line-height: 1.6;
-      color: var(--ink-secondary);
+      color: var(--ink-small);
       word-break: keep-all;
     }
 
@@ -301,17 +302,13 @@
       border: none;
       background: none;
       font-size: var(--t-label);
-      color: var(--ink-secondary);
+      color: var(--ink-small);
     }
 
     .bm-btn .line-icon { width: 15px; height: 15px; }
     .bm-btn:hover,
     .bm-btn[aria-pressed="true"] { color: var(--ink); }
     .bm-btn[aria-pressed="true"] svg { fill: currentColor; }
-
-    /* On coloured paper the small print, too, has the full ink */
-    :is(.cover, .deep, .essays) :is(.small, .deck, .bm-btn, .src)::after,
-    :is(.cover, .deep, .essays) :is(.small, .deck, .bm-btn) { color: inherit; }
 
     /* ---- Figures. One form everywhere: a rule, what is measured, then label, engraved bar and value on one line, the source.
        Bars start at zero and share one scale; a share is drawn against a thin line that stands for the whole ---- */
@@ -470,7 +467,7 @@
     .sun {
       position: fixed;
       left: 14px;
-      bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(var(--menu) - 6px + env(safe-area-inset-bottom, 0px));
       z-index: 52;
       width: 12px;
       height: 12px;
@@ -491,11 +488,11 @@
       z-index: 25;
       display: flex;
       gap: 24px;
-      height: 46px;
+      height: var(--bar);
       padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
-      background: var(--grain) 0 0 / 220px var(--under, var(--raw)); /* the sheet it lies on, see matchFrame() */
+      background: var(--grain) var(--under, var(--raw)); /* the sheet it lies on, see matchFrame() */
       background-blend-mode: var(--blend);
       border-bottom: 1px solid var(--ink);
       font-size: 14px;
@@ -587,12 +584,12 @@
     .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
 
     /* a story whose original has been opened says so; its text stays as dark as the rest */
-    :where(.is-read) .src::after {
+    .is-read .src::after {
       content: "읽음";
       font-size: var(--t-label);
       font-weight: var(--w-small);
       line-height: 1.6;
-      color: var(--ink-secondary);
+      color: var(--ink-small);
     }
 
     .news + .deep,
@@ -845,7 +842,7 @@
       inset: auto 0 0;
       z-index: 50;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--grain) 0 0 / 220px var(--under, var(--raw));
+      background: var(--grain) var(--under, var(--raw));
       background-blend-mode: var(--blend);
       border-top: 1px solid var(--ink);
       font-weight: var(--w-small);
@@ -854,7 +851,7 @@
     .bottom-nav-inner {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      height: 54px;
+      height: var(--menu);
       padding: 0 66px 0 6px;
     }
 
@@ -922,7 +919,7 @@
     }
 
     @media (min-width: 960px) {
-      :root { --gutter: 32px; --top: 100px; --fab: 28px; }
+      :root { --gutter: 32px; --top: 100px; --fab: 28px; --bar: 40px; }
       html.ask-open { --room: calc(100vw - var(--ask-width)); }
     }
 
@@ -943,11 +940,11 @@
       .nameplate { grid-area: 1 / 1; font-size: 34px; }
       .folio-info { display: block; grid-area: 1 / 2; padding-left: 16px; }
       .folio-date,
-      .head-sections { position: absolute; left: calc(var(--fold) + var(--inner)); margin: 0; }
-      .folio-date { top: 31px; justify-content: flex-start; }
+      .head-sections { position: absolute; margin: 0; }
+      .folio-date { top: 31px; left: calc(var(--edge) + var(--text-at)); justify-content: flex-start; }
       .folio-date #masthead-date { order: -1; margin-right: 8px; }
       .folio-date .pager-btn { width: 32px; height: 32px; }
-      .head-sections { top: 63px; left: max(calc(var(--fold) + var(--inner)), calc(var(--edge) + 284px)); gap: 22px; } /* never under the menu beside it */
+      .head-sections { top: 63px; left: calc(var(--edge) + max(var(--text-at), 284px)); gap: 22px; } /* never under the menu beside it */
       .head-sections a { padding: 7px 0; }
       .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
@@ -966,12 +963,12 @@
       .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
       /* here the bar stays once the nameplate has passed */
-      .section-pills { height: 40px; overflow: visible; }
+      .section-pills { overflow: visible; }
       .pill { border: none; }
       .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
       .sun {
-        top: 33px;
+        top: calc(var(--bar) - 7px);
         bottom: auto;
         left: calc(var(--edge) - 6px);
         z-index: 26;
@@ -985,7 +982,7 @@
         content: "뉴스\00a0\00a0\00a0" attr(data-date);
         flex: none;
         align-self: center;
-        width: calc(var(--left) + 2 * var(--inner) - 24px);
+        width: calc(var(--text-at) - 24px);
       }
 
       html.ask-open .section-pills { right: var(--ask-width); }
@@ -1023,7 +1020,8 @@
       #view-today,
       #view-archive,
       #view-bookmarks,
-      #view-settings { --pad: 84px; --t-read: 1.25rem; --t-title: 1.5rem; --t-name: 1.875rem; --name-h: calc(var(--t-name) * 1.3 + 20px); }
+      #view-settings { --pad: 84px; --t-read: 1.25rem; --t-title: 1.5rem; --t-name: 1.875rem; }
+      .section-name { height: calc(var(--t-name) * 1.3 + 20px); }
 
       .cover .board,
       .cover .under,
@@ -1060,7 +1058,7 @@
       .under .tell { margin-top: 0; }
       .under .src:first-child { margin-top: 0; }
 
-      .plate-note { display: block; padding: 14px var(--edge) 0 calc(var(--fold) + var(--inner)); }
+      .plate-note { display: block; padding: 14px var(--edge) 0 calc(var(--edge) + var(--text-at)); }
 
       /* news */
       .story-card { grid-template-rows: auto 1fr; }
@@ -1110,7 +1108,7 @@
 
       .shelf { padding-bottom: 56px; }
       .site-footer { display: flex; gap: 0.4em; padding: 26px 0 40px; }
-      .site-footer span:first-child { width: calc(var(--left) + 2 * var(--inner)); margin-right: -0.4em; }
+      .site-footer span:first-child { width: var(--text-at); margin-right: -0.4em; }
 
       #archive-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
       .primary-btn { margin-top: 0; }
@@ -1230,7 +1228,8 @@ html[data-tab="settings"] .ask-fab { display: none; }
   width: var(--ask-width);
   display: flex;
   flex-direction: column;
-  background: var(--ask-surface);
+  background: var(--grain) var(--raw);
+  background-blend-mode: var(--blend);
   color: var(--ink);
   border-left: 1px solid var(--ask-hairline);
   box-shadow: var(--ask-shadow);
@@ -1245,7 +1244,6 @@ html[data-tab="settings"] .ask-fab { display: none; }
   gap: 10px;
   padding: 12px 14px 12px 18px;
   border-bottom: 1px solid var(--ask-hairline);
-  background: var(--ask-surface);
 }
 
 .ask-switcher {
@@ -1816,10 +1814,6 @@ html[data-theme="dark"] .setting-select {
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -12px 36px rgba(18, 18, 18, 0.14);
   }
-  .ask-head {
-    padding-top: 10px;
-    border-radius: 18px 18px 0 0;
-  }
   .ask-model-bar { padding: 8px 16px; }
   .ask-model-select { height: 34px; font-size: 16px; max-width: 210px; }
   .setting-select { height: 38px; font-size: 16px; }
@@ -1864,16 +1858,12 @@ html[data-theme="dark"] {
 :root { --ask-highlight: rgba(18, 18, 18, 0.1); }
 html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
-.ask-panel { background: var(--sheet); background-blend-mode: var(--blend); }
-.ask-head { background: none; }
-
 .ask-pop { border-radius: var(--radius); font-size: var(--t-ui); font-weight: 500; box-shadow: none; }
 .ask-pop:hover { transform: none; }
 .ask-pop svg { display: none; }
 .ask-pop { padding: 0 14px; }
 
-.ask-head { min-height: 47px; padding: 0 8px 0 20px; border-bottom-color: var(--border-strong); }
-@media (min-width: 960px) { .ask-head { height: 40px; min-height: 0; } } /* its line goes on where the section bar's ends */
+.ask-head { height: var(--bar); padding: 0 8px 0 20px; border-bottom-color: var(--border-strong); } /* its line goes on where the section bar's ends */
 .ask-switcher { align-self: stretch; padding: 0; gap: 20px; border: none; border-radius: 0; background: none; }
 .ask-seg {
   height: auto;
@@ -1981,7 +1971,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   .page-shell { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
   .ask-panel { border-top: 1px solid var(--border-strong); border-radius: 0; box-shadow: 0 -8px 30px rgba(18, 18, 18, 0.1); }
-  .ask-head { min-height: 48px; padding: 0 9px 0 20px; border-radius: 0; border-bottom-color: var(--border); }
+  .ask-head { height: auto; min-height: 48px; padding: 0 9px 0 20px; border-bottom-color: var(--border); }
   .ask-log { padding: 16px 20px 20px; }
   .ask-starters { margin-top: 0; }
   .ask-starter:first-child { border-top: none; }
@@ -2260,32 +2250,33 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
          status bar; the menu at the foot. Nothing of another colour stands beside what is being read. */
       var GRAIN = 0.965; /* how much of the light the grain leaves by day; at night it takes none */
       function sheetAt(y) {
-        var on = null;
+        var on = document.querySelector(".page-shell");
         if (activeTab === "today") document.querySelectorAll(".cover, .deep, .essays").forEach(function (el) {
           var r = el.getBoundingClientRect();
           if (r.top <= y && r.bottom > y) on = el;
         });
-        return on ? getComputedStyle(on).backgroundColor : "";
+        return getComputedStyle(on).backgroundColor;
       }
 
       function matchFrame() {
-        var head = sheetAt(1), foot = sheetAt(window.innerHeight - 60);
-        document.getElementById("section-pills").style.setProperty("--under", sheetAt(42) || "var(--raw)");
-        document.querySelector(".bottom-nav").style.setProperty("--under", foot || "var(--raw)");
+        document.getElementById("section-pills").style.setProperty("--under", sheetAt(42));
+        document.querySelector(".bottom-nav").style.setProperty("--under", sheetAt(window.innerHeight - 60));
         var left = document.documentElement.getAttribute("data-theme") === "dark" ? 1 : GRAIN;
-        document.getElementById("theme-meta").setAttribute("content", head ? "rgb(" + head.match(/[\d.]+/g).slice(0, 3)
-          .map(function (n) { return Math.round(n * left); }).join(", ") + ")" : getComputedStyle(document.body).backgroundColor);
+        document.getElementById("theme-meta").setAttribute("content", "rgb(" + sheetAt(1).match(/[\d.]+/g).slice(0, 3)
+          .map(function (n) { return Math.round(n * left); }).join(", ") + ")");
       }
+
+      /* What follows from the layout, whenever that changes */
+      function settle() { setHeadlines(); placeSun(); matchFrame(); }
 
       function applyTheme(mode) {
         themeMode = mode === "dark" || mode === "auto" ? mode : "light";
         var dark = themeMode === "dark" || (themeMode === "auto" && Boolean(darkQuery && darkQuery.matches));
         var btn = document.getElementById("theme-toggle");
-        var meta = document.getElementById("theme-meta");
         if (dark) document.documentElement.setAttribute("data-theme", "dark");
         else document.documentElement.removeAttribute("data-theme");
         if (btn) { btn.textContent = dark ? "낮" : "밤"; btn.setAttribute("aria-label", dark ? "밝은 화면으로" : "어두운 화면으로"); }
-        if (meta) matchFrame();
+        matchFrame();
         document.querySelectorAll("[data-theme-mode]").forEach(function (b) {
           var on = b.getAttribute("data-theme-mode") === themeMode;
           b.classList.toggle("is-active", on);
@@ -3143,10 +3134,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.getElementById("head-sections").innerHTML = defs.filter(function (d) { return d.id !== "front"; }).map(links("")).join("");
         document.getElementById("briefing-main").innerHTML = html ||
           '<div class="empty-state">실린 기사가 없습니다.</div>';
-        setHeadlines();
+        settle();
         markTab();
-        placeSun();
-        matchFrame();
 
         try {
           var url = new URL(window.location.href);
@@ -3767,7 +3756,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       if (window.ResizeObserver) {
-        new ResizeObserver(function () { requestAnimationFrame(function () { setHeadlines(); placeSun(); matchFrame(); }); }).observe(document.querySelector(".page-shell"));
+        new ResizeObserver(function () { requestAnimationFrame(settle); }).observe(document.querySelector(".page-shell"));
       }
       /* Korean web fonts arrive in pieces, and each piece changes the measure */
       if (document.fonts && document.fonts.addEventListener) {
