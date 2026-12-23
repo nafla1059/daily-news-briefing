@@ -1078,9 +1078,10 @@
     @container page (min-width: 1120px) {
       .news { grid-template-columns: 132px minmax(0, 1fr); column-gap: 36px; }
       .story-card { column-gap: 64px; }
-      .part { grid-template-columns: 132px minmax(0, 648px) minmax(0, 1fr); column-gap: 36px; }
-      .margin { grid-column: 3; grid-row: 1; padding: 0 0 0 48px; }
-      .long-end { margin-left: 168px; }
+      /* The long read stands in the middle of the page, its figures at the full measure between the paragraphs */
+      .part { grid-template-columns: minmax(0, 1fr) minmax(0, 660px) minmax(0, 1fr); column-gap: 36px; }
+      .margin { padding-top: 44px; }
+      .long-end { width: 660px; max-width: 100%; margin-left: auto; margin-right: auto; }
 
       .shelf .books {
         display: grid;
