@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#FDFCFB" id="theme-meta" />
+  <meta name="theme-color" content="#F6F4EE" id="theme-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,22 +20,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&display=swap" rel="stylesheet" />
   <style>
-    /* Every section opens alike: its name on the left edge, one rule under it across the page. News then stands on two
-       lines, headline and figure left of the fold, text right of it. A long piece stands on one: a single column in the
-       middle of the page. A field of full colour always ends in an ink line; what is read stands on a breath of it.
-       One typeface, one ink. The front page takes a colour for the weekday, 심층취재 is blue, 사설 is apricot;
-       a small red word marks 속보. Everything else is paper. */
+    /* Dyed cotton paper, one ink, one typeface, one width of text. Every section is a single sheet from its name to its end: the
+       front page has the weekday's colour, 심층취재 is blue, 사설 is pearl grey, everything else is natural white. The only light
+       is the white of the paper: in the drawings, and as the small sun on the horizon, the ink line that stays on the screen,
+       where it stands as far along as the paper has been read. A small red word marks 속보; there is no other accent.
+       News stands on two lines, headline and figure left of the fold, text right of it; a long piece stands on one,
+       a single column in the middle of the page. */
     :root {
-      --bg: #FDFCFB;
+      --raw: #FFFDF7; /* the sheet before its grain is laid over it */
+      --bg: #F6F4EE;  /* the sheet as it is seen, for whatever carries no grain */
+      --grain: url("./grain.jpg");
+      --blend: multiply; /* by day the grain lies over everything; at night, as an overlay, it ripples the dark ground and leaves the pale letters clean */
+      --sheet: var(--grain) 0 0 / 220px, var(--raw); /* with background-blend-mode: var(--blend) */
       --ink: #1D1219;
       --ink-body: #21161E;
       --ink-secondary: #4C4048;
       --ink-tertiary: #5F525A;
-      --border: #DDD6DA;
+      --border: #D9D2C8;
       --border-strong: #1D1219;
       --accent: #8C1D22;
       --deep-accent: #2B4C6E;
-      --nav-bg: #FDFCFB;
 
       /* the plates */
       --pane: #FFFDF8;
@@ -61,12 +65,13 @@
       --font-scale: 1;
       --room: 100vw;
       --gutter: 20px;
-      --edge: max(var(--gutter), calc((var(--room) - 1240px) / 2));
-      --fold: calc(var(--room) * 0.42);
-      --inner: clamp(28px, calc(var(--room) * 0.0442), 60px);
-      --left: calc(var(--fold) - var(--edge) - var(--inner));
-      --right: calc(var(--room) - var(--fold) - var(--edge) - var(--inner));
-      --column: min(calc(var(--room) - 2 * var(--edge)), 40rem); /* the one column of a long piece: 32 full letters of its text */
+      --leaf: min(calc(var(--room) - 2 * var(--gutter)), 1320px);
+      --edge: calc((var(--room) - var(--leaf)) / 2);
+      --column: min(var(--leaf), 768px); /* the one width of text. It does not follow the size of the letters: smaller ones make a longer line, not a wider margin */
+      --right: min(768px, calc(var(--leaf) * 0.582));
+      --inner: clamp(20px, calc(var(--leaf) * 0.0243), 32px);
+      --left: calc(var(--leaf) - var(--right) - 2 * var(--inner));
+      --fold: calc(var(--edge) + var(--left) + var(--inner));
       --pad: 52px;
       --name-h: calc(var(--t-name) * 1.3 + 18px);
       --top: 104px; /* where a view starts under the masthead */
@@ -76,7 +81,10 @@
     }
 
     html[data-theme="dark"] {
+      --raw: #1A1418;
       --bg: #1A1418;
+      --grain: url("./grain-night.jpg");
+      --blend: overlay;
       --ink: #F4EEEC;
       --ink-body: #EAE2E1;
       --ink-secondary: #C6BCC0;
@@ -85,7 +93,6 @@
       --border-strong: #CFC3C6;
       --accent: #EEA29B;
       --deep-accent: #A9C4DF;
-      --nav-bg: #1A1418;
       --pane: #F1DFAE;
       --shade: #140E12;
       --hatch: #8D7F85;
@@ -100,35 +107,30 @@
       :root { --w-text: 510; --w-small: 520; --w-head: 620; --w-display: 490; }
     }
 
-    /* Weekday colours never take the blue or the apricot */
-    [data-day="일"] { --day: #CDCEB8; --night: #34352A; }
-    [data-day="월"] { --day: #C3CFBF; --night: #29392C; }
-    [data-day="화"] { --day: #CDC5DA; --night: #352B44; }
-    [data-day="수"] { --day: #DFC8C1; --night: #45282D; }
-    [data-day="목"] { --day: #D4CDC5; --night: #39322D; }
-    [data-day="금"] { --day: #D9C1CD; --night: #432A38; }
-    [data-day="토"] { --day: #B7D0C6; --night: #1F3933; }
-    .deep { --day: #B5C8DA; --night: #22334A; }
-    .essays { --day: #F0C99E; --night: #432F1D; }
+    /* The dyes. By day they are written a little lighter than they look, for the grain darkens them; at night they look as written.
+       No weekday takes the blue or the pearl grey */
+    [data-day="일"] { --day: #D4D5BF; --night: #34352A; }
+    [data-day="월"] { --day: #CAD6C6; --night: #29392C; }
+    [data-day="화"] { --day: #D4CCE2; --night: #352B44; }
+    [data-day="수"] { --day: #E7CFC8; --night: #45282D; }
+    [data-day="목"] { --day: #DCD4CC; --night: #39322D; }
+    [data-day="금"] { --day: #E1C8D4; --night: #432A38; }
+    [data-day="토"] { --day: #BED7CD; --night: #1F3933; }
+    .deep { --day: #BBCFE2; --night: #22334A; }
+    .essays { --day: #DFE3E7; --night: #33373B; }
 
     [data-day],
     .deep,
-    .essays {
-      --field: var(--day);
-      --tint: color-mix(in srgb, var(--day) 24%, #FFFFFF);
-      --sun: color-mix(in srgb, var(--day) 34%, #FFFAF0);
-    }
-
-    .essays { --field: color-mix(in srgb, var(--day) 68%, #FFFFFF); --tint: color-mix(in srgb, var(--day) 27%, #FFFFFF); }
+    .essays { --field: var(--day); --sun: color-mix(in srgb, var(--day) 30%, #FFFBF2); }
 
     html[data-theme="dark"][data-day],
     html[data-theme="dark"] [data-day],
     html[data-theme="dark"] .deep,
-    html[data-theme="dark"] .essays {
-      --field: var(--night);
-      --tint: color-mix(in srgb, var(--night) 45%, #1A1418);
-      --sun: color-mix(in srgb, var(--night) 80%, #F0D8C8);
-    }
+    html[data-theme="dark"] .essays { --field: var(--night); --sun: color-mix(in srgb, var(--night) 80%, #F0D8C8); }
+
+    .cover,
+    .deep,
+    .essays { background: var(--field); }
 
     * {
       box-sizing: border-box;
@@ -194,14 +196,19 @@
       overflow-wrap: anywhere;
     }
 
-    /* Text to be read: whole words, in the full ink */
+    /* Text to be read is everywhere of one size and set like a newspaper column: both edges straight. A word may break at the
+       end of a line; figures stay with their units, and no syllable is left alone, see setColumn() */
     .story-summary,
     .body-text {
+      font-size: var(--t-read);
+      line-height: 1.86;
       color: var(--ink-body);
-      word-break: keep-all;
+      text-align: justify; /* a line that would be pulled apart keeps its natural length, see easeLines() */
+      text-justify: inter-character; /* what is left of a line is shared by all its letters, not by a few spaces */
       overflow-wrap: break-word;
-      text-wrap: pretty;
     }
+
+    html.is-copying br.ease { display: none; } /* the break is of the page, not of the text */
 
     .body-text + .body-text,
     .block-paras + .block-paras { margin-top: 1.2em; }
@@ -216,9 +223,23 @@
       text-underline-offset: 0.28em;
     }
 
+    /* The sheet. Its grain lies over everything printed on it, so that the drawings are on the paper and not above it */
     .page-shell {
       position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      background: var(--raw);
       container: page / inline-size;
+    }
+
+    .page-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: var(--grain) 0 0 / 220px;
+      mix-blend-mode: var(--blend);
+      pointer-events: none;
     }
 
     /* ---- What every section is made of ---- */
@@ -288,12 +309,9 @@
     .bm-btn[aria-pressed="true"] { color: var(--ink); }
     .bm-btn[aria-pressed="true"] svg { fill: currentColor; }
 
-    /* On coloured ground everything is printed in the one ink */
-    .on-field { background: var(--field); }
-    .on-field .small,
-    .on-field .deck,
-    .on-field .story-summary,
-    .on-field .bm-btn { color: inherit; }
+    /* On coloured paper the small print, too, has the full ink */
+    :is(.cover, .deep, .essays) :is(.small, .deck, .bm-btn, .src)::after,
+    :is(.cover, .deep, .essays) :is(.small, .deck, .bm-btn) { color: inherit; }
 
     /* ---- Figures. One form everywhere: a rule, what is measured, then label, engraved bar and value on one line, the source.
        Bars start at zero and share one scale; a share is drawn against a thin line that stands for the whole ---- */
@@ -447,7 +465,26 @@
     html:not([data-tab="today"])[data-tab] #skim-toggle,
     html:not([data-tab="today"])[data-tab] #refresh-btn { display: none; }
 
-    /* ---- Section bar: out of the way while reading down, back when the reader turns up ---- */
+    /* ---- The horizon: an ink line that stays from the first page to the last, under the section bar on a computer, over the
+       menu on a phone. The sun stands on it as far along as the paper has been read, see placeSun() ---- */
+    .sun {
+      position: fixed;
+      left: 14px;
+      bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+      z-index: 52;
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: #FFFBF2;
+      transform: translateX(calc(var(--at, 0) * (100vw - 56px))); /* it sets over the question button */
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .sun { background: var(--ink); }
+    html:not([data-tab="today"])[data-tab] .sun { display: none; }
+
+    /* ---- Section bar: on a phone out of the way while reading down, back when the reader turns up ---- */
     .section-pills {
       position: fixed;
       inset: 0 0 auto;
@@ -458,8 +495,9 @@
       padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
+      background: var(--grain) 0 0 / 220px var(--under, var(--raw)); /* the sheet it lies on, see matchFrame() */
+      background-blend-mode: var(--blend);
+      border-bottom: 1px solid var(--ink);
       font-size: 14px;
       font-weight: var(--w-small);
       line-height: 1;
@@ -549,7 +587,7 @@
     .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
 
     /* a story whose original has been opened says so; its text stays as dark as the rest */
-    .is-read .src::after {
+    :where(.is-read) .src::after {
       content: "읽음";
       font-size: var(--t-label);
       font-weight: var(--w-small);
@@ -557,16 +595,12 @@
       color: var(--ink-secondary);
     }
 
-    .on-field .is-read .src::after,
-    .is-read .on-field .src::after { color: inherit; }
-
     .news + .deep,
     .news + .essays { margin-top: 44px; }
 
     /* ---- Long pieces: one column in the middle of the page, and nothing beside it ---- */
-    .deep,
-    .essays { background: var(--tint); }
-    .opening { padding-top: var(--pad); border-bottom: 1px solid var(--ink); }
+    .opening { padding-top: var(--pad); }
+    .has-plate .opening { border-bottom: 1px solid var(--ink); } /* the ground the drawing stands on */
     .deep .section-name { margin: 0 var(--edge); }
 
     .long-head,
@@ -598,8 +632,8 @@
     .deep .plate { overflow: clip; aspect-ratio: 640 / 700; }
     .plate-caption { padding-top: 14px; }
 
-    .long-body .body-text { font-size: var(--t-read); }
     .deep .long-body { padding: 48px 0 56px; }
+    .deepdive-card:not(.has-plate) .long-body { padding-top: 0; }
     .part + .part,
     .part-rest { margin-top: 48px; }
 
@@ -638,8 +672,6 @@
 
     /* ---- 사설·오피니언 ---- */
     .essays { padding: var(--pad) var(--edge) 28px; }
-    /* the name stands on a band of the full colour, and the band ends in the rule */
-    .essays .section-name { height: calc(var(--pad) + var(--name-h)); margin: calc(-1 * var(--pad)) calc(-1 * var(--edge)) 0; padding: var(--pad) var(--edge) 0; background: var(--field); }
     .opinion-card { scroll-margin-top: 48px; }
     .essays .long-body { padding-top: 10px; }
     .essay-more { margin-top: 10px; }
@@ -813,8 +845,9 @@
       inset: auto 0 0;
       z-index: 50;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--nav-bg);
-      border-top: 1px solid var(--border);
+      background: var(--grain) 0 0 / 220px var(--under, var(--raw));
+      background-blend-mode: var(--blend);
+      border-top: 1px solid var(--ink);
       font-weight: var(--w-small);
     }
 
@@ -888,23 +921,14 @@
       * { transition: none !important; scroll-behavior: auto !important; }
     }
 
-    /* ---- Where the fold lies: in a wide window the text right of it has 32 full letters to the line, like the long pieces ---- */
-    @media (min-width: 1240px) {
-      :root { --fold: calc(var(--room) - var(--edge) - var(--inner) - 576px); }
-    }
-
     @media (min-width: 960px) {
       :root { --gutter: 32px; --top: 100px; --fab: 28px; }
-      html.ask-open { --room: calc(100vw - var(--ask-width)); --fold: calc(var(--room) * 0.42); }
+      html.ask-open { --room: calc(100vw - var(--ask-width)); }
     }
 
     @media (min-width: 1100px) {
       :root { --gutter: 52px; --fab: 44px; } /* the outer margin is wide enough for the question button */
       html.ask-open { --gutter: 32px; }
-    }
-
-    @media (min-width: 1632px) {
-      html.ask-open { --fold: calc(var(--room) - var(--edge) - var(--inner) - 576px); }
     }
 
     /* ---- A window with a menu across the top instead of along the bottom ---- */
@@ -923,7 +947,7 @@
       .folio-date { top: 31px; justify-content: flex-start; }
       .folio-date #masthead-date { order: -1; margin-right: 8px; }
       .folio-date .pager-btn { width: 32px; height: 32px; }
-      .head-sections { top: 63px; gap: 22px; }
+      .head-sections { top: 63px; left: max(calc(var(--fold) + var(--inner)), calc(var(--edge) + 284px)); gap: 22px; } /* never under the menu beside it */
       .head-sections a { padding: 7px 0; }
       .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
@@ -941,8 +965,24 @@
       .nav-tab { color: var(--ink); }
       .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
+      /* here the bar stays once the nameplate has passed */
+      .section-pills { height: 40px; overflow: visible; }
+      .pill { border: none; }
+      .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+      .sun {
+        top: 33px;
+        bottom: auto;
+        left: calc(var(--edge) - 6px);
+        z-index: 26;
+        visibility: hidden;
+        transform: translateX(calc(var(--at, 0) * var(--leaf)));
+      }
+
+      html.bar-on .sun { visibility: visible; }
+
       .section-pills::before {
-        content: attr(data-date);
+        content: "뉴스\00a0\00a0\00a0" attr(data-date);
         flex: none;
         align-self: center;
         width: calc(var(--left) + 2 * var(--inner) - 24px);
@@ -971,14 +1011,11 @@
       .folio-date .pager-btn { width: 34px; }
     }
 
-    /* ---- The front page of a phone opens like 심층취재: headline, drawing, ink line, and the text on paper ---- */
+    /* ---- The front page of a phone opens like 심층취재: headline, drawing, the ground it stands on, and the text ---- */
     @container page (max-width: 759.98px) {
       .cover:not(.is-type) { border-bottom: 0; }
       .cover:not(.is-type) .words { padding-bottom: 12px; }
-      .words-text { margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 0; border-top: 1px solid var(--ink); background: var(--bg); }
-      .words-text .story-summary { color: var(--ink-body); }
-      .words-text .small,
-      .words-text .bm-btn { color: var(--ink-secondary); }
+      .words-text { margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 36px; border-top: 1px solid var(--ink); }
     }
 
     /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
@@ -1048,7 +1085,6 @@
       .long-head .deck { font-size: var(--t-read); }
       .long-head .src { margin-top: 12px; }
       .opening .figs { padding: 0 0 64px; }
-      .long-body { line-height: 1.86; }
       .deep .long-body { padding: 64px 0 96px; }
       .part + .part,
       .part-rest { margin-top: 64px; }
@@ -1060,7 +1096,7 @@
       .essays .long-body { padding-top: 20px; }
 
       /* with a drawing the opening fills the window. The subject of every drawing starts 60 of its 640 units from the
-         left; that point stands on the line of the text, and the ground is the ink line that ends the colour */
+         left; that point stands on the line of the text */
       .has-plate .opening { display: flex; flex-direction: column; min-height: clamp(720px, 100svh - 48px, 1000px); }
       .has-plate .long-head { padding-bottom: 8px; }
       .has-plate .plate { flex: 1 0 380px; aspect-ratio: auto; }
@@ -1828,12 +1864,16 @@ html[data-theme="dark"] {
 :root { --ask-highlight: rgba(18, 18, 18, 0.1); }
 html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
+.ask-panel { background: var(--sheet); background-blend-mode: var(--blend); }
+.ask-head { background: none; }
+
 .ask-pop { border-radius: var(--radius); font-size: var(--t-ui); font-weight: 500; box-shadow: none; }
 .ask-pop:hover { transform: none; }
 .ask-pop svg { display: none; }
 .ask-pop { padding: 0 14px; }
 
 .ask-head { min-height: 47px; padding: 0 8px 0 20px; border-bottom-color: var(--border-strong); }
+@media (min-width: 960px) { .ask-head { height: 40px; min-height: 0; } } /* its line goes on where the section bar's ends */
 .ask-switcher { align-self: stretch; padding: 0; gap: 20px; border: none; border-radius: 0; background: none; }
 .ask-seg {
   height: auto;
@@ -1952,6 +1992,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 </head>
 <body>
   <nav class="section-pills" id="section-pills" aria-label="구역 바로가기"></nav>
+  <i class="sun" id="sun" aria-hidden="true"></i>
 
   <div class="page-shell">
     <header class="masthead">
@@ -2215,10 +2256,25 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
       var themeMode = "light";
 
-      /* On a phone the status bar continues the colour of the cover */
-      function tintStatusBar() {
-        var cover = activeTab === "today" && document.querySelector(".cover");
-        document.getElementById("theme-meta").setAttribute("content", getComputedStyle(cover || document.body).backgroundColor);
+      /* Whatever frames the page is of the sheet it touches: the section bar and, above it, the window's title bar or a phone's
+         status bar; the menu at the foot. Nothing of another colour stands beside what is being read. */
+      var GRAIN = 0.965; /* how much of the light the grain leaves by day; at night it takes none */
+      function sheetAt(y) {
+        var on = null;
+        if (activeTab === "today") document.querySelectorAll(".cover, .deep, .essays").forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.top <= y && r.bottom > y) on = el;
+        });
+        return on ? getComputedStyle(on).backgroundColor : "";
+      }
+
+      function matchFrame() {
+        var head = sheetAt(1), foot = sheetAt(window.innerHeight - 60);
+        document.getElementById("section-pills").style.setProperty("--under", sheetAt(42) || "var(--raw)");
+        document.querySelector(".bottom-nav").style.setProperty("--under", foot || "var(--raw)");
+        var left = document.documentElement.getAttribute("data-theme") === "dark" ? 1 : GRAIN;
+        document.getElementById("theme-meta").setAttribute("content", head ? "rgb(" + head.match(/[\d.]+/g).slice(0, 3)
+          .map(function (n) { return Math.round(n * left); }).join(", ") + ")" : getComputedStyle(document.body).backgroundColor);
       }
 
       function applyTheme(mode) {
@@ -2229,7 +2285,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (dark) document.documentElement.setAttribute("data-theme", "dark");
         else document.documentElement.removeAttribute("data-theme");
         if (btn) { btn.textContent = dark ? "낮" : "밤"; btn.setAttribute("aria-label", dark ? "밝은 화면으로" : "어두운 화면으로"); }
-        if (meta) tintStatusBar();
+        if (meta) matchFrame();
         document.querySelectorAll("[data-theme-mode]").forEach(function (b) {
           var on = b.getAttribute("data-theme-mode") === themeMode;
           b.classList.toggle("is-active", on);
@@ -2414,7 +2470,65 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return String(text || "").trim()
           .replace(/([0-9A-Za-z%])(?=[가-힣])/g, "$1\u2060")
           .replace(/([가-힣])(?=[0-9])/g, "$1\u2060")
-          .replace(/[가-힣]{2,3}[.!?”’)]*$/, function (last) { return last.split("").join("\u2060"); });
+          .replace(/([^0-9\s])·(?=[0-9A-Za-z(])/g, "$1·\u200b") /* a long chain such as 나스닥(-1.49%)·S&P500(-1.02%) may break after its dots */
+          .replace(/[가-힣]{2,3}(?=[*.!?”’)]*$)/, function (last) { return last.split("").join("\u2060"); })
+          .replace(/ (?=[가-힣][*.!?”’)]*$)/, "\u00a0");
+      }
+
+      /* Both edges of a column are straight, but no line is pulled apart for it. Where the next piece of text is too long to be divided,
+         as (redistribution) is, and every letter would have to stand a sixth of its size further from the next, the line keeps its natural
+         length: it is given a real break where it ends anyway */
+      function easeLines(again) {
+        var columns = [].filter.call(document.querySelectorAll(".story-summary, .body-text"), function (p) {
+          var key = p.clientWidth ? p.clientWidth + "," + getComputedStyle(p).fontSize : "";
+          if (!key || (!again && p.getAttribute("data-eased") === key)) return false;
+          p.setAttribute("data-eased", key);
+          return true;
+        });
+        if (!columns.length) return;
+        columns.forEach(function (p) {
+          p.querySelectorAll("br.ease").forEach(function (b) { b.remove(); });
+          p.normalize();
+          p.style.textAlign = "start";
+        });
+        var r = document.createRange(), breaks = [];
+        columns.forEach(function (p) {
+          var em = parseFloat(getComputedStyle(p).fontSize), edge = p.getBoundingClientRect().right;
+          var walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), texts = [], lines = [], n;
+          while ((n = walk.nextNode())) {
+            texts.push(n);
+            r.selectNodeContents(n);
+            [].forEach.call(r.getClientRects(), function (q) {
+              var line = lines[lines.length - 1];
+              if (!line || q.top > line.top + em * 0.9) lines.push({ top: q.top, right: q.right });
+              else line.right = Math.max(line.right, q.right);
+            });
+          }
+          lines.pop();
+          if (!lines.some(function (line) { return edge - line.right > em * 1.5; })) return; /* as in most columns */
+          var top = 0, right = 0, letters = 0;
+          texts.forEach(function (text) {
+            for (var i = 0; i < text.length; i++) {
+              r.setStart(text, i);
+              r.setEnd(text, i + 1);
+              var q = r.getBoundingClientRect();
+              if (!q.width) continue;
+              if (letters && q.top > top + em * 0.9) {
+                if ((edge - right) / Math.max(1, letters - 1) > em / 6) breaks.push([text, i]);
+                letters = 0;
+              }
+              if (!letters || q.top > top) top = q.top;
+              letters++;
+              if (text.data[i] !== " ") right = q.right;
+            }
+          });
+        });
+        breaks.reverse().forEach(function (at) {
+          var b = document.createElement("br");
+          b.className = "ease";
+          at[0].parentNode.insertBefore(b, at[0].splitText(at[1]));
+        });
+        columns.forEach(function (p) { p.style.textAlign = ""; });
       }
 
       /* "앞 절…뒤 절" is a headline and its deck; "제목: 부제" is a title and its subtitle */
@@ -2670,6 +2784,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       function setHeadlines(again) {
         document.querySelectorAll(".sense").forEach(function (el) { setLines(el, again === true); });
+        easeLines(again === true);
         fitDrawing();
       }
 
@@ -2839,7 +2954,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         var plate = front.plate, caption = plate && front.caption ? typeset(front.caption) : "";
-        return '<section class="cover on-field briefing-section' + (plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
+        return '<section class="cover briefing-section' + (plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
           /* on a phone the drawing comes between headline and text, with its caption below it; the wide page has the caption under the cover */
@@ -2895,7 +3010,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
-          '<header class="opening on-field"><h2 class="section-name">심층취재</h2>' + longHead(item, k, body, head, "display") +
+          '<header class="opening"><h2 class="section-name">심층취재</h2>' + longHead(item, k, body, head, "display") +
           (front.deep_plate ? '<div class="plate">' + front.deep_plate + "</div>" : figures) + "</header>" +
           (front.deep_plate && front.deep_caption ? '<div class="small plate-caption">' + typeset(front.deep_caption) + "</div>" : "") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest part-rest">' + html.slice(1).join("") + "</div>" : "") +
@@ -3028,9 +3143,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.getElementById("head-sections").innerHTML = defs.filter(function (d) { return d.id !== "front"; }).map(links("")).join("");
         document.getElementById("briefing-main").innerHTML = html ||
           '<div class="empty-state">실린 기사가 없습니다.</div>';
-        tintStatusBar();
         setHeadlines();
         markTab();
+        placeSun();
+        matchFrame();
 
         try {
           var url = new URL(window.location.href);
@@ -3163,8 +3279,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         window.scrollTo({ top: 0, behavior: "instant" });
       });
       document.addEventListener("copy", function (e) {
+        document.documentElement.classList.add("is-copying");
         var text = String(window.getSelection() || "");
-        if (!e.clipboardData || !/[\u2060\u200b\u00a0]/.test(text)) return;
+        document.documentElement.classList.remove("is-copying");
+        if (!e.clipboardData || !(document.querySelector("br.ease") || /[\u2060\u200b\u00a0]/.test(text))) return;
         e.clipboardData.setData("text/plain", text.replace(/[\u2060\u200b]/g, "").replace(/\u00a0/g, " "));
         e.preventDefault();
       });
@@ -3194,7 +3312,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         });
         markTab();
         document.documentElement.classList.remove("bar-on");
-        tintStatusBar();
+        matchFrame();
         if (tab === "archive") renderArchiveView();
         if (tab === "bookmarks") renderBookmarksView();
         setHeadlines();
@@ -3387,9 +3505,19 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
       }
 
+      /* The sun is as far along the horizon as the paper has been read, from the front page to the end of the last essay */
+      function placeSun() {
+        var after = document.querySelector("#briefing-main .shelf") || document.getElementById("site-footer");
+        var y = window.scrollY || 0, end = after.getBoundingClientRect().top + y - window.innerHeight;
+        document.getElementById("sun").style.setProperty("--at", end > 0 ? Math.max(0, Math.min(1, y / end)).toFixed(4) : "0");
+      }
+
+      var wide = window.matchMedia("(min-width: 960px)");
       window.addEventListener("scroll", function () {
         var y = window.scrollY || 0;
         if (activeTab === "today") {
+          placeSun();
+          matchFrame();
           if (y > 88 && (y - lastScrollY) > 8) {
             document.documentElement.classList.add("topbar-hidden");
           } else if ((lastScrollY - y) > 6 || y <= 60) {
@@ -3398,7 +3526,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           updateActiveSectionPill();
           var cover = document.getElementById("sec-front");
           if (y < 40) offerPaper();
-          document.documentElement.classList.toggle("bar-on",
+          document.documentElement.classList.toggle("bar-on", wide.matches ? y > 96 :
             !document.documentElement.classList.contains("topbar-hidden") && y > (cover ? cover.offsetHeight : 120));
         } else {
           document.documentElement.classList.remove("topbar-hidden");
@@ -3639,7 +3767,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       if (window.ResizeObserver) {
-        new ResizeObserver(function () { requestAnimationFrame(setHeadlines); }).observe(document.querySelector(".page-shell"));
+        new ResizeObserver(function () { requestAnimationFrame(function () { setHeadlines(); placeSun(); matchFrame(); }); }).observe(document.querySelector(".page-shell"));
       }
       /* Korean web fonts arrive in pieces, and each piece changes the measure */
       if (document.fonts && document.fonts.addEventListener) {
@@ -4480,7 +4608,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var box = range.commonAncestorContainer;
     box = box.nodeType === 1 ? box : box.parentElement;
     if (!box || !box.closest("#briefing-main, #bookmarks-list")) return null;
+    root.classList.add("is-copying"); /* without the breaks that only the page needs */
     var text = sel.toString().replace(/[\u2060\u200b]/g, "").replace(/\s+/g, " ").trim();
+    root.classList.remove("is-copying");
     if (!text) return null;
     return { text: text.slice(0, 3000), article: articleAt(range.startContainer), range: range };
   }

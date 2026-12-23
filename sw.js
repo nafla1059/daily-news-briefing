@@ -1,9 +1,11 @@
-const CACHE_NAME = "morning-briefing-pwa-a77af2f3";
+const CACHE_NAME = "morning-briefing-pwa-fb7d8a72";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./grain.jpg",
+  "./grain-night.jpg",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",

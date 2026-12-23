@@ -1,13 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#161830"/>
-  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#25284A" stroke-width="3"/>
-  <g stroke="#D8DAEC" stroke-width="19" stroke-linecap="round" fill="none">
-    <circle cx="256" cy="256" r="158"/>
-    <ellipse cx="256" cy="256" rx="80" ry="158"/>
-    <line x1="256" y1="98" x2="256" y2="414"/>
-    <path d="M 130 162 Q 256 190 382 162"/>
-    <path d="M 130 350 Q 256 322 382 350"/>
-  </g>
-  <rect x="60" y="192" width="392" height="128" rx="24" fill="#D8DAEC" stroke="#161830" stroke-width="12"/>
-  <text x="256" y="282" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="3" fill="#161830">NEWS</text>
+  <rect width="512" height="512" rx="112" fill="#B5C8DA"/>
+  <g transform="translate(256 256) scale(1.0) translate(-256 -256)"><path d="M108 316a148 148 0 0 1 296 0z" fill="#FFFBF2"/>
+    <g fill="none" stroke="#1D1219" stroke-linecap="round"><path d="M64 316h384" stroke-width="9"/><path d="M128 350h150M306 350h78" stroke-width="7"/><path d="M176 382h58M262 382h92" stroke-width="6"/><path d="M216 412h84" stroke-width="5"/></g></g>
 </svg>
