@@ -1743,6 +1743,61 @@ html[data-tab="settings"] .ask-fab { display: none; }
 .ask-icon-btn[hidden] { display: none; }
 .ask-icon-btn svg { width: 16px; height: 16px; }
 
+/* ---- Gemini Model Selector Bar ---- */
+.ask-model-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px 8px 18px;
+  border-bottom: 1px solid var(--ask-hairline);
+  background: var(--ask-surface);
+}
+.ask-model-bar[hidden] { display: none; }
+.ask-model-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ask-model-select,
+.setting-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 30px;
+  max-width: 196px;
+  padding: 0 28px 0 11px;
+  border: 1px solid var(--ask-hairline-strong);
+  border-radius: 999px;
+  background-color: var(--ask-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6760' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  color: var(--ink);
+  font: 600 0.78rem/1 var(--sans);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.ask-model-select:hover,
+.setting-select:hover { border-color: var(--ink); }
+.ask-model-select:focus,
+.setting-select:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ask-hover);
+}
+.setting-select {
+  height: 34px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+html[data-theme="dark"] .ask-model-select,
+html[data-theme="dark"] .setting-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B8B2A7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
 /* ---- Conversation Log ---- */
 .ask-log {
   flex: 1 1 auto;
@@ -2210,6 +2265,9 @@ html[data-tab="settings"] .ask-fab { display: none; }
     padding-top: 10px;
     border-radius: 18px 18px 0 0;
   }
+  .ask-model-bar { padding: 8px 16px; }
+  .ask-model-select { height: 34px; font-size: 16px; max-width: 210px; }
+  .setting-select { height: 38px; font-size: 16px; }
   .ask-log { padding: 14px 18px 18px; }
   .ask-empty { margin: 0; padding: 0; gap: 10px; }
   .ask-empty-badge, .ask-empty-title, .ask-empty-desc { display: none; }
@@ -3828,7 +3886,26 @@ html[data-tab="settings"] .ask-fab { display: none; }
   var MAC_KEY = "briefing_mac_host_v1";
   var KEY_PAGE = "https://aistudio.google.com/apikey";
   var GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models/";
+  var MODEL_KEY = "briefing_gemini_model_v1";
+  var MAC_GEMINI_MODELS = [
+    { id: "gemini-helium-medium", label: "Helium (Medium)" },
+    { id: "gemini-helium-high", label: "Helium (High)" },
+    { id: "gemini-helium-low", label: "Helium (Low)" },
+    { id: "gemini-4-neon-high", label: "Neon (High)" },
+    { id: "gemini-4-neon-medium", label: "Neon (Medium)" },
+    { id: "gemini-4-carbon-medium", label: "Carbon (Medium)" },
+    { id: "gemini-4-hydrogen-medium", label: "Hydrogen (Medium)" },
+    { id: "gemini-3.8-flash-medium", label: "3.8 Flash (Medium)" }
+  ];
   /* 앞의 모델이 무료 한도에 닿거나 없어지면 다음 모델로 묻는다 */
+  var API_GEMINI_MODELS = [
+    { id: "gemini-helium:MEDIUM", apiModel: "gemini-helium", thinking: "MEDIUM", label: "Helium (Medium)" },
+    { id: "gemini-helium:HIGH", apiModel: "gemini-helium", thinking: "HIGH", label: "Helium (High)" },
+    { id: "gemini-helium:LOW", apiModel: "gemini-helium", thinking: "LOW", label: "Helium (Low)" },
+    { id: "gemini-4-hydrogen:MEDIUM", apiModel: "gemini-4-hydrogen", thinking: "MEDIUM", label: "Hydrogen (Medium)" },
+    { id: "gemini-3.5-flash-lite:LOW", apiModel: "gemini-3.5-flash-lite", thinking: "LOW", label: "3.5 Flash Lite" }
+  ];
+  var GEMINI_OPTIONS = ON_MAC ? MAC_GEMINI_MODELS : API_GEMINI_MODELS;
   var GEMINI_MODELS = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
   var ANSWER_TIMEOUT = 60000;
   var REACH_TIMEOUT = 7000; /* the Mac answers at once when it can be reached */
@@ -3855,6 +3932,24 @@ html[data-tab="settings"] .ask-fab { display: none; }
     if (savedEngine === "claude" || savedEngine === "gemini") engine = savedEngine;
   } catch (e) {}
   if (!ON_MAC) engine = "gemini";
+
+  function findGeminiOption(id) {
+    for (var i = 0; i < GEMINI_OPTIONS.length; i++) {
+      if (GEMINI_OPTIONS[i].id === id) return GEMINI_OPTIONS[i];
+    }
+    return GEMINI_OPTIONS[0];
+  }
+
+  var geminiModel = GEMINI_OPTIONS[0].id;
+  try {
+    var savedModel = localStorage.getItem(MODEL_KEY);
+    if (savedModel) geminiModel = findGeminiOption(savedModel).id;
+  } catch (e) {}
+
+  function engineLabel(eng, modelId) {
+    if (eng === "gemini") return "Gemini · " + findGeminiOption(modelId || geminiModel).label;
+    return (ENGINES[eng] || ENGINES.claude).label;
+  }
 
   var picked = { text: "", article: null };
   var onScreen = null; /* the story in view when no words are chosen */
@@ -3966,6 +4061,24 @@ html[data-tab="settings"] .ask-fab { display: none; }
   else head.appendChild(el("p", "ask-title", "기사에 물어보기"));
   head.appendChild(headActions);
 
+  /* Compact Gemini model selector bar directly under the header */
+  var modelBar = el("div", "ask-model-bar");
+  var modelLabel = el("label", "ask-model-label", "Gemini 모델");
+  modelLabel.htmlFor = "ask-gemini-model";
+  var modelSelect = el("select", "ask-model-select");
+  modelSelect.id = "ask-gemini-model";
+  modelSelect.name = "gemini-model";
+  modelSelect.setAttribute("aria-label", "Gemini 모델 선택");
+  GEMINI_OPTIONS.forEach(function (opt) {
+    var o = el("option", "", opt.label);
+    o.value = opt.id;
+    modelSelect.appendChild(o);
+  });
+  modelSelect.addEventListener("change", function () { setGeminiModel(modelSelect.value); });
+  modelBar.appendChild(modelLabel);
+  modelBar.appendChild(modelSelect);
+  var settingModelSelect = null;
+
   /* Conversation Log & Empty State */
   var log = el("div", "ask-log");
   log.setAttribute("aria-live", "polite");
@@ -4050,6 +4163,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
     if (empty.parentNode) empty.remove();
     log.appendChild(setup);
     form.hidden = true;
+    syncModelBar();
     keyNote.textContent = note || "";
     keyNote.hidden = !note;
     log.scrollTop = log.scrollHeight;
@@ -4058,6 +4172,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
   function hideSetup() {
     setup.remove();
     form.hidden = false;
+    syncModelBar();
     if (!log.childNodes.length) log.appendChild(empty);
   }
 
@@ -4128,14 +4243,44 @@ html[data-tab="settings"] .ask-fab { display: none; }
     });
     return line;
   }
-  function showLinks() { linkRows.forEach(function (fn) { fn(); }); }
+  function modelRow() {
+    var line = el("div", "setting-row");
+    var text = el("div");
+    text.appendChild(el("div", "setting-label", "질문: Gemini 모델"));
+    text.appendChild(el("div", "setting-desc", ON_MAC ? "맥에서 Gemini로 물을 때 쓸 모델" : "Gemini API 키로 물을 때 우선 사용할 모델"));
+    var sel = el("select", "setting-select");
+    sel.id = "setting-gemini-model";
+    sel.name = "setting-gemini-model";
+    sel.setAttribute("aria-label", "Gemini 모델 선택");
+    GEMINI_OPTIONS.forEach(function (opt) {
+      var o = el("option", "", opt.label);
+      o.value = opt.id;
+      sel.appendChild(o);
+    });
+    sel.value = geminiModel;
+    sel.addEventListener("change", function () { setGeminiModel(sel.value); });
+    settingModelSelect = sel;
+    line.appendChild(text);
+    line.appendChild(sel);
+    return line;
+  }
+
+  function showLinks() {
+    linkRows.forEach(function (fn) { fn(); });
+    syncModelBar();
+  }
+  var settingsCards = document.querySelectorAll("#view-settings .setting-card");
   if (!ON_MAC) {
     var linkCard = el("div", "setting-card");
     linkCard.appendChild(linkRow("질문: 맥의 Claude", MAC_KEY, "연결됨. 맥이 켜져 있으면 먼저 답합니다", "맥이 켜져 있을 때 Claude가 답합니다"));
     linkCard.appendChild(linkRow("질문: Gemini", KEY_KEY, "연결됨. 맥에 닿지 않으면 대신 답합니다", "무료 키를 넣으면 맥이 꺼져 있어도 답합니다"));
-    var cards = document.querySelectorAll("#view-settings .setting-card");
-    if (cards.length) cards[cards.length - 1].before(linkCard);
+    linkCard.appendChild(modelRow());
+    if (settingsCards.length) settingsCards[settingsCards.length - 1].before(linkCard);
     showLinks();
+  } else if (settingsCards.length) {
+    var macModelCard = el("div", "setting-card");
+    macModelCard.appendChild(modelRow());
+    settingsCards[settingsCards.length - 1].before(macModelCard);
   }
 
   /* Bottom Dock & Floating Composer */
@@ -4191,9 +4336,24 @@ html[data-tab="settings"] .ask-fab { display: none; }
   form.appendChild(composer);
 
   panel.appendChild(head);
+  panel.appendChild(modelBar);
   panel.appendChild(log);
   panel.appendChild(form);
   document.body.appendChild(panel);
+
+  function syncModelBar() {
+    var visible = ON_MAC ? engine === "gemini" : (!setup.parentNode && !!getKey());
+    modelBar.hidden = !visible;
+    modelSelect.value = geminiModel;
+    if (settingModelSelect) settingModelSelect.value = geminiModel;
+    emptyBadgeText.textContent = engineLabel(engine, geminiModel);
+  }
+
+  function setGeminiModel(next) {
+    geminiModel = findGeminiOption(next).id;
+    try { localStorage.setItem(MODEL_KEY, geminiModel); } catch (e) {}
+    syncModelBar();
+  }
 
   function setEngine(next) {
     if (!ENGINES[next]) return;
@@ -4203,8 +4363,8 @@ html[data-tab="settings"] .ask-fab { display: none; }
       segBtns[k].classList.toggle("is-active", active);
       segBtns[k].setAttribute("aria-selected", active ? "true" : "false");
     });
-    emptyBadgeText.textContent = ENGINES[engine].label;
     try { if (ON_MAC) localStorage.setItem(ENGINE_KEY, engine); } catch (e) {}
+    syncModelBar();
   }
   setEngine(engine);
 
@@ -4619,6 +4779,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
     var turn = {
       q: question,
       engine: usedEngine,
+      model: geminiModel,
       selection: picked.text,
       /* a follow-up without a new selection stays with the same story */
       article: followUp || pageContext(),
@@ -4638,7 +4799,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
     var metaBar = el("div", "ask-meta");
     metaBar.setAttribute("data-engine", usedEngine);
     metaBar.appendChild(el("span", "ask-meta-dot"));
-    metaBar.appendChild(el("span", "", ENGINES[usedEngine].label));
+    metaBar.appendChild(el("span", "", engineLabel(usedEngine, turn.model)));
     node.appendChild(metaBar);
 
     var box = el("div", "ask-a");
@@ -4736,14 +4897,23 @@ html[data-tab="settings"] .ask-fab { display: none; }
   function askGemini(data, ctl, take) {
     var timedOut = false;
     var timer = setTimeout(function () { timedOut = true; ctl.abort(); }, ANSWER_TIMEOUT);
-    var body = JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: buildPrompt(data) }] }],
-      generationConfig: { thinkingConfig: { thinkingLevel: "LOW" }, maxOutputTokens: 8192 }
+    var chosen = findGeminiOption(data.model);
+    var queue = [{ apiModel: chosen.apiModel || GEMINI_MODELS[0], thinking: chosen.thinking || "MEDIUM" }];
+    GEMINI_MODELS.forEach(function (m) {
+      if (!queue.some(function (q) { return q.apiModel === m; })) {
+        queue.push({ apiModel: m, thinking: m === "gemini-3.5-flash-lite" ? "LOW" : "MEDIUM" });
+      }
     });
+    var promptText = buildPrompt(data);
 
     function tryModel(i) {
-      return fetch(GEMINI_API + GEMINI_MODELS[i] + ":streamGenerateContent?alt=sse", {
+      var item = queue[i];
+      var body = JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text: promptText }] }],
+        generationConfig: { thinkingConfig: { thinkingLevel: item.thinking }, maxOutputTokens: 8192 }
+      });
+      return fetch(GEMINI_API + item.apiModel + ":streamGenerateContent?alt=sse", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": getKey() },
         signal: ctl.signal,
@@ -4753,7 +4923,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
         if (res.ok) return readAnswer(res);
         return res.text().catch(function () { return ""; }).then(function (text) {
           if (res.status === 401 || res.status === 403 || /API_KEY_INVALID/.test(text)) return take({ error: "key" });
-          if (i + 1 < GEMINI_MODELS.length) return tryModel(i + 1);
+          if (i + 1 < queue.length) return tryModel(i + 1);
           take({ error: res.status === 429 ? "limit" : "failed" });
         });
       });
@@ -4816,6 +4986,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
 
     var data = {
       engine: turn.engine,
+      model: turn.model,
       question: turn.q,
       selection: turn.selection,
       article: turn.article && {
@@ -4830,7 +5001,7 @@ html[data-tab="settings"] .ask-fab { display: none; }
     function relabel(eng, why) {
       turn.engine = eng;
       metaBar.setAttribute("data-engine", eng);
-      metaBar.lastChild.textContent = ENGINES[eng].label + (why ? " · " + why : "");
+      metaBar.lastChild.textContent = engineLabel(eng, turn.model) + (why ? " · " + why : "");
     }
 
     (ON_MAC ? askMac(data, ctl.signal, take) : askPhone(turn, data, ctl, take, relabel))
