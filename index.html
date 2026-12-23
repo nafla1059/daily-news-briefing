@@ -415,7 +415,7 @@
       white-space: nowrap;
     }
 
-    .columns.is-many b { font-size: clamp(0.8125rem, 1.35cqi, 1.375rem); }
+    .columns.is-many b { font-size: clamp(11.5px, 1.35cqi, 22px); }
 
     .columns i {
       position: relative;
@@ -614,7 +614,7 @@
     .margin { padding-top: 30px; }
     .amounts { border-top: 1px solid var(--ink); }
     .amounts + .amounts { margin-top: 36px; }
-    .amounts figcaption { padding: 12px 0 14px; font-size: var(--t-label); line-height: 1.55; word-break: keep-all; }
+    .amounts figcaption { overflow-wrap: anywhere; padding: 12px 0 14px; font-size: var(--t-label); line-height: 1.55; word-break: keep-all; }
 
     .amounts p {
       display: flex;
@@ -622,12 +622,13 @@
       align-items: baseline;
       gap: 14px;
       margin-top: 12px;
+      overflow-wrap: anywhere;
       font-size: var(--t-label);
       line-height: 1.5;
       word-break: keep-all;
     }
 
-    .amounts p span:last-child { font-size: 1.3125rem; white-space: nowrap; }
+    .amounts p span:last-child { flex: none; font-size: 1.3125rem; white-space: nowrap; }
 
     .amounts i {
       position: relative;
@@ -962,6 +963,18 @@
       #view-archive,
       #view-bookmarks,
       #view-settings { padding-top: 132px; }
+    }
+
+    /* ---- Small and folding phones: the two menus share the row without touching ---- */
+    @container page (max-width: 372px) {
+      .head-sections { gap: 9px; }
+      .tools { gap: 0; margin-right: -4px; }
+      .tools button { min-width: 0; padding: 0 5px; }
+      .folio-date .pager-btn { width: 28px; }
+    }
+
+    @container page (max-width: 339px) {
+      #refresh-btn { display: none; }
     }
 
     /* ---- Two columns wherever the page itself is wide enough, also beside the question panel ---- */
