@@ -310,72 +310,91 @@
     .bm-btn[aria-pressed="true"] { color: var(--ink); }
     .bm-btn[aria-pressed="true"] svg { fill: currentColor; }
 
-    /* ---- Figures. One form everywhere: a rule, what is measured, then label, engraved bar and value on one line, the source.
-       Bars start at zero and share one scale; a share is drawn against a thin line that stands for the whole ---- */
+    /* ---- Figures (renderFigure). Only the title is large. Every name and every number is one size, and a
+       number stands on its mark: at the end of a bar, on a column, over a point. The one the title speaks of is solid ink and
+       bold, what it is compared with is a tint, a forecast an empty outline. Nothing else is drawn ---- */
     .fig {
-      --engraved: color-mix(in srgb, var(--ink) 78%, transparent);
-      container-type: inline-size;
+      --f-title: 1.25rem;
+      --f-word: 0.9375rem;   /* names, numbers, and what is measured */
+      --f-from: 0.8125rem;
+      --w-main: 650;
+      --g-draw: 20px;        /* title to drawing */
+      --g-from: 18px;        /* drawing to source */
+      --bar-high: 26px;
+      --tint: color-mix(in srgb, var(--ink) 14%, transparent);
+      --by-day: #5A5057; --on-blue: #463D43; --by-night: #C6BEB9;   /* the one the title speaks of: soft black, or the colour its story asks for */
+      --lead: var(--by-day);
+      --ground: var(--raw);
+      max-width: 430px;
+      padding-top: 18px;
       border-top: 1px solid var(--ink);
-      font-size: var(--t-ui);
-      line-height: 1.5;
       word-break: keep-all;
       overflow-wrap: anywhere;
-    }
-
-    .fig figcaption { padding: 11px 0 9px; font-weight: var(--w-head); }
-
-    .fig-rows {
-      display: grid;
-      grid-template-columns: fit-content(46%) minmax(0, 1fr) auto;
-      column-gap: 18px;
-    }
-
-    .fig-row {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-      align-items: center;
-      padding: 2px 0;
-    }
-
-    .fig-row > * { grid-row: 1; }
-
-    .fig-row b {
-      grid-column: 3;
-      font-weight: inherit;
-      font-size: 1.1875rem;
+      color: var(--ink);
+      font-size: var(--f-word);
+      font-weight: var(--w-small);
       line-height: 1.4;
-      text-align: right;
-      white-space: nowrap;
     }
+    .deep .fig { --ground: var(--field); --lead: var(--on-blue); }
+    html[data-theme="dark"] .fig { --lead: var(--by-night); }
+    /* one lightness for all by day, one on blue paper, one at night, and little saturation, so that none is louder than another */
+    .fig[data-hue="blue"] { --by-day: #5C7D99; --on-blue: #3C5A74; --by-night: #8CAAC5; }
+    .fig[data-hue="teal"] { --by-day: #518288; --on-blue: #315F64; --by-night: #83AFB4; }
+    .fig[data-hue="green"] { --by-day: #5F836B; --on-blue: #3F5F4A; --by-night: #8FAF99; }
+    .fig[data-hue="ochre"] { --by-day: #917348; --on-blue: #6C5129; --by-night: #BDA17B; }
+    .fig[data-hue="brick"] { --by-day: #9D6A5B; --on-blue: #77493B; --by-night: #C9998A; }
+    .fig[data-hue="plum"] { --by-day: #986A79; --on-blue: #724956; --by-night: #C498A6; }
+    .fig[data-hue="violet"] { --by-day: #7D7297; --on-blue: #5A5072; --by-night: #AAA0C3; }
+    .fig figcaption { font-size: var(--f-title); font-weight: var(--w-head); line-height: 1.35; letter-spacing: -0.025em; }
+    .fig .what { margin-top: 3px; color: var(--ink-small); font-size: var(--f-word); font-weight: var(--w-small); line-height: 1.4; letter-spacing: 0; }
+    .fig .from { margin-top: var(--g-from); font-size: var(--f-from); color: var(--ink-small); }
+    .fig .draw { margin-top: var(--g-draw); }
+    .fig b { font-weight: inherit; white-space: nowrap; }
+    .fig .mark { display: block; box-sizing: border-box; background: var(--tint); }
+    .fig .mark.main { background: var(--lead); }
+    .fig .mark.to-come { background: none; border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); }
 
-    .fig-row i { position: relative; display: block; grid-column: 2; height: 9px; }
-
-    .fig-row i.of-whole::before {
-      content: "";
+    .fig .rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+    .fig .bar-row { display: contents; }
+    .fig .bar { position: relative; display: flex; align-items: center; height: var(--bar-high); }
+    .fig .bar .mark { position: relative; z-index: 1; flex: none; min-width: 2px; height: 100%; }
+    .fig .bar b { margin-left: 8px; }
+    .fig .bar em { /* the goal: one dotted line behind the bars, in the colour of the paper where it crosses solid ink */
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      margin-left: -1px;
+      background: radial-gradient(circle, var(--ink) 0.8px, transparent 1.1px) 0 0 / 2px 5px repeat-y;
     }
+    .fig .bar em.over { z-index: 2; top: 1px; bottom: 0; background-image: radial-gradient(circle, var(--ground) 0.8px, transparent 1.1px); }
+    .fig .goal-name { grid-column: 2; width: max-content; margin-top: -2px; transform: translateX(-50%); }
+    .fig .goal-name.end { transform: translateX(-100%); }
+    .fig .goal-name.start { transform: none; }
+    .fig .rows.tall { display: block; }
+    .fig .rows.tall .bar-row { display: block; }
+    .fig .rows.tall .bar-row + .bar-row { margin-top: 12px; }
+    .fig .rows.tall .bar { margin-top: 5px; }
+    .fig .rows.tall .goal-name { margin-top: 7px; }
 
-    .fig-row i span {
-      position: relative;
-      display: block;
-      height: 100%;
-      border: 1px solid var(--engraved);
-    }
+    .fig .columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 6px; align-items: end; }
+    .fig .columns .mark { margin-top: 5px; }
+    .fig .columns .mark.to-come { border-bottom: 0; }
+    .fig .columns.names { align-items: start; padding-top: 7px; border-top: 1px solid var(--ink); }
 
-    .fig-row i svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    .fig .small { display: block; padding-top: 8px; }
+    .fig .parts { display: flex; gap: 2px; }
+    .fig .parts > div { min-width: 0; white-space: nowrap; }
+    .fig .parts .mark { height: 52px; margin-bottom: 7px; }
+    .fig .majority { width: max-content; margin: 0 auto 6px; }
+    .fig .majority::after { content: ""; display: block; width: 1px; height: 7px; margin: 3px auto 0; background: var(--ink); }
 
-    @container (max-width: 400px) {
-      .fig-rows { grid-template-columns: minmax(0, 1fr) auto; }
-      .fig-row { align-items: baseline; padding: 4px 0 8px; }
-      .fig-row b { grid-column: 2; }
-      .fig-row i { grid-row: 2; grid-column: 1 / -1; margin-top: 2px; }
-    }
+    .fig .pic { display: block; width: 100%; height: auto; overflow: visible; }
+    .fig .pic text { fill: var(--ink-small); font-size: 15px; font-weight: var(--w-small); }
+
+    /* the one the title speaks of: its name and number are bold and dark, the others step back */
+    .fig .rows, .fig .columns, .fig .parts { color: var(--ink-small); }
+    .fig .name.main, .fig b.main { color: var(--ink); font-weight: var(--w-main); }
+    .fig .pic text.main { fill: var(--ink); font-weight: var(--w-main); }
 
     /* ---- Masthead: it lies on the cover, and keeps its size whatever the reading size ---- */
     .masthead {
@@ -581,7 +600,7 @@
     .story-card { --rule: var(--border); }
     .story-more { margin-top: 8px; }
     .story-card .orig-title { margin-top: 8px; } /* only a scrap carries it here */
-    .story-card .fig { margin-top: 24px; border-top-color: var(--border); }
+    .story-card .fig { margin-top: 34px; border-top-color: var(--border); }
 
     /* a story whose original has been opened says so; its text stays as dark as the rest */
     .is-read .src::after {
@@ -643,7 +662,7 @@
     }
 
     .part .figs { margin: 48px 0; }
-    .figs .fig + .fig { margin-top: 32px; }
+    .figs .fig + .fig { margin-top: 56px; }
 
     .read-link,
     .skim-expand-btn,
@@ -1137,11 +1156,12 @@
       .has-plate .plate { flex: 1 0 380px; aspect-ratio: auto; }
       .has-plate .plate > svg { left: calc((100% - var(--column)) / 2); width: auto; height: 100%; transform: translateX(-9.375%); }
 
-      /* two figures share their columns, so that the whole is the same whole */
-      .figs { display: grid; font-size: 1rem; grid-template-columns: fit-content(46%) minmax(0, 1fr) auto; column-gap: 18px; }
-      .figs .fig { display: grid; font-size: inherit; grid-column: 1 / -1; grid-template-columns: subgrid; container-type: normal; }
-      .figs .fig > * { grid-column: 1 / -1; }
-      .figs .fig-rows { grid-template-columns: subgrid; }
+      /* a drawing of today spans the text: what it says on the left, the drawing on the right */
+      .fig .pic text { font-size: 12.4px; } /* the sheet is drawn larger here; its words are not */
+      .figs .fig { display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto 1fr; column-gap: 40px; }
+      .figs .fig > figcaption { grid-column: 1; }
+      .figs .fig > .from { grid-column: 1; align-self: end; }
+      .figs .fig > .draw { grid-column: 2; grid-row: 1 / span 2; margin-top: 4px; }
 
       .shelf { padding-bottom: 56px; }
       .site-footer { display: flex; gap: 0.4em; padding: 26px 0 40px; }
@@ -2061,7 +2081,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       <footer class="site-footer" id="site-footer">
         <span>끝</span>
-        <span>일요일을 뺀 매일 07:30 발행, 최근 14호 보관</span>
+        <span>일요일을 뺀 매일 07:00 발행, 최근 14호 보관</span>
       </footer>
     </section>
 
@@ -2614,7 +2634,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* words, and units of a figure, that belong to what comes before them */
       var TAIL = "(?:[은는이가을를에의도로와과서]|에서|에게|까지|부터|으로)?";
       var LEANS_BACK = new RegExp("^(?:(?:" + (
-        "등|및|외|간|중|대|만에|만의|새|이상|이하|미만|이내|이후|이전|전|후|뒤|속|내|때|땐|째|규모|상당|당시|대신|대비|직전|직후|앞두고|넘게|가량|연속|위해|위한|따라|통해|대해|대한|없이|달하는|이르는|어린|아니라|아닌"
+        "등|및|외|간|중|시|대|만에|만의|새|이상|이하|미만|이내|이후|이전|전|후|뒤|속|내|때|땐|째|규모|상당|당시|대신|대비|직전|직후|앞두고|넘게|가량|연속|위해|위한|따라|통해|대해|대한|없이|달하는|이르는|어린|아니라|아닌"
       ) + "|" +
         "원|달러|유로|엔|위안|파운드|명|개|건|곳|년|개월|달|시간|척|기|발|석|배|톤|가구|차례|번째|주|쪽|종|편|호|살|세" + ")" + TAIL + ")$");
       /* posts and the like that follow a name */
@@ -2678,7 +2698,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         else if (b === "만") cost = /(?:년|월|일|주|시간)$/.test(a) ? 1.2 : 0.4;
         else if (LEANS_BACK.test(b) || /^(?:것|뿐)[가-힣]{0,4}$/.test(b)) cost = 1.2;
         else if (a === "등") cost = /^\d/.test(b) ? 0.8 : 0.3;
-        else if (/^(?:만에|중|후|뒤|때|땐|속|이후|이전|직후|직전|아니라)$/.test(a)) cost = 0.12;
+        else if (/^(?:만에|중|시|후|뒤|때|땐|속|이후|이전|직후|직전|아니라)$/.test(a)) cost = 0.12;
         else if (LEANS_FORWARD.test(a)) cost = 1.1;
         else if (/^최[대소초고저악]$/.test(a)) cost = 0.6;
         else if (/[A-Za-z]$/.test(a) && /^(?:of|with|to|for|in|on|at|by|from|and|or|that|as|than|when|if|but)$/i.test(b)) cost = 0.15;
@@ -2882,14 +2902,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .map(function (p) { return '<p class="story-summary">' + formatInlineBold(setColumn(p)) + "</p>"; }).join("");
       }
 
-      function renderBlockParagraphs(text, cls) {
+      /* after: drawings by the number of the paragraph they follow */
+      function renderBlockParagraphs(text, cls, after) {
         var paras = splitIntoParagraphs(text);
         if (!paras.length) return "";
         return (
           '<div class="block-paras">' +
           paras
-            .map(function (p) {
-              return '<p class="' + cls + '">' + formatInlineBold(setColumn(p)) + "</p>";
+            .map(function (p, i) {
+              return '<p class="' + cls + '">' + formatInlineBold(setColumn(p)) + "</p>" + ((after && after[i]) || "");
             })
             .join("") +
           "</div>"
@@ -2930,31 +2951,169 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         };
       }
 
-      /* ---- Figures: drawn only from numbers written in the note ---- */
-      var fluteCount = 0;
-      function flutes() {
-        var id = "flute" + (fluteCount += 1);
-        return '<svg aria-hidden="true"><defs><pattern id="' + id + '" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M2 0v10" stroke="var(--engraved)"/></pattern></defs>' +
-          '<rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>';
+      /* ---- Figures: drawn only from numbers written in the note, in four forms: bars, columns, the parts of a whole, a line.
+         A name or a number that finds no room turns the drawing into bars, which always have room. Sizes are reckoned on a sheet of 350 units, the width of a phone's column ---- */
+      var WORD = 15, SHEET = 350;
+      function r1(v) { return Math.round(v * 10) / 10; }
+      function valueOf(it) { return it.value; }
+      function most(list) { return Math.max.apply(null, list); }
+      function least(list) { return Math.min.apply(null, list); }
+      function spoken(fig) {
+        return fig.title + ". " + fig.items.concat(fig.goal || []).map(function (it) { return it.label + " " + it.text; }).join(", ");
+      }
+      /* how wide a word is set */
+      function wordWidth(text) {
+        return WORD * 1.04 * String(text).split("").reduce(function (a, c) { return a + (/[0-9~+−]/.test(c) ? 0.57 : /[.,·:]/.test(c) ? 0.29 : /\s/.test(c) ? 0.26 : /[A-Za-z%]/.test(c) ? 0.68 : 0.96); }, 0);
+      }
+      function markClass(it) { return "mark" + (it.main ? " main" : it.forecast ? " to-come" : ""); }
+      function numberOf(it, style) { return "<b" + (it.main ? ' class="main"' : "") + (style || "") + ">" + esc(it.text) + "</b>"; }
+      function nameOf(it, more) { return '<span class="name' + (it.main ? " main" : "") + '">' + typeset(it.label) + (more || "") + "</span>"; }
+
+      /* bars: name, bar, number. A long name stands over its bar. A number never stands on the goal's line, but behind it */
+      function rowsOf(fig) {
+        var items = fig.items.filter(function (it) { return it.label; }), goal = fig.goal, all = items.concat(goal || []).map(valueOf);
+        var below = all.every(function (v) { return v <= 0; }) && least(all) < 0;
+        if (goal && !below && least(all) < 0) { items = items.concat(goal); goal = null; } /* values on both sides of zero: the goal is one more bar */
+        var size = below ? function (v) { return Math.abs(v); } : function (v) { return v; };
+        var low = below ? 0 : Math.min(0, least(all)), span = (below ? -least(all) : Math.max(0, most(all)) - low) || 1;
+        var room = Math.ceil(most(items.map(function (it) { return wordWidth(it.text); }))) + 10, name = most(items.map(function (it) { return wordWidth(it.label); }));
+        var tall = name > 112 || (goal && wordWidth(goal.label + " " + goal.text) > 190), track = SHEET - 30 - room - (tall ? 0 : name + 14);
+        var at = function (part) { return "calc((100% - " + room + "px) * " + part.toFixed(4) + ")"; }, g = goal ? size(goal.value) / span : 0;
+        var html = items.map(function (it) {
+          var v = size(it.value), from = (Math.min(v, 0) - low) / span, part = Math.abs(v) / span, end = from + part, shift = "";
+          if (goal && g >= end - 0.004 && (g - end) * track < wordWidth(it.text) + 14) shift = ' style="margin-left:calc((100% - ' + room + "px) * " + Math.max(0, g - end).toFixed(4) + ' + 8px)"';
+          return '<div class="bar-row">' + nameOf(it) + '<div class="bar">' + (goal ? '<em style="left:' + at(g) + '"></em>' + (it.main && end > g ? '<em class="over" style="left:' + at(g) + '"></em>' : "") : "") +
+            '<i class="' + markClass(it) + '" style="width:' + at(part) + (from ? ";margin-left:" + at(from) : "") + '"></i>' + numberOf(it, shift) + "</div></div>";
+        }).join("");
+        if (goal) {
+          var words = goal.label + (/\d/.test(goal.label) && !goal.value ? "" : " " + goal.text), half = wordWidth(words) / 2, side = g * track < half ? " start" : g * track + half > track + room ? " end" : "";
+          html += '<div class="goal-name' + side + '" style="margin-left:' + at(g) + '">' + typeset(words) + "</div>";
+        }
+        return '<div class="rows' + (tall ? " tall" : "") + '">' + html + "</div>";
       }
 
-      function figureTitle(fig) {
-        var allPercent = fig.items.every(function (it) { return /%$/.test(it.text); });
-        return allPercent ? String(fig.title).replace(/\s*\(([^()]*,\s*)?%\)\s*$/, function (m, more) { return more ? " (" + more.replace(/,\s*$/, "") + ")" : ""; }) : fig.title;
+      /* columns: three or four years that differ in height */
+      function columnsOf(fig) {
+        var items = fig.items, n = items.length, values = items.map(valueOf), top = most(values);
+        if (n < 3 || n > 4 || fig.goal || least(values) < 0 || least(values) > top * 0.85 || !items.every(function (it) { return /^(?:19|20)\d\d/.test(it.label) && wordWidth(it.text) < SHEET / n - 12; })) return rowsOf(fig);
+        return '<div class="columns">' + items.map(function (it) { return "<div>" + numberOf(it) + '<i class="' + markClass(it) + '" style="height:' + r1(Math.max(it.value ? 2 : 0, it.value / top * 132)) + 'px"></i></div>'; }).join("") +
+          '</div><div class="columns names">' + items.map(function (it) { return nameOf(it); }).join("") + "</div>";
       }
 
-      /* One form for every number in the paper: what is measured, then label, engraved bar and value, then the source.
-         Bars start at zero. Shares are measured against 100, seats against the whole house. */
-      function renderFigure(fig) {
+      /* the parts of one whole in one bar; seats keep their order and carry the mark of the majority */
+      function partsOf(fig) {
+        var house = fig.draw === "house", items = fig.items, sum = items.reduce(function (a, it) { return a + it.value; }, 0) || 1, need = Math.floor(sum / 2) + 1;
+        if (!house) items = items.filter(function (it) { return it.main; }).concat(items.filter(function (it) { return !it.main; }));
+        if (!items.every(function (it) { return it.value > 0 && (!it.label || wordWidth(it.label + " " + it.text) + 6 < it.value / sum * (SHEET - 40)); }))
+          return rowsOf(house ? Object.assign({}, fig, { goal: { label: "과반", text: String(need), value: need } }) : fig);
+        return (house ? '<div class="majority">과반 ' + need + "</div>" : "") + '<div class="parts">' + items.map(function (it) {
+          return '<div style="flex:' + it.value + ' 1 0"><i class="' + markClass(it) + '"></i>' + (it.label ? nameOf(it, " " + numberOf(it)) : "") + "</div>";
+        }).join("") + "</div>";
+      }
+      /* one share of a hundred: the rest of the bar needs no name */
+      function shareOf(fig) {
+        var it = fig.items[0];
+        if (fig.items.length > 1 || fig.goal || fig.unit !== "%" || !(it.value > 0 && it.value < 100)) return rowsOf(fig);
+        return partsOf(Object.assign({}, fig, { items: [Object.assign({}, it, { main: true }), { label: "", text: "", value: 100 - it.value }] }));
+      }
+
+      /* a word of w units at x: held at its left end on the left edge, at its right end on the right edge, else by its middle */
+      function written(text, x, w, y, main) {
+        var side = x < 1 ? "start" : x + w > SHEET - 1 ? "end" : "middle";
+        return '<text x="' + r1(side === "start" ? 0 : side === "end" ? SHEET : x + w / 2) + '" y="' + r1(y) + '" text-anchor="' + side + '"' + (main ? ' class="main"' : "") + ">" + esc(text) + "</text>";
+      }
+
+      /* a line through time. Every word tries the places around its point until it touches neither line, point nor word */
+      function lineOf(fig) {
+        var items = fig.items, n = items.length, values = items.map(valueOf), top = most(values), foot = least(values), goal = fig.goal;
+        if (n < 3 || (n < 7 && !goal && foot > 0 && foot > top * 0.85)) return rowsOf(fig);
+        var years = items.map(function (it) { return +(it.label.match(/^(?:19|20)\d\d/) || [])[0]; }), timed = years.every(function (y, i) { return y && (!i || y > years[i - 1]); });
+        var X = items.map(function (it, i) { return 5 + (SHEET - 10) * (timed ? (years[i] - years[0]) / (years[n - 1] - years[0]) : i / (n - 1)); });
+        if (X.some(function (x, i) { return i && x - X[i - 1] < 38; })) {
+          if (timed && n < 7) return rowsOf(fig);
+          X = items.map(function (it, i) { return 5 + (SHEET - 10) * i / (n - 1); });
+        }
+        var all = values.concat(goal ? goal.value : []), low = least(all), high = most(all), span = Math.max(high - low, most(all.map(Math.abs)) * 0.2) || 1, mid = (low + high) / 2;
+        var Y = function (v) { return 82 - (v - mid) / span * 106; }, P = items.map(function (it, i) { return [X[i], Y(it.value)]; }), taken = [], lines = [];
+        P.forEach(function (p, i) { if (i) lines.push([P[i - 1], p]); taken.push([p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6]); });
+        if (goal) lines.push([[0, Y(goal.value)], [SHEET, Y(goal.value)]]);
+        var free = function (b) {
+          return taken.every(function (t) { return b[2] <= t[0] || b[0] >= t[2] || b[3] <= t[1] || b[1] >= t[3]; }) && lines.every(function (l) {
+            for (var k = 0; k <= 60; k += 1) {
+              var x = l[0][0] + (l[1][0] - l[0][0]) * k / 60, y = l[0][1] + (l[1][1] - l[0][1]) * k / 60;
+              if (x > b[0] - 4 && x < b[2] + 4 && y > b[1] - 4 && y < b[3] + 4) return false;
+            }
+            return true;
+          });
+        };
+        /* place: the first free one of the given left ends and baselines */
+        var set = function (text, spots, main) {
+          var w = wordWidth(text) * (main ? 1.06 : 1);
+          for (var i = 0; i < spots.length; i += 1) {
+            var x = Math.min(SHEET - w, Math.max(0, spots[i][0] - w / 2)), y = spots[i][1], b = [x, y - 13, x + w, y + 2];
+            if (free(b)) { taken.push([b[0] - 4, b[1] - 3, b[2] + 4, b[3] + 3]); return written(text, x, w, y, main); }
+          }
+          return "";
+        };
+        var words = "", missing = false, lowest = Y(low);
+        var rank = items.map(function (it, i) { return [it.main || i === n - 1 ? 0 : i === 0 ? 1 : values.indexOf(top) === i || values.indexOf(foot) === i ? 2 : 3, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        rank.forEach(function (r) {
+          if (r[0] === 3 && n > 5) return;
+          var i = r[1], it = items[i], x = X[i], y = P[i][1], dip = (i ? values[i - 1] > it.value : true) && (i < n - 1 ? values[i + 1] > it.value : true), up = [], down = [], w = wordWidth(it.text) / 2;
+          [0, 7, -7, 14, -14, w + 4, -w - 4].forEach(function (d) { up.push([x + d, y - 13]); down.push([x + d, y + 24]); });
+          var beside = [[x + w + 12, y + 5], [x - w - 12, y + 5], [x, y - 19], [x, y + 30]], said = set(it.text, (dip && i && i < n - 1 ? down.concat(up) : up.concat(down)).concat(beside), it.main);
+          if (!said && r[0] < 3) missing = true;
+          words += said;
+        });
+        if (goal) {
+          var told = goal.label + " " + goal.text, gy = Y(goal.value), spots = [], half = wordWidth(told) / 2;
+          [gy - 9, gy + 20].forEach(function (y) { for (var x = half; x <= SHEET - half; x += 12) spots.push([x, y]); });
+          var named = set(told, spots);
+          if (named) words += named; else missing = true;
+        }
+        if (missing && n < 7) return rowsOf(fig);
+        taken.forEach(function (t) { lowest = Math.max(lowest, t[3]); });
+        var base = r1(lowest + 22), last = -9, marks = items.map(function (it, i) {
+          return '<circle cx="' + r1(X[i]) + '" cy="' + r1(P[i][1]) + '" r="' + (it.main ? 6 : it.forecast ? 4 : 3.5) + '" fill="' + (it.forecast ? "var(--ground)" : "var(--lead)") + '"' + (it.forecast ? ' stroke="var(--lead)" stroke-width="1.5"' : "") + "/>";
+        }).join("");
+        var names = items.map(function (it) { return timed ? it.label.slice(0, 4) : it.label; }), final = SHEET - wordWidth(names[n - 1]);
+        names.forEach(function (name, i) {
+          var w = wordWidth(name), x = i === n - 1 ? final : Math.max(0, X[i] - w / 2);
+          if (i < n - 1 && (x < last + 6 || x + w > final - 2)) return;
+          words += written(name, x, w, base, items[i].main);
+          last = x + w;
+        });
+        return '<svg class="pic" viewBox="0 0 ' + SHEET + " " + r1(base + 5) + '" role="img" aria-label="' + esc(spoken(fig)) + '">' +
+          (goal ? '<path d="M1 ' + r1(Y(goal.value)) + "H" + SHEET + '" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 5"/>' : "") +
+          '<path d="M' + P.map(function (p) { return r1(p[0]) + " " + r1(p[1]); }).join("L") + '" fill="none" stroke="var(--lead)" stroke-width="2.5" stroke-linejoin="round"/>' + marks + words + "</svg>";
+      }
+
+      var FORMS = { bars: shareOf, columns: columnsOf, split: partsOf, house: partsOf, line: lineOf };
+      /* papers before 25 December 2026 wrote the unit behind the title and into every number */
+      function fromOldNote(fig) {
+        var percent = fig.items.every(function (it) { return /%$/.test(it.text); }), found = String(fig.title).match(/\s*\(([^()]{1,24})\)\s*$/);
+        var words = found ? found[1].split(",").map(function (w) { return w.trim(); }) : [], unit = percent ? "%" : words.pop() || "";
+        var items = fig.items.map(function (it) { return { label: it.label, text: unit && it.text.slice(-unit.length) === unit ? it.text.slice(0, -unit.length).trim() : it.text, value: it.high || it.value || 0, forecast: /전망|예상/.test(it.label) }; });
+        var goal = fig.type !== "seats" && items.length > 1 && items.find(function (it) { return /목표/.test(it.label); });
+        return { draw: fig.type === "seats" ? "house" : "bars", title: found ? fig.title.slice(0, found.index) : fig.title, what: words.filter(function (w) { return w !== "%"; }).join(", "),
+          unit: unit, items: items.filter(function (it) { return it !== goal; }), goal: goal || null, note: fig.note };
+      }
+      /* no * in the note: the one whose number, or else whose name, stands in the headline of the story; else the largest, or the end of a line */
+      function withLead(fig, headline) {
+        var said = String(headline || "").replace(/(\d),(?=\d)/g, "$1"), items = fig.items, numbers = said.match(/\d+(?:\.\d+)?/g) || [];
+        var lead = items.find(function (it) { return numbers.indexOf(String(it.text).replace(/,/g, "").replace(/[^\d.].*$/, "")) >= 0; }) || items.find(function (it) { return said.indexOf(it.label) >= 0; }) ||
+          (fig.draw === "line" ? items[items.length - 1] : items.reduce(function (a, it) { return it.value > a.value ? it : a; }));
+        return Object.assign({}, fig, { items: items.map(function (it) { return it === lead ? Object.assign({}, it, { main: true }) : it; }) });
+      }
+      function renderFigure(fig, headline) {
         if (!fig || !Array.isArray(fig.items) || !fig.items.length) return "";
-        var top = function (it) { return Math.max(0, it.high || it.value || 0); };
-        var most = Math.max.apply(null, fig.items.map(top));
-        var whole = fig.type === "seats" ? fig.items.reduce(function (a, it) { return a + top(it); }, 0) : fig.type === "share" ? Math.max(100, most) : 0;
-        return '<figure class="fig"><figcaption>' + sense(figureTitle(fig), "") + '</figcaption><div class="fig-rows">' +
-          fig.items.map(function (it) {
-            return '<div class="fig-row"><span>' + typeset(it.label) + "</span><b>" + esc(it.text) + '</b><i class="' + (whole ? "of-whole" : "") +
-              '"><span style="width:' + ((top(it) / (whole || most || 1)) * 100).toFixed(1) + '%">' + flutes() + "</span></i></div>";
-          }).join("") + "</div>" + (fig.note ? '<div class="small">' + typeset(fig.note) + "</div>" : "") + "</figure>";
+        if (!fig.draw) fig = fromOldNote(fig);
+        if (!fig.items.some(function (it) { return it.main; })) fig = withLead(fig, headline);
+        var drawn = "";
+        try { drawn = (FORMS[fig.draw] || rowsOf)(fig); } catch (e) { try { drawn = rowsOf(fig); } catch (again) { return ""; } } /* one bad drawing must not cost the reader the paper */
+        return '<figure class="fig"' + (/^[a-z]+$/.test(fig.hue || "") ? ' data-hue="' + fig.hue + '"' : "") + '><figcaption>' + sense(fig.title, "") +
+          (fig.what || fig.unit ? '<div class="what">' + typeset(fig.what ? fig.what + (fig.unit ? " (" + fig.unit + ")" : "") : "단위 " + fig.unit) + "</div>" : "") + '</figcaption><div class="draw">' +
+          drawn + "</div>" + (fig.note ? '<div class="from">' + typeset(fig.note) + "</div>" : "") + "</figure>";
       }
 
       /* ---- The day's news by place. 속보 is a mark on a story; papers saved before that still carry it as a section ---- */
@@ -2980,11 +3139,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return lead ? Object.assign({ front: {} }, lead) : null;
       }
 
-      /* The paper is due at 07:30. When today's is missing the reader is told, and told which one this is. */
+      /* The paper is begun at 07:00. When today's is missing the reader is told, and told which one this is. */
       function lateNote(day) {
         var clock = new Date(Date.now() + 9 * 3600000), seoul = clock.toISOString(); /* the clock in Seoul */
         if (clock.getUTCDay() === 0) return ""; /* no paper on Sundays */
-        if (day !== archive[0] || day.date >= seoul.slice(0, 10) || seoul.slice(11, 16) < "08:30" || navigator.onLine === false) return "";
+        if (day !== archive[0] || day.date >= seoul.slice(0, 10) || seoul.slice(11, 16) < "08:00" || navigator.onLine === false) return "";
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
@@ -3015,7 +3174,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return '<li class="story-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' + '<div class="story-head"><h3 class="headline">' + renderLinkedTitle(parts.head, item.url, k, item.summary) + "</h3>" + deckLine(parts.deck, item.summary) +
           renderSource(item, k, (item.is_flash ? '<span class="flash">속보.</span> ' : "") + (item.is_followup ? "후속. " : ""), "",
             '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
-          '</div><div class="story-more">' + summaryParagraphs(item.summary) + "</div>" + renderFigure(item.figure) + "</li>";
+          '</div><div class="story-more">' + summaryParagraphs(item.summary) + "</div>" + renderFigure(item.figure, item.title) + "</li>";
       }
 
       function minutesFor(text) { return Math.max(1, Math.round(String(text || "").length / 500)); }
@@ -3036,20 +3195,39 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return '<p class="long-end">' + readLink(item, k) + (item.original_title ? '<span class="small orig-title">' + typeset(item.original_title) + "</span>" : "") + (buttons || "") + "</p>";
       }
 
-      /* 심층취재 opens on full colour with the day's drawing; without one, with its figures. After a drawing the figures
+      /* A drawing of numbers stands after the paragraph that speaks of them: the one that holds most of its figures */
+      function seatFigures(figures, parts, headline) {
+        var seats = parts.map(function () { return {}; });
+        figures.forEach(function (fig) {
+          var best = [Math.min(1, parts.length - 1), -1, 0];
+          parts.forEach(function (p, n) {
+            splitIntoParagraphs(p[1]).forEach(function (text, i) {
+              var plain = text.replace(/(\d),(?=\d)/g, "$1"), held = fig.items.filter(function (it) { return plain.indexOf(String(it.text).replace(/,/g, "").replace("−", "")) >= 0; }).length;
+              if (held > best[2]) best = [n, i, held];
+            });
+          });
+          if (best[1] < 0) best[1] = splitIntoParagraphs(parts[best[0]][1]).length - 1;
+          seats[best[0]][best[1]] = (seats[best[0]][best[1]] || "") + '<div class="figs">' + renderFigure(fig, headline) + "</div>";
+        });
+        return seats;
+      }
+
+      /* 심층취재 opens on full colour with the day's drawing; without one, with its (first) figure. After a drawing the figures
          follow the part that argues with them. */
       function renderDeepdive(day, item, i) {
         var k = itemKey(item, day.date, "심층취재");
         var prose = Array.isArray(item.body_paragraphs) ? item.body_paragraphs : [];
         registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
         var body = storyText(item), head = splitHeadline(item.title), front = i === 0 && day.front ? day.front : {};
-        var figures = (item.figures || []).map(renderFigure).join("");
+        /* papers before 25 December 2026 keep all their figures together; since then the first opens the piece, unless a plate does */
+        var all = item.figures || [], seated = all.some(function (f) { return f.draw; }), first = !seated ? all : front.deep_plate ? [] : all.slice(0, 1);
+        var figures = first.map(function (f) { return renderFigure(f, item.title); }).join("");
         if (figures) figures = '<div class="figs">' + figures + "</div>";
         var parts = [["배경", item.context], ["근거", item.evidence], ["쟁점", item.impact], ["앞으로", item.watch_points]].filter(function (p) { return p[1]; });
         if (!parts.length) parts = [["본문", prose.join("\n\n")]];
-        var beside = Math.min(1, parts.length - 1);
+        var beside = Math.min(1, parts.length - 1), seats = seatFigures(all.slice(first.length), parts, item.title);
         var html = parts.map(function (p, n) {
-          return '<section class="part"><h4 class="part-name">' + p[0] + '</h4>' + renderBlockParagraphs(p[1], "body-text") +
+          return '<section class="part"><h4 class="part-name">' + p[0] + '</h4>' + renderBlockParagraphs(p[1], "body-text", seats[n]) +
             (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
