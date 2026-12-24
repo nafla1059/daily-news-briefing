@@ -677,7 +677,7 @@
     .essay-more summary::-webkit-details-marker { display: none; }
     .essay-more[open] summary { display: none; } /* an opened essay is closed at its end */
 
-    /* ---- 마주 읽기 (토요일): one question, two essays on facing pages of equal width, a reply for each, and what lies between them.
+    /* ---- 마주 읽기: one question, two essays on facing pages of equal width, a reply for each, and what lies between them.
        The only long text that stands in two columns, because here the columns are two people ---- */
     .facing .long-head { padding: 26px 0 0; }
     .facing .long-body { padding: 14px 0 0; }
@@ -691,6 +691,14 @@
     .facing .after { border-top: 1px solid var(--ink); }
     .facing .between { padding-top: 24px; }
     .facing + .essays { margin-top: 0; }
+
+    /* ---- 주간 논평: one essay in the paper's own name, in one column, and under it the week's stories it is made of ---- */
+    .weekly .long-head { padding: 26px 0 0; }
+    .weekly .long-body { padding: 14px 0 0; }
+    .weekly .week { width: var(--column); margin: 40px auto 28px; padding-top: 18px; border-top: 1px solid var(--ink); }
+    .weekly .week li { display: grid; grid-template-columns: 6.2em 1fr; padding: 5px 0; }
+    .weekly .week button { justify-self: start; padding: 0; border: none; background: none; text-align: left; word-break: keep-all; }
+    .weekly .week button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 
     /* A paper without news opens on whatever comes first, clear of the masthead */
     #briefing-main > :is(.deep, .essays):first-child { --pad: calc(var(--top) + 24px); }
@@ -1108,7 +1116,8 @@
       .essays .headline { font-weight: var(--w-display); font-size: clamp(1.875rem, 2.4cqi, 2.125rem); line-height: 1.35; }
       .essays .long-body { padding-top: 20px; }
 
-      .essays.facing .long-body { padding-top: 24px; }
+      .essays.facing .long-body,
+      .essays.weekly .long-body { padding-top: 24px; }
       .essays.facing .between { padding: 48px 0 40px; }
 
       /* with a drawing the opening fills the window. The subject of every drawing starts 60 of its 640 units from the
@@ -1135,7 +1144,9 @@
 
     /* the two essays face each other as soon as each has a full newspaper column */
     @container page (min-width: 960px) {
-      .facing .long-head { padding-top: 38px; }
+      .facing .long-head,
+      .weekly .long-head { padding-top: 38px; }
+      .weekly .week { margin: 64px auto 40px; padding-top: 24px; }
       .facing .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 72px; margin-top: 64px; }
       .facing .side { width: auto; margin: 0; padding: 34px 0 60px; }
       .facing .side + .side::before { display: none; }
@@ -3059,6 +3070,21 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return [piece.intro, piece.between].concat(piece.sides.map(function (s) { return s.text + " " + (s.reply || ""); })).join(" ");
       }
 
+      /* 주간 논평: the essay, then the stories of the week it speaks of; each leads to its place in the paper of that day */
+      function renderWeekly(day, piece) {
+        var k = "주간 논평::" + piece.title;
+        registerSnapshot(k, day, "주간 논평", { title: piece.title }, piece.text.split("\n\n")[0]);
+        return '<section class="essays weekly briefing-section" id="sec-weekly" data-card-key="' + esc(k) + '"><h2 class="section-name">주간 논평</h2>' +
+          '<div class="long-head"><h3 class="display">' + sense(piece.title, piece.text) + '</h3><div class="src"><div class="small">AI\u00a0편집국</div><div class="small" title="읽는 시간">' +
+          minutesFor(piece.text) + " min</div>" + renderBookmarkButton(k) + "</div></div>" +
+          '<div class="long-body">' + renderBlockParagraphs(piece.text, "body-text") + "</div>" +
+          (piece.stories.length ? '<ol class="week small">' + piece.stories.map(function (s) {
+            var at = archive.findIndex(function (d) { return d.date === s.date; }), when = s.date.split("-").map(Number);
+            return "<li><span>" + when[1] + "월 " + when[2] + "일</span>" + (at < 0 ? "<span>" + typeset(s.label) + "</span>" /* that paper is no longer kept */
+              : '<button type="button" data-archive-idx="' + at + '" data-story="' + esc(s.url) + '">' + typeset(s.label) + "</button>") + "</li>";
+          }).join("") + "</ol>" : "") + "</section>";
+      }
+
       function renderOpinion(day, item) {
         var k = itemKey(item, day.date, "사설·오피니언");
         registerSnapshot(k, day, "오피니언", item, item.core_claim || item.arguments || "");
@@ -3114,6 +3140,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           (it.body_paragraphs || []).forEach(function (p) { chars += String(p || "").length; });
         });
         (s.facing || []).forEach(function (it) { chars += facingText(it).length; });
+        (s.weekly || []).forEach(function (it) { chars += it.text.length; });
         (s.opinion || []).forEach(function (it) {
           chars += String(it.title || "").length;
           ["core_claim", "arguments", "new_perspective", "significance_limits"].forEach(function (f) {
@@ -3144,6 +3171,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var deepdive = sec.deepdive || [];
         var opinion = sec.opinion || [];
         var facing = sec.facing || [];
+        var weekly = sec.weekly || [];
 
         var estMin = estimateReadMinutes(day);
         var issue = day.issue ? "제" + day.issue + "호" : "";
@@ -3174,6 +3202,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (facing.length) {
           defs.push({ id: "facing", label: "마주 읽기" });
           html += facing.map(function (it) { return renderFacing(day, it); }).join("");
+        }
+        if (weekly.length) {
+          defs.push({ id: "weekly", label: "논평" });
+          html += weekly.map(function (it) { return renderWeekly(day, it); }).join("");
         }
         if (opinion.length) {
           defs.push({ id: "opinion", label: "사설" });
@@ -3432,7 +3464,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       document.getElementById("briefing-main").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-archive-idx]");
-        if (btn) go("today", parseInt(btn.getAttribute("data-archive-idx"), 10));
+        if (!btn) return;
+        go("today", parseInt(btn.getAttribute("data-archive-idx"), 10));
+        var story = btn.getAttribute("data-story");
+        if (story && goToPlace({ k: story, i: 0 })) document.getElementById("resume-bar").hidden = true;
       });
 
       document.getElementById("archive-list").addEventListener("click", function (e) {
@@ -4531,6 +4566,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var parts = LABELS.filter(function (l) { return item[l[0]]; })
       .map(function (l) { return (l[1] ? l[1] + ": " : "") + plain(item[l[0]]); });
     (item.body_paragraphs || []).forEach(function (p) { parts.push(plain(p)); });
+    if (item.text) parts.push(plain(item.text)); /* 주간 논평 */
     if (item.sides) { /* 마주 읽기 */
       parts.push(plain(item.intro));
       item.sides.forEach(function (s) { parts.push(plain(s.stand) + " (" + [s.source, s.author].filter(Boolean).join(" / ") + "): " + plain(s.text)); });
@@ -4568,7 +4604,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     var card = at.closest("[data-card-key]");
     if (card) {
       var key = card.getAttribute("data-card-key");
-      var found = findItem(function (it, k) { return it.url ? it.url === key : k === "facing" && key === "마주 읽기::" + it.title; });
+      var found = findItem(function (it, k) { return it.url ? it.url === key : (k === "facing" && key === "마주 읽기::" + it.title) || (k === "weekly" && key === "주간 논평::" + it.title); });
       if (found) return found;
       var title = card.querySelector("h3");
       var texts = Array.prototype.map.call(card.querySelectorAll("p"), function (p) { return p.textContent; });
@@ -4629,8 +4665,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     ["breaking", "domestic", "international"].forEach(function (k) {
       ((day.sections || {})[k] || []).forEach(function (it) { lines.push(plain(it.title) + "\n" + plain(it.summary)); });
     });
-    ["deepdive", "facing", "opinion"].forEach(function (k) {
-      ((day.sections || {})[k] || []).forEach(function (it) { lines.push(plain(it.title) + "\n" + plain(it.context || it.core_claim || it.intro)); });
+    ["deepdive", "facing", "weekly", "opinion"].forEach(function (k) {
+      ((day.sections || {})[k] || []).forEach(function (it) { lines.push(plain(it.title) + "\n" + plain(it.context || it.core_claim || it.intro || it.text)); });
     });
     return { date: day.display_date || day.date, title: "이날 신문 전체", source: "", text: lines.join("\n\n") };
   }
