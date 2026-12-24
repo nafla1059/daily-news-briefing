@@ -2048,7 +2048,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       <footer class="site-footer" id="site-footer">
         <span>끝</span>
-        <span>매일 07:30 발행, 최근 14호 보관</span>
+        <span>일요일을 뺀 매일 07:30 발행, 최근 14호 보관</span>
       </footer>
     </section>
 
@@ -2969,7 +2969,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
       /* The paper is due at 07:30. When today's is missing the reader is told, and told which one this is. */
       function lateNote(day) {
-        var seoul = new Date(Date.now() + 9 * 3600000).toISOString(); /* the clock in Seoul */
+        var clock = new Date(Date.now() + 9 * 3600000), seoul = clock.toISOString(); /* the clock in Seoul */
+        if (clock.getUTCDay() === 0) return ""; /* no paper on Sundays */
         if (day !== archive[0] || day.date >= seoul.slice(0, 10) || seoul.slice(11, 16) < "08:30" || navigator.onLine === false) return "";
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
