@@ -594,7 +594,7 @@
     }
 
     .plate-note,
-    .cover-more { display: none; } /* a phone has the caption and the whole text right under the drawing */
+    .caption-beside { display: none; } /* a phone has the caption right under the drawing */
 
     /* ---- 국내, 해외 ---- */
     .news { padding: var(--pad) var(--edge) 0; }
@@ -1099,6 +1099,17 @@
       .cover .plate { grid-area: 1 / 2 / -1; aspect-ratio: auto; height: 100%; min-height: 380px; }
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
+      /* a long story keeps the day's colour to its end: its text goes on under the drawing */
+      .cover.is-spread { display: block; min-height: 0; }
+      .is-spread .board { grid-template-rows: auto 1fr; padding-bottom: 72px; }
+      .is-spread .words { grid-row: 1; padding-top: 72px; }
+      .is-spread .words-text { grid-row: 2; padding-bottom: 0; }
+      .is-spread .beside { position: relative; z-index: 1; grid-area: 1 / 2 / span 2; min-width: 0; }
+      .is-spread .plate { height: calc(var(--tall) - var(--top) - 40px); }
+      .is-spread .caption-beside { display: block; padding-top: 14px; }
+      .is-spread .tell-on:not(:empty) { padding-top: 26px; }
+      .is-spread .src { margin-top: 34px; }
+
       /* without a plate it is a poster of type */
       .cover.is-type { min-height: 0; }
       .cover.is-type .board { display: block; }
@@ -1111,8 +1122,6 @@
       .under .src:first-child { margin-top: 0; }
 
       .plate-note { display: block; padding: 14px var(--edge) 0 calc(var(--edge) + var(--text-at)); }
-      .cover:not(.is-type) .tell p + p { display: none; }
-      .cover-more { display: block; padding: 40px var(--edge) 0 calc(var(--edge) + var(--text-at)); }
 
       /* news */
       .story-card { grid-template-rows: auto 1fr; }
@@ -2847,8 +2856,52 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (box && box.height) svg.parentNode.style.setProperty("--tallness", Math.round(Math.min(800, Math.max(480, 800 - box.y)) + 16));
       }
 
+      /* On the wide page a long front story runs down the headline's column and goes on under the drawing. It is divided where both
+         columns end nearest each other: between paragraphs if that is within three lines of the best, otherwise between sentences.
+         A phone has it in one piece */
+      function fitSpread(again) {
+        var cover = document.querySelector(".cover.is-spread"), board = cover && cover.querySelector(".board");
+        if (!board || !board.clientWidth) return;
+        var tell = cover.querySelector(".tell"), on = cover.querySelector(".tell-on"), beside = cover.querySelector(".beside"), src = cover.querySelector(".src");
+        var key = [board.clientWidth, beside.firstChild.clientHeight, getComputedStyle(tell).fontSize, getComputedStyle(board).display].join();
+        if (!again && board.getAttribute("data-spread") === key) return;
+        board.setAttribute("data-spread", key);
+
+        var paras = spreadText.split(/\n{2,}/), cuts = [];
+        paras.forEach(function (p, i) {
+          if (i) {
+            var at = 0;
+            p.replace(/([가-힣)\]%’”"'][.!?][’”"')]*)\s+/g, function (m, end, from) {
+              at = from + m.length;
+              if (p.slice(0, at).split("**").length % 2) cuts.push([i, at]); /* never inside bold words */
+            });
+          }
+          cuts.push([i + 1, 0]);
+        });
+        function divide(c) {
+          var half = c[1] ? paras[c[0]] : "", left = paras.slice(0, c[0]), right = paras.slice(c[0]);
+          if (half) { left.push(half.slice(0, c[1]).trim()); right[0] = half.slice(c[1]); }
+          tell.innerHTML = summaryParagraphs(left.join("\n\n"));
+          on.innerHTML = summaryParagraphs(right.join("\n\n"));
+        }
+        var best = [paras.length, 0];
+        if (getComputedStyle(board).display === "grid") {
+          var line = parseFloat(getComputedStyle(tell.firstChild).lineHeight) || 36;
+          var tried = cuts.map(function (c) {
+            divide(c);
+            return { cut: c, off: Math.abs(tell.getBoundingClientRect().bottom - on.getBoundingClientRect().bottom) };
+          });
+          var least = Math.min.apply(null, tried.map(function (r) { return r.off; }));
+          var near = tried.filter(function (r) { return !r.cut[1] && r.off <= least + 3 * line; });
+          best = (near.length ? near : tried).reduce(function (a, b) { return b.off < a.off ? b : a; }).cut;
+        }
+        divide(best);
+        (best[0] === paras.length ? tell : on).after(src); /* the sources close the text, wherever it ends */
+      }
+
       function setHeadlines(again) {
         document.querySelectorAll(".sense").forEach(function (el) { setLines(el, again === true); });
+        fitSpread(again === true);
         easeLines(again === true);
         fitDrawing();
       }
@@ -3132,6 +3185,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
+      var spreadText = ""; /* the front story, when it is told in several paragraphs */
+
       function renderCover(day, lead) {
         var item = lead.item, front = lead.front;
         var k = itemKey(item, day.date, lead.label);
@@ -3139,18 +3194,19 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var parts = splitHeadline(item.title);
         var deck = deckLine(parts.deck, item.summary);
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
-        /* beside the drawing the wide page has room for the first paragraph; how it came to this goes on below the cover */
-        var rest = front.plate ? summaryParagraphs(String(item.summary || "").split(/\n{2,}/).filter(Boolean).slice(1).join("\n\n")) : "";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         var plate = front.plate, caption = plate && front.caption ? typeset(front.caption) : "";
-        return '<section class="cover briefing-section' + (plate ? "" : " is-type") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
+        /* a story told in several paragraphs goes on under the drawing, see fitSpread() */
+        spreadText = plate && /\n{2,}/.test(String(item.summary || "").trim()) ? item.summary.trim() : "";
+        if (spreadText) plate = '<div class="plate">' + plate + "</div>" + (caption ? '<div class="small caption-beside">' + caption + "</div>" : "") + '<div class="tell-on"></div>';
+        return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
           /* on a phone the drawing comes between headline and text, with its caption below it; the wide page has the caption under the cover */
           (plate
-            ? deck + '</div><div class="plate">' + plate + '</div><div class="words-text">' + (caption ? '<div class="small caption-below">' + caption + "</div>" : "") + tell + source
+            ? deck + '</div><div class="' + (spreadText ? "beside" : "plate") + '">' + plate + '</div><div class="words-text">' + (caption ? '<div class="small caption-below">' + caption + "</div>" : "") + tell + source
             : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div></div></section>" +
-          (caption ? '<p class="small plate-note">' + caption + "</p>" : "") + (rest ? '<div class="cover-more">' + rest + "</div>" : "");
+          (caption && !spreadText ? '<p class="small plate-note">' + caption + "</p>" : "");
       }
 
       /* Headline and figure on the left page, the text on the right */
@@ -3304,7 +3360,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var rest = [item.arguments, item.new_perspective, item.significance_limits].filter(Boolean)
           .map(function (text) { return renderBlockParagraphs(text, "body-text"); }).join("");
         return '<article class="opinion-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' + longHead(item, k, body, head, "headline", t.column) +
-          '<div class="long-body">' + (item.core_claim ? '<p class="body-text">' + formatInlineBold(setColumn(item.core_claim)) + "</p>" : "") +
+          '<div class="long-body">' + (item.core_claim || "").split(/\n{2,}/).filter(Boolean).map(function (p) { return '<p class="body-text">' + formatInlineBold(setColumn(p)) + "</p>"; }).join("") +
           (rest ? '<details class="essay-more"' + (item.core_claim ? "" : " open") + '><summary class="more-btn">이어 읽기</summary>' + rest +
             longEnd(item, k, '<button type="button" class="more-btn essay-close">접기</button>') + "</details>" : "") + "</div></article>";
       }
@@ -4782,8 +4838,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   ];
 
   function describe(item, day) {
+    var straight = item.core_claim && !item.significance_limits; /* a 사설 written without fields */
     var parts = LABELS.filter(function (l) { return item[l[0]]; })
-      .map(function (l) { return (l[1] ? l[1] + ": " : "") + plain(item[l[0]]); });
+      .map(function (l) { return (l[1] && !straight ? l[1] + ": " : "") + plain(item[l[0]]); });
     (item.body_paragraphs || []).forEach(function (p) { parts.push(plain(p)); });
     if (item.text) parts.push(plain(item.text)); /* 주간 논평, 다시 읽기 */
     if (item.sides) { /* 마주 읽기 */
