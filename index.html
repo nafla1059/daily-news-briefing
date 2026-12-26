@@ -594,6 +594,10 @@
       overflow: visible;
     }
 
+    .caption-below,
+    .caption-beside,
+    .plate-note,
+    .plate-caption { text-align: right; }
     .plate-note,
     .caption-beside { display: none; } /* a phone has the caption right under the drawing */
 
@@ -2854,6 +2858,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
       }
 
+      var PLATE_CREDIT = "그림: AI 생성"; /* all a plate says of itself, at its lower right */
+
       /* On a phone the drawing stands under the headline: its box is as tall as what is drawn, from the ground at 800 up */
       function fitDrawing() {
         var svg = document.querySelector(".cover .plate > svg");
@@ -3216,14 +3222,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var deck = deckLine(parts.deck, item.summary);
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
-        var plate = front.plate, caption = plate && front.caption ? typeset(front.caption) : "";
+        var plate = front.plate, caption = plate ? PLATE_CREDIT : "";
         /* a story told in several paragraphs goes on under the drawing, see fitSpread() */
         spreadText = plate && /\n{2,}/.test(String(item.summary || "").trim()) ? item.summary.trim() : "";
         if (spreadText) plate = '<div class="plate">' + plate + "</div>" + (caption ? '<div class="small caption-beside">' + caption + "</div>" : "") + '<div class="tell-on"></div>';
         return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
-          /* on a phone the drawing comes between headline and text, with its caption below it; the wide page has the caption under the cover */
+          /* on a phone the drawing comes between headline and text, with its credit below it; the wide page has the credit under the cover */
           (plate
             ? deck + '</div><div class="' + (spreadText ? "beside" : "plate") + '">' + plate + '</div><div class="words-text">' + (caption ? '<div class="small caption-below">' + caption + "</div>" : "") + tell + source
             : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div></div></section>" +
@@ -3299,7 +3305,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
           '<header class="opening"><h2 class="section-name">심층취재</h2>' + longHead(item, k, body, head, "display") +
           (front.deep_plate ? '<div class="plate">' + front.deep_plate + "</div>" : figures) + "</header>" +
-          (front.deep_plate && front.deep_caption ? '<div class="small plate-caption">' + typeset(front.deep_caption) + "</div>" : "") +
+          (front.deep_plate ? '<div class="small plate-caption">' + PLATE_CREDIT + "</div>" : "") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest' + (plainly ? "" : " part-rest") + '">' + html.slice(1).join("") + "</div>" : "") +
           (html.length > 1 ? '<button type="button" class="skim-expand-btn" aria-expanded="false">이어 읽기</button>' : "") +
           longEnd(item, k) + "</div></article>";
