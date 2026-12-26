@@ -800,6 +800,9 @@
       overflow: visible;
     }
 
+    .book svg { transform: scale(var(--even, 1)); transform-origin: 50% 100%; } /* see evenBooks() */
+    .book svg > g { mask: none; }
+
     /* a very long headline stops before it reaches the drawing */
     .book:has(svg) b {
       display: -webkit-box;
@@ -3398,6 +3401,15 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         turn.children[1].disabled = books.scrollLeft > room - 2;
       }
 
+      /* Side by side the drawings stand about equally tall: one that reaches above the top quarter of its plate is drawn smaller,
+         which also keeps it out of the headline. */
+      function evenBooks(within) {
+        within.querySelectorAll(".book > svg").forEach(function (svg) {
+          var box = svg.getBBox();
+          if (box.height) svg.style.setProperty("--even", Math.min(1, 600 / (800 - box.y)).toFixed(3));
+        });
+      }
+
       function turnShelf(way) {
         var books = document.querySelector(".shelf .books"), step = books.children[0].getBoundingClientRect().width + 18;
         var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3526,6 +3538,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         settle();
         markTab();
         markShelf();
+        evenBooks(document.getElementById("briefing-main"));
 
         try {
           var url = new URL(window.location.href);
@@ -3544,6 +3557,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.getElementById("archive-list").innerHTML = archive.length
           ? renderBooks()
           : '<div class="empty-state">보관된 신문이 없습니다.</div>';
+        window.requestAnimationFrame(function () { evenBooks(document.getElementById("archive-list")); }); /* once it is in view */
       }
 
       function renderBookmarksView() {
