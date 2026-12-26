@@ -751,6 +751,15 @@
     }
 
     .shelf .books::-webkit-scrollbar { display: none; }
+
+    /* a computer turns the shelf with the same arrows as the date; a finger pushes it */
+    .shelf-head { position: relative; }
+    .shelf-turn { display: none; position: absolute; right: -16px; bottom: 10px; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .shelf-turn:not([hidden]) { display: flex; }
+    }
+
     .shelf .book { flex: 0 0 clamp(138px, 38cqi, 166px); aspect-ratio: 10 / 24; } /* on a phone the third one looks in from the edge */
 
     .book {
@@ -1200,16 +1209,8 @@
     }
 
     @container page (min-width: 1120px) {
-      .shelf .books {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        margin: 0;
-        padding: 30px 0 28px;
-        overflow: visible;
-      }
-
-      .shelf .book { aspect-ratio: 10 / 22.5; }
-      .shelf .book.is-over { display: none; }
+      .shelf .books { margin: 0; padding: 30px 0 28px; }
+      .shelf .book { flex-basis: calc((100% - 6 * 18px) / 7); aspect-ratio: 10 / 22.5; }
       #archive-list { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; }
     }
   </style>
@@ -3369,19 +3370,38 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             longEnd(item, k, '<button type="button" class="more-btn essay-close">접기</button>') + "</details>" : "") + "</div></article>";
       }
 
-      /* A past paper as a small book: its date, its lead, its plate. Below today's paper the shelf holds the other
-         papers in whole rows of seven, a week to a row; the rest wait under 지난 신문. */
+      /* A past paper as a small book: its date, its lead, its plate. Below the paper being read the shelf holds
+         every other paper that is kept: seven stand in view, the arrows bring the rest. */
       function renderBooks(others) {
-        var shown = 0, room = Math.max(7, Math.floor((archive.length - 1) / 7) * 7);
         return archive.map(function (d, i) {
           if (others && i === currentIdx) return "";
-          shown += 1;
           var lead = leadOf(d), deep = ((d.sections || {}).deepdive || [])[0];
           var item = lead ? lead.item : deep;
-          return '<button type="button" class="book' + (others && shown > room ? " is-over" : "") + '" data-day="' + esc(weekdayOf(d)) + '" data-archive-idx="' + i + '" aria-current="' + (i === currentIdx) + '">' +
+          return '<button type="button" class="book" data-day="' + esc(weekdayOf(d)) + '" data-archive-idx="' + i + '" aria-current="' + (i === currentIdx) + '">' +
             '<span class="d">' + esc(shortDate(d)) + "</span><b>" + (item ? sense(splitHeadline(item.title).head, storyText(item)) : "") + "</b>" +
             ((lead && lead.front.plate) || "") + "</button>";
         }).join("");
+      }
+
+      function turnButton(way, name, path) {
+        return '<button type="button" class="pager-btn" data-turn="' + way + '" aria-label="' + name + '" title="' + name + '"' + (way < 0 ? " disabled" : "") +
+          '><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"></path></svg></button>';
+      }
+
+      /* An arrow rests when nothing is left on its side; both go when every paper already stands in view. */
+      function markShelf() {
+        var books = document.querySelector(".shelf .books"), turn = document.querySelector(".shelf-turn");
+        if (!books || !turn || !books.clientWidth) return;
+        var room = books.scrollWidth - books.clientWidth;
+        turn.hidden = room < 2;
+        turn.children[0].disabled = books.scrollLeft < 2;
+        turn.children[1].disabled = books.scrollLeft > room - 2;
+      }
+
+      function turnShelf(way) {
+        var books = document.querySelector(".shelf .books"), step = books.children[0].getBoundingClientRect().width + 18;
+        var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        books.scrollBy({ left: way * step * Math.max(1, Math.floor((books.clientWidth + 18) / step + 0.02)), behavior: still ? "instant" : "smooth" });
       }
 
       function weekdayOf(day) { return String(day.display_date || "").trim().split(" ").pop().charAt(0); }
@@ -3491,7 +3511,9 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           html += '<section class="essays briefing-section" id="sec-opinion"><h2 class="section-name">사설·오피니언</h2>' +
             opinion.map(function (it) { return renderOpinion(day, it); }).join("") + "</section>";
         }
-        if (archive.length > 1) html += '<section class="shelf"><h2 class="section-name">지난 신문</h2><div class="books">' + renderBooks(true) + "</div></section>";
+        if (archive.length > 1) html += '<section class="shelf"><div class="shelf-head"><h2 class="section-name">지난 신문</h2><div class="shelf-turn">' +
+          turnButton(-1, "더 새 신문", "M15 5l-7 7 7 7") + turnButton(1, "더 지난 신문", "M9 5l7 7-7 7") +
+          '</div></div><div class="books">' + renderBooks(true) + "</div></section>";
 
         var links = function (cls) {
           return function (def) { return '<a class="' + cls + '" data-sec-id="' + def.id + '" href="#sec-' + def.id + '">' + def.label + "</a>"; };
@@ -3503,6 +3525,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<div class="empty-state">실린 기사가 없습니다.</div>';
         settle();
         markTab();
+        markShelf();
 
         try {
           var url = new URL(window.location.href);
@@ -3741,7 +3764,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (currentIdx > 0) go("today", currentIdx - 1);
       });
 
+      document.getElementById("briefing-main").addEventListener("scroll", function (e) {
+        if (e.target.matches && e.target.matches(".shelf .books")) markShelf();
+      }, true);
+      window.addEventListener("resize", markShelf);
+
       document.getElementById("briefing-main").addEventListener("click", function (e) {
+        var turn = e.target.closest("[data-turn]");
+        if (turn) { turnShelf(Number(turn.getAttribute("data-turn"))); return; }
         var btn = e.target.closest("[data-archive-idx]");
         if (!btn) return;
         go("today", parseInt(btn.getAttribute("data-archive-idx"), 10));
