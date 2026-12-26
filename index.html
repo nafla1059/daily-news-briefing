@@ -2859,6 +2859,22 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var svg = document.querySelector(".cover .plate > svg");
         var box = svg && svg.getClientRects().length ? svg.getBBox() : null;
         if (box && box.height) svg.parentNode.style.setProperty("--tallness", Math.round(Math.min(800, Math.max(480, 800 - box.y)) + 16));
+        fadeGround(svg);
+      }
+
+      /* Beside the text the ground fades out before it reaches the letters, however wide the window is: gone 20px left of the
+         drawing's own column, whole again 28px inside it. Where there is room it fades from -100 to -20, as the pen draws it */
+      function fadeGround(svg) {
+        var fade = svg && svg.querySelector('linearGradient[id$="-fg"]');
+        if (!fade) return;
+        var from = -100, to = -20, board = svg.closest(".board"), at = svg.getBoundingClientRect();
+        if (board && at.width && getComputedStyle(board).display === "grid") {
+          var unit = 640 / at.width, column = (svg.parentNode.getBoundingClientRect().left - at.left) * unit;
+          from = Math.max(from, column - 20 * unit);
+          to = Math.max(to, column + 28 * unit);
+        }
+        fade.setAttribute("x1", from.toFixed(1));
+        fade.setAttribute("x2", to.toFixed(1));
       }
 
       /* On the wide page a long front story runs down the headline's column and goes on under the drawing. It is divided where both
