@@ -731,7 +731,7 @@
     /* ---- 다시 읽기: one column; the old author's own words are set in from both edges ---- */
     .reread .long-head { padding: 26px 0 0; }
     .reread .long-body { padding: 14px 0 0; }
-    .reread blockquote { margin: 1.5em 0; padding: 0 1.4em; }
+    .reread blockquote, .deep blockquote { margin: 1.5em 0; padding: 0 1.4em; }
     .reread .long-end { margin-bottom: 28px; }
 
     /* A paper without news opens on whatever comes first, clear of the masthead */
@@ -2993,7 +2993,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<div class="block-paras">' +
           paras
             .map(function (p, i) {
-              return '<p class="' + cls + '">' + formatInlineBold(setColumn(p)) + "</p>" + ((after && after[i]) || "");
+              var said = p.slice(0, 2) === "> "; /* an original's own words */
+              return (said ? "<blockquote>" : "") + '<p class="' + cls + '">' + formatInlineBold(setColumn(said ? p.slice(2) : p)) + "</p>" + (said ? "</blockquote>" : "") + ((after && after[i]) || "");
             })
             .join("") +
           "</div>"
@@ -3303,7 +3304,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
-          '<header class="opening"><h2 class="section-name">심층취재</h2>' + longHead(item, k, body, head, "display") +
+          '<header class="opening"><h2 class="section-name">' + (item.kind || "심층취재") + "</h2>" + longHead(item, k, body, head, "display") +
           (front.deep_plate ? '<div class="plate">' + front.deep_plate + "</div>" : figures) + "</header>" +
           (front.deep_plate ? '<div class="small plate-caption">' + PLATE_CREDIT + "</div>" : "") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest' + (plainly ? "" : " part-rest") + '">' + html.slice(1).join("") + "</div>" : "") +
@@ -3344,7 +3345,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var back = !it.about ? "" : at < 0 ? dayName(it.about) + " 기사, " /* that paper is no longer kept */
           : '<button type="button" class="back" data-archive-idx="' + at + '" data-story="' + esc(it.old_url) + '">' + dayName(it.about) + " 기사</button>, ";
         return '<li class="story-card hung' + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '"><div class="story-head"><h3 class="headline">' + renderLinkedTitle(it.title, it.url, k, it.summary) + "</h3>" +
-          renderSource(it, k, (it.is_fix ? "바로잡습니다. " : "") + back, "", '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
+          renderSource(it, k, (it.is_fix && !it.alone ? "바로잡습니다. " : "") + back, "", '<button type="button" class="skim-chevron" aria-expanded="false">펼치기</button>') +
           '</div><div class="story-more">' + summaryParagraphs(it.summary) + "</div></li>";
       }
 
@@ -3522,10 +3523,10 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             rest.map(function (it) { return renderStory(day, it, g.label); }).join("") + "</ol></section>";
         });
         /* no name of its own in the menu, where a phone has no room for a sixth: there it counts as 해외 */
-        if (since.length) html += '<section class="news since" id="sec-since"><h2 class="section-name">그 뒤</h2><ol>' + since.map(function (it) { return renderSince(day, it); }).join("") + "</ol></section>";
+        if (since.length) html += '<section class="news since" id="sec-since"><h2 class="section-name">' + (since[0].alone ? "바로잡습니다" : "그 뒤") + '</h2><ol>' + since.map(function (it) { return renderSince(day, it); }).join("") + "</ol></section>";
         if (deepdive.length) {
-          defs.push({ id: "deepdive", label: "심층취재" });
-          html += '<section class="deep briefing-section" id="sec-deepdive" aria-label="심층취재">' +
+          defs.push({ id: "deepdive", label: deepdive[0].kind || "심층취재" });
+          html += '<section class="deep briefing-section" id="sec-deepdive" aria-label="' + (deepdive[0].kind || "심층취재") + '">' +
             deepdive.map(function (it, i) { return renderDeepdive(day, it, i); }).join("") + "</section>";
         }
         if (facing.length) {
