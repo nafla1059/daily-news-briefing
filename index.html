@@ -12,6 +12,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NEWS" />
   <title>뉴스</title>
+  <script>
+    /* Before anything is drawn, so that a dark page never starts out white. applyTheme() below does the rest. */
+    try {
+      var mode = localStorage.getItem("briefing_theme");
+      if (mode === "dark" || (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("theme-meta").setAttribute("content", "#1A1418");
+      }
+    } catch (e) {}
+  </script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -19,6 +29,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&display=swap" rel="stylesheet" />
+  <!-- only the letters of the five Focus names -->
+  <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Nanum+Myeongjo&text=Focus%20%EC%82%AC%ED%9A%8C%EC%A7%80%EC%A0%95%ED%95%99%EA%B2%BD%EC%A0%9C%EA%B3%BC%EB%AC%B8%ED%99%94&display=swap" rel="stylesheet" />
   <style>
     /* Dyed cotton paper, one ink, one typeface, one width of text. Every section is a single sheet from its name to its end: the
        front page has the weekday's colour, 심층취재 is blue, 사설 is pearl grey, everything else is natural white. The only light
@@ -62,6 +74,7 @@
       --t-title: 1.3125rem;
       --t-name: 1.75rem;
 
+      color-scheme: light; /* scroll bars and lists the browser draws itself */
       --font-scale: 1;
       --room: 100vw;
       --gutter: 20px;
@@ -83,6 +96,7 @@
 
     html[data-theme="dark"] {
       --raw: #1A1418;
+      color-scheme: dark;
       --bg: #1A1418;
       --grain: url("./grain-night.jpg") 0 0 / 220px;
       --blend: overlay;
@@ -174,6 +188,9 @@
       outline: 1px solid var(--ink);
       outline-offset: 4px;
     }
+
+    /* What a finger is on goes pale at once */
+    button:not(:disabled):active, a:active, summary:active { opacity: 0.55; }
 
     [hidden] { display: none !important; }
 
@@ -391,6 +408,13 @@
 
     .fig .pic { display: block; width: 100%; height: auto; overflow: visible; }
     .fig .pic text { fill: var(--ink-small); font-size: 15px; font-weight: var(--w-small); }
+
+    .fig table { width: 100%; border-collapse: collapse; color: var(--ink-small); font-variant-numeric: tabular-nums; }
+    .fig th, .fig td { padding: 8px 0 8px 12px; text-align: right; vertical-align: baseline; font-weight: inherit; }
+    .fig th:first-child, .fig td:first-child { padding-left: 0; text-align: left; }
+    .fig thead th { padding-top: 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+    .fig tbody tr + tr > * { border-top: 1px solid var(--tint); }
+    .fig tr.main > * { color: var(--ink); font-weight: var(--w-main); }
 
     /* the one the title speaks of: its name and number are bold and dark, the others step back */
     .fig .rows, .fig .columns, .fig .parts { color: var(--ink-small); }
@@ -624,6 +648,9 @@
     .opening { padding-top: var(--pad); }
     .has-plate .opening { border-bottom: 1px solid var(--ink); } /* the ground the drawing stands on */
     .deep .section-name { margin: 0 var(--edge); }
+    /* Focus 사회, 지정학, 경제, 과학, 문화: an older letter, the field small beside it (2026-12-29, chosen by the reader) */
+    .focus-name { font-family: "Goudy Bookletter 1911", var(--serif); font-size: 1.24em; letter-spacing: 0; }
+    .focus-field { margin-left: 0.5em; font-family: "Nanum Myeongjo", var(--serif); font-size: 0.64em; letter-spacing: 0; }
 
     .long-head,
     .long-body,
@@ -667,6 +694,7 @@
       letter-spacing: -0.03em;
     }
 
+    .part-name.within { margin-top: 48px; word-break: keep-all; }
     .part .figs { margin: 48px 0; }
     .figs .fig + .fig { margin-top: 56px; }
 
@@ -752,6 +780,8 @@
       padding: 26px var(--edge) 28px;
       overflow-x: auto;
       scrollbar-width: none;
+      scroll-snap-type: x proximity; /* pushed, it comes to rest with a whole paper at the edge */
+      scroll-padding-inline: var(--edge);
     }
 
     .shelf .books::-webkit-scrollbar { display: none; }
@@ -764,7 +794,7 @@
       .shelf-turn:not([hidden]) { display: flex; }
     }
 
-    .shelf .book { flex: 0 0 clamp(138px, 38cqi, 166px); aspect-ratio: 10 / 24; } /* on a phone the third one looks in from the edge */
+    .shelf .book { scroll-snap-align: start; flex: 0 0 clamp(138px, 38cqi, 166px); aspect-ratio: 10 / 24; } /* on a phone the third one looks in from the edge */
 
     .book {
       position: relative;
@@ -984,7 +1014,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; scroll-behavior: auto !important; }
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
 
     @media (min-width: 960px) {
@@ -1892,6 +1922,8 @@ html[data-theme="dark"] .setting-select {
   html.ask-open body { padding-right: var(--ask-width); }
   html.ask-open .bottom-nav { right: var(--ask-width); }
   html.ask-open .resume-bar { left: calc((100% - var(--ask-width)) / 2); }
+}
+@media (min-width: 960px) and (max-width: 1099px) {
   html.ask-open { --gutter: 24px; }
 }
 
@@ -2069,6 +2101,165 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   .ask-starter:first-child { border-top: none; }
   .ask-model-select, .setting-select { height: 44px; }
   .ask-setup .ask-empty-title { font-size: var(--t-text); font-weight: 700; }
+}
+/* 빨간펜과 형광펜 (2026-12-29): publish_briefing.py가 index.html 안에 넣는다. 칠은 글자를 가리지 않게 옅다. */
+:root {
+  --pen: #A3201F;
+  --pen-wash: rgba(163, 32, 31, 0.09);
+  --hl-yuja: rgba(255, 233, 138, 0.55);
+  --hl-salgu: rgba(255, 190, 172, 0.55);
+  --hl-pul: rgba(190, 230, 152, 0.52);
+  --hl-lilac: rgba(207, 182, 248, 0.55);
+}
+html[data-theme="dark"] {
+  --pen: #EEA29B;
+  --pen-wash: rgba(238, 162, 155, 0.13);
+  --hl-yuja: rgba(240, 206, 96, 0.27);
+  --hl-salgu: rgba(244, 150, 122, 0.3);
+  --hl-pul: rgba(150, 204, 116, 0.26);
+  --hl-lilac: rgba(178, 148, 232, 0.32);
+}
+::highlight(hl-yuja) { background-color: var(--hl-yuja); }
+::highlight(hl-salgu) { background-color: var(--hl-salgu); }
+::highlight(hl-pul) { background-color: var(--hl-pul); }
+::highlight(hl-lilac) { background-color: var(--hl-lilac); }
+::highlight(pen) { background-color: var(--pen-wash); text-decoration: underline 1.5px var(--pen); }
+
+/* With a pen in hand a finger moving sideways draws; one moving up or down still turns the page */
+html.marking #briefing-main,
+html.marking #briefing-main *,
+html.marking #bookmarks-list,
+html.marking #bookmarks-list * { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
+html.marking :is(#briefing-main, #bookmarks-list) :is(p, h3, h4, blockquote) { cursor: text; }
+
+.mark-tools {
+  position: fixed;
+  right: calc((var(--edge) - var(--fab, 44px)) / 2);
+  bottom: calc(36px + var(--fab, 44px));
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mark-tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fab, 44px);
+  height: var(--fab, 44px);
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.mark-tool svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mark-tool.is-on { background: var(--ink); color: var(--bg); }
+.mark-tool.is-pen.is-on { border-color: var(--pen); background: var(--pen); }
+
+.mark-inks {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  display: flex;
+  height: var(--fab, 44px);
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.mark-inks[hidden] { display: none; }
+.mark-ink { display: grid; place-items: center; width: 40px; height: 100%; padding: 0; border: none; background: none; }
+.mark-ink::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--c); }
+.mark-ink.is-on::before { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }
+
+html.ask-open .mark-tools,
+html[data-tab="archive"] .mark-tools,
+html[data-tab="settings"] .mark-tools { visibility: hidden; }
+
+/* The note to a marked passage */
+.mark-sheet {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 56;
+  width: 380px;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+.mark-sheet[hidden] { display: none; }
+.mark-sheet { animation: sheet-up 0.2s ease-out; }
+@keyframes sheet-up { from { opacity: 0; translate: 0 14px; } }
+@media (max-width: 959px) { .ask-panel { animation: sheet-up 0.2s ease-out; } }
+.mark-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  padding-left: 14px;
+  border-left: 2px solid var(--pen);
+  font-size: var(--t-ui);
+  line-height: 1.65;
+}
+.mark-sheet textarea {
+  display: block;
+  width: 100%;
+  field-sizing: content; /* it grows with what is written */
+  min-height: 84px;
+  max-height: 30vh; /* the keyboard takes the rest */
+  margin-top: 14px;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* smaller, and an iPhone zooms in */
+  line-height: 1.6;
+  resize: none;
+}
+.mark-sheet textarea::placeholder { color: var(--ink-tertiary); opacity: 1; }
+.mark-answer { margin: 4px 0 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: var(--t-ui); line-height: 1.6; }
+.mark-answer[hidden] { display: none; }
+.mark-foot { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.mark-state { flex: 1; color: var(--ink-secondary); font-size: var(--t-label); }
+.mark-foot button { min-height: 44px; padding: 0 12px; border: none; background: none; color: inherit; font-size: var(--t-ui); }
+.mark-foot button[hidden] { display: none; }
+.mark-foot .mark-save { padding: 0 18px; border-radius: var(--radius); background: var(--ink); color: var(--bg); }
+
+@media (max-width: 959px) {
+  .mark-tools {
+    right: 62px;
+    bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    z-index: 51;
+    flex-direction: row;
+    gap: 0;
+  }
+  .mark-tool { width: 38px; height: 44px; border-color: transparent; background: none; }
+  .mark-tool svg { width: 21px; height: 21px; }
+  .mark-tool::before { content: ""; position: absolute; inset: 4px 1px; z-index: -1; border-radius: 999px; }
+  .mark-tool.is-on { background: none; }
+  .mark-tool.is-pen.is-on { border-color: transparent; background: none; }
+  .mark-tool.is-on::before { background: var(--ink); }
+  .mark-tool.is-pen.is-on::before { background: var(--pen); }
+  .mark-inks { right: -48px; bottom: calc(100% + 12px); height: 46px; }
+  .mark-ink { width: 46px; }
+  html.marking .app-toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+  .mark-sheet { right: 0; bottom: var(--mark-kb, 0px); left: 0; width: auto; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; }
+}
+/* The menu makes room for the two pens beside the question button */
+@media (max-width: 759px) {
+  .bottom-nav-inner { display: flex; justify-content: space-between; padding: 0 150px 0 16px; }
+  .nav-tab { letter-spacing: -0.04em; white-space: nowrap; }
+}
+@media (max-width: 350px) {
+  .bottom-nav-inner { padding: 0 142px 0 8px; }
+  .nav-tab { font-size: 12px; }
 }
   </style>
 </head>
@@ -2285,6 +2476,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           el.classList.remove("is-visible");
         }, 2100);
       }
+      window.briefingToast = showToast; /* the pens speak through it too */
 
       function itemKey(item, dayDate, secLabel) {
         var u = safeUrl(item && item.url);
@@ -2341,21 +2533,32 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       /* Whatever frames the page is of the sheet it touches: the section bar and, above it, the window's title bar or a phone's
          status bar; the menu at the foot. Nothing of another colour stands beside what is being read. */
       var GRAIN = 0.965; /* how much of the light the grain leaves by day; at night it takes none */
-      function sheetAt(y) {
-        var on = document.querySelector(".page-shell");
+      function sheetsAt(heights) {
+        var on = heights.map(function () { return document.querySelector(".page-shell"); });
         if (activeTab === "today") document.querySelectorAll(".cover, .deep, .essays").forEach(function (el) {
           var r = el.getBoundingClientRect();
-          if (r.top <= y && r.bottom > y) on = el;
+          heights.forEach(function (y, i) { if (r.top <= y && r.bottom > y) on[i] = el; });
         });
-        return getComputedStyle(on).backgroundColor;
+        return on.map(function (el) { return getComputedStyle(el).backgroundColor; });
       }
 
+      var framed = ""; /* what the frame wears now: nothing is written again while it stays the same */
       function matchFrame() {
-        document.getElementById("section-pills").style.setProperty("--under", sheetAt(42));
-        document.querySelector(".bottom-nav").style.setProperty("--under", sheetAt(window.innerHeight - 60));
+        var under = sheetsAt([42, window.innerHeight - 60, 1]);
         var left = document.documentElement.getAttribute("data-theme") === "dark" ? 1 : GRAIN;
-        document.getElementById("theme-meta").setAttribute("content", "rgb(" + sheetAt(1).match(/[\d.]+/g).slice(0, 3)
+        if (framed === under.join() + left) return;
+        framed = under.join() + left;
+        document.getElementById("section-pills").style.setProperty("--under", under[0]);
+        document.querySelector(".bottom-nav").style.setProperty("--under", under[1]);
+        document.getElementById("theme-meta").setAttribute("content", "rgb(" + under[2].match(/[\d.]+/g).slice(0, 3)
           .map(function (n) { return Math.round(n * left); }).join(", ") + ")");
+      }
+
+      /* A new day or view comes up out of the paper instead of jumping in */
+      function arrive() {
+        var view = document.getElementById("view-" + activeTab);
+        if (!view || !view.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        view.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
       }
 
       /* What follows from the layout, whenever that changes */
@@ -2993,6 +3196,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<div class="block-paras">' +
           paras
             .map(function (p, i) {
+              if (p.slice(0, 4) === "### ") return '<h4 class="part-name within">' + typeset(p.slice(4)) + "</h4>" + ((after && after[i]) || ""); /* a heading the writer has set inside a long piece */
               var said = p.slice(0, 2) === "> "; /* an original's own words */
               return (said ? "<blockquote>" : "") + '<p class="' + cls + '">' + formatInlineBold(setColumn(said ? p.slice(2) : p)) + "</p>" + (said ? "</blockquote>" : "") + ((after && after[i]) || "");
             })
@@ -3115,6 +3319,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         var X = items.map(function (it, i) { return 5 + (SHEET - 10) * (timed ? (years[i] - years[0]) / (years[n - 1] - years[0]) : i / (n - 1)); });
         if (X.some(function (x, i) { return i && x - X[i - 1] < 38; })) {
           if (timed && n < 7) return rowsOf(fig);
+          if (!timed || n < 9) /* a long run of years keeps its true distances */
           X = items.map(function (it, i) { return 5 + (SHEET - 10) * i / (n - 1); });
         }
         var all = values.concat(goal ? goal.value : []), low = least(all), high = most(all), span = Math.max(high - low, most(all.map(Math.abs)) * 0.2) || 1, mid = (low + high) / 2;
@@ -3172,9 +3377,14 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           '<path d="M' + P.map(function (p) { return r1(p[0]) + " " + r1(p[1]); }).join("L") + '" fill="none" stroke="var(--lead)" stroke-width="2.5" stroke-linejoin="round"/>' + marks + words + "</svg>";
       }
 
-      var FORMS = { bars: shareOf, columns: columnsOf, split: partsOf, house: partsOf, line: lineOf };
+      function tableOf(fig) {
+        var row = function (cells, tag) { return cells.map(function (c, i) { return i ? "<" + tag + ">" + typeset(c) + "</" + tag + ">" : '<th scope="' + (tag === "th" ? "col" : "row") + '">' + typeset(c) + "</th>"; }).join(""); };
+        return "<table><thead><tr>" + row(fig.head, "th") + "</tr></thead><tbody>" + fig.rows.map(function (r) { return "<tr" + (r.main ? ' class="main"' : "") + ">" + row(r.cells, "td") + "</tr>"; }).join("") + "</tbody></table>";
+      }
+
+      var FORMS = { bars: shareOf, columns: columnsOf, split: partsOf, house: partsOf, line: lineOf, table: tableOf };
       function renderFigure(fig) {
-        if (!fig || !Array.isArray(fig.items) || !fig.items.length) return "";
+        if (!fig || !(fig.draw === "table" ? fig.rows : Array.isArray(fig.items) && fig.items.length)) return "";
         var drawn = "";
         try { drawn = (FORMS[fig.draw] || rowsOf)(fig); } catch (e) { try { drawn = rowsOf(fig); } catch (again) { return ""; } } /* one bad drawing must not cost the reader the paper */
         return '<figure class="fig"' + (/^[a-z]+$/.test(fig.hue || "") ? ' data-hue="' + fig.hue + '"' : "") + '><figcaption>' + sense(fig.title, "") +
@@ -3270,6 +3480,13 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       function seatFigures(figures, parts) {
         var seats = parts.map(function () { return {}; });
         figures.forEach(function (fig) {
+          if (fig.after != null) { /* the writer has chosen the place */
+            var n = 0, i = fig.after - 1;
+            while (n < parts.length - 1 && i >= splitIntoParagraphs(parts[n][1]).length) { i -= splitIntoParagraphs(parts[n][1]).length; n += 1; }
+            i = Math.min(i, splitIntoParagraphs(parts[n][1]).length - 1);
+            seats[n][i] = (seats[n][i] || "") + '<div class="figs">' + renderFigure(fig) + "</div>";
+            return;
+          }
           var best = [Math.min(1, parts.length - 1), -1, 0];
           parts.forEach(function (p, n) {
             splitIntoParagraphs(p[1]).forEach(function (text, i) {
@@ -3283,6 +3500,11 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         return seats;
       }
 
+      function sectionName(name) {
+        var m = /^Focus ?(.*)$/.exec(name);
+        return m ? '<span class="focus-name">Focus</span> <span class="focus-field">' + esc(m[1]) + "</span>" : name;
+      }
+
       /* 심층취재 opens on full colour with the day's drawing; without one, with its (first) figure. After a drawing the figures
          follow the part that argues with them. */
       function renderDeepdive(day, item, i) {
@@ -3291,7 +3513,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         registerSnapshot(k, day, "심층취재", item, item.context || prose[0] || "");
         var body = storyText(item), head = splitHeadline(item.title), front = i === 0 && day.front ? day.front : {};
         /* papers before 25 December 2026 keep all their figures together; since then the first opens the piece, unless a plate does */
-        var all = item.figures || [], seated = day.date >= "2026-12-25", first = !seated ? all : front.deep_plate ? [] : all.slice(0, 1);
+        var all = item.figures || [], seated = day.date >= "2026-12-25", first = !seated ? all : front.deep_plate ? [] : all.some(function (f) { return f.after != null; }) ? all.filter(function (f) { return f.after === 0; }).slice(0, 1) : all.slice(0, 1);
         var figures = first.map(renderFigure).join("");
         if (figures) figures = '<div class="figs">' + figures + "</div>";
         var parts = [["배경", item.context], ["근거", item.evidence], ["쟁점", item.impact], ["앞으로", item.watch_points]].filter(function (p) { return p[1]; });
@@ -3304,7 +3526,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
             (front.deep_plate && n === beside ? figures : "") + "</section>";
         });
         return '<article class="deepdive-card' + (front.deep_plate ? " has-plate" : "") + (isRead(k) ? " is-read" : "") + '" data-card-key="' + esc(k) + '">' +
-          '<header class="opening"><h2 class="section-name">' + (item.kind || "심층취재") + "</h2>" + longHead(item, k, body, head, "display") +
+          '<header class="opening"><h2 class="section-name">' + sectionName(item.kind || "심층취재") + "</h2>" + longHead(item, k, body, head, "display") +
           (front.deep_plate ? '<div class="plate">' + front.deep_plate + "</div>" : figures) + "</header>" +
           (front.deep_plate ? '<div class="small plate-caption">' + PLATE_CREDIT + "</div>" : "") +
           '<div class="long-body">' + html[0] + (html.length > 1 ? '<div class="long-rest' + (plainly ? "" : " part-rest") + '">' + html.slice(1).join("") + "</div>" : "") +
@@ -3494,6 +3716,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         document.title = (day.display_date || day.date) + " 뉴스";
         document.getElementById("masthead-date").textContent = shortDate(day);
         document.documentElement.setAttribute("data-day", weekdayOf(day));
+        document.documentElement.setAttribute("data-date", day.date);
 
         var sec = day.sections || {};
         var deepdive = sec.deepdive || [];
@@ -3688,6 +3911,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         renderDay(idx);
         window.scrollTo({ top: 0, behavior: "instant" });
         resumePlace();
+        arrive();
       }
 
       document.getElementById("resume-top").addEventListener("click", function () {
@@ -3736,6 +3960,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         if (tab === "today" && !(todayPlace && goToPlace(todayPlace))) resumePlace();
         lastScrollY = window.scrollY;
         if (tab === "today") updateActiveSectionPill();
+        arrive();
       }
 
       function show(tab, idx) {
@@ -3939,11 +4164,16 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
       }
 
       var wide = window.matchMedia("(min-width: 960px)");
-      window.addEventListener("scroll", function () {
+      var scrollFrame = 0;
+      window.addEventListener("scroll", function () { /* measured once for each picture drawn, however often it is told */
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(onScroll);
+      }, { passive: true });
+      function onScroll() {
+        scrollFrame = 0;
         var y = window.scrollY || 0;
         if (activeTab === "today") {
+          matchFrame(); /* measures before anything is written */
           placeSun();
-          matchFrame();
           if (y > 88 && (y - lastScrollY) > 8) {
             document.documentElement.classList.add("topbar-hidden");
           } else if ((lastScrollY - y) > 6 || y <= 60) {
@@ -3959,17 +4189,19 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
         }
         lastScrollY = y;
         if (activeTab === "today" && !placeTimer) placeTimer = setTimeout(savePlace, 400);
-      }, { passive: true });
+      }
 
       /* Horizontal swipe on Today view for prev/next day */
+      document.addEventListener("touchstart", function () {}, { passive: true }); /* without this an iPhone never shows :active */
       var touchStartX = 0;
       var touchStartY = 0;
       var touchIgnore = false;
       var todayView = document.getElementById("view-today");
       todayView.addEventListener("touchstart", function (e) {
         if (!e.touches || e.touches.length !== 1) return;
-        touchIgnore = Boolean(e.target.closest(".section-pills, .books, button, a, select, input"));
+        touchIgnore = document.documentElement.classList.contains("marking") || Boolean(e.target.closest(".section-pills, .books, button, a, select, input"));
         touchStartX = e.touches[0].clientX;
+        if (touchStartX < 28 || touchStartX > window.innerWidth - 28) touchIgnore = true; /* the phone's own back gesture */
         touchStartY = e.touches[0].clientY;
       }, { passive: true });
 
@@ -4037,7 +4269,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           .then(function (data) {
             if (Array.isArray(data) && data.length) {
               if (manual) savePlace();
-              archive = data;
+              archive = window.briefingDays = data;
               freshPaper = false;
               document.getElementById("fresh-bar").hidden = true;
               var nextIdx = 0;
@@ -4179,7 +4411,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
           var script = document.createElement("script");
           script.src = "./data/archive.js";
           script.onload = function () {
-            archive = Array.isArray(window.__BRIEFING_ARCHIVE__) ? window.__BRIEFING_ARCHIVE__ : [];
+            archive = window.briefingDays = Array.isArray(window.__BRIEFING_ARCHIVE__) ? window.__BRIEFING_ARCHIVE__ : [];
             renderDay(resolveInitialIndex());
           };
           script.onerror = function () {
@@ -4270,7 +4502,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   ] : [
     "오늘의 큰 흐름 3가지",
     "오늘 기사들의 연결점",
-    "심층취재 3줄 요약"
+    "긴 글 3줄 요약"
   ];
   var ENGINES = {
     gemini: { id: "gemini", short: "Gemini", label: "Gemini", loginCmd: "agy login", missing: "이 맥에서 Antigravity 명령줄 도구(agy)를 찾지 못했습니다." },
@@ -4307,7 +4539,6 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   var followUp = null; /* the story a chosen sentence came from, until the panel closes */
   var turns = [];
   var running = null;
-  var days = [];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -4893,12 +5124,8 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   }
 
   /* ---- What the reader is looking at ---- */
-  function loadDays() {
-    return fetch("./data/archive.json", { cache: "no-cache" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { if (Array.isArray(d)) days = d; })
-      .catch(function () {});
-  }
+  /* The page has already read every paper; asking for them again would only slow it down */
+  function papers() { return window.briefingDays || []; }
 
   function plain(s) { return String(s || "").replace(/\*\*/g, "").trim(); }
 
@@ -4929,6 +5156,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
   }
 
   function findItem(match) {
+    var days = papers();
     for (var i = 0; i < days.length; i++) {
       var sec = days[i].sections || {};
       for (var k in sec) {
@@ -4942,6 +5170,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 
   function currentDay() {
     var date = new URLSearchParams(location.search).get("date");
+    var days = papers();
     return days.find(function (d) { return d.date === date; }) || days[0];
   }
 
@@ -5418,10 +5647,394 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
     if (e.key === "Escape" && !panel.hidden && !e.isComposing) leave();
   });
 
-  loadDays();
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) loadDays(); });
   seat();
   try { if (ON_MAC && localStorage.getItem(OPEN_KEY) === "1") open(false); } catch (e) {}
+})();
+  </script>
+  <script>
+/* 빨간펜과 형광펜. publish_briefing.py가 index.html 안에 넣는다.
+   - 펜을 켜고 글자 위를 옆으로 쓸면 칠해지고, 위아래로 밀면 그대로 넘어간다.
+   - 형광펜은 이 기기에만 남는다. 빨간펜(첨삭)은 맥의 server.py로 보내고, 닿지 않으면 설정의 ‘보내기’로 내보낸다.
+   - 글자에 표시를 끼워 넣지 않고 CSS Highlight로 칠한다. 자리는 띄어쓰기를 뺀 글자 수로 기억하고, 바뀌었으면 고른 글로 찾는다. */
+(function () {
+  "use strict";
+  if (!window.CSS || !CSS.highlights || !window.Highlight) return; /* an older browser cannot paint */
+
+  var root = document.documentElement;
+  var ON_MAC = root.getAttribute("data-ask") === "mac";
+  var KEY = "briefing_marks_v1", INK_KEY = "briefing_mark_ink_v1", MAC_KEY = "briefing_mac_host_v1";
+  var INKS = [["yuja", "유자"], ["salgu", "살구"], ["pul", "풀빛"], ["lilac", "라일락"]];
+  var ROOTS = "#briefing-main, #bookmarks-list";
+  var NOTHING = /[\s\u00a0\u00ad\u200b\u2060]/;
+  var BLOCKS = "p, h3, h4, blockquote, li";
+
+  function load(key, other) { try { return JSON.parse(localStorage.getItem(key)) || other; } catch (e) { return other; } }
+  function keep(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+  var marks = load(KEY, []);
+  if (!Array.isArray(marks)) marks = [];
+  var ink = load(INK_KEY, "yuja");
+  if (!INKS.some(function (i) { return i[0] === ink; })) ink = "yuja";
+  var tool = ""; /* "pen", "hl" or none */
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    if (tag === "button") n.type = "button";
+    return n;
+  }
+  function say(text) {
+    window.briefingToast(text);
+  }
+  function save() { if (!keep(KEY, marks)) say("저장 공간 부족"); showCount(); }
+
+  /* ---- The letters of a story, without its spaces ---- */
+  function letters(card) {
+    var walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      return n.parentElement.closest("button, svg, .figs, .src") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    } });
+    var map = { text: "", at: [], gap: [], nodes: new Map() }, node, block = null, gap = true;
+    while ((node = walk.nextNode())) {
+      var here = node.parentElement.closest(BLOCKS);
+      if (here !== block) { gap = true; block = here; }
+      map.nodes.set(node, map.at.length);
+      for (var i = 0; i < node.data.length; i++) {
+        var c = node.data[i];
+        if (NOTHING.test(c)) { if (/[\s\u00a0]/.test(c)) gap = true; continue; }
+        map.text += c;
+        map.at.push([node, i]);
+        map.gap.push(gap);
+        gap = false;
+      }
+    }
+    return map;
+  }
+  function rangeOf(map, from, to) {
+    var a = map.at[from], b = map.at[to - 1];
+    if (!a || !b || to <= from) return null;
+    var r = document.createRange();
+    r.setStart(a[0], a[1]);
+    r.setEnd(b[0], b[1] + 1);
+    return r;
+  }
+  function wordsOf(map, from, to) {
+    var out = "";
+    for (var i = from; i < to; i++) out += (i > from && map.gap[i] ? " " : "") + map.text[i];
+    return out;
+  }
+  function placeOf(map, m) { /* where a mark stands now; its story may have been mended since */
+    var bare = m.quote.replace(/\s+/g, ""), best = -1;
+    if (map.text.substr(m.from, bare.length) === bare) return m.from;
+    for (var i = map.text.indexOf(bare); i >= 0; i = map.text.indexOf(bare, i + 1)) if (best < 0 || Math.abs(i - m.from) < Math.abs(best - m.from)) best = i;
+    return best;
+  }
+  function pointAt(x, y, card, map) { /* the number of letters before the point, or -1 */
+    var node, offset, p;
+    if (document.caretPositionFromPoint) { p = document.caretPositionFromPoint(x, y); node = p && p.offsetNode; offset = p && p.offset; }
+    else if (document.caretRangeFromPoint) { p = document.caretRangeFromPoint(x, y); node = p && p.startContainer; offset = p && p.startOffset; }
+    if (!node || !card.contains(node) || !map.nodes.has(node)) return -1;
+    var n = map.nodes.get(node);
+    while (n < map.at.length && map.at[n][0] === node && map.at[n][1] < offset) n++;
+    return n;
+  }
+
+  /* ---- Painting ---- */
+  function paint(draft) {
+    var sets = { pen: new Highlight() };
+    INKS.forEach(function (i) { sets["hl-" + i[0]] = new Highlight(); });
+    sets.pen.priority = 2;
+    document.querySelectorAll(ROOTS.split(", ").map(function (r) { return r + " [data-card-key]"; }).join(", ")).forEach(function (card) {
+      var key = card.getAttribute("data-card-key"), map = null;
+      marks.forEach(function (m) {
+        if (m.key !== key || m.gone) return;
+        map = map || letters(card);
+        var from = placeOf(map, m), r = from < 0 ? null : rangeOf(map, from, from + m.quote.replace(/\s+/g, "").length);
+        if (r) sets[m.kind === "pen" ? "pen" : "hl-" + m.ink].add(r);
+      });
+    });
+    if (draft) sets[tool === "pen" ? "pen" : "hl-" + ink].add(draft);
+    Object.keys(sets).forEach(function (name) { CSS.highlights.set(name, sets[name]); });
+  }
+  var paintTimer = 0;
+  function later() { clearTimeout(paintTimer); paintTimer = setTimeout(function () { if (!stroke) paint(); }, 80); }
+  document.querySelectorAll(ROOTS).forEach(function (r) { new MutationObserver(later).observe(r, { childList: true, characterData: true, subtree: true }); });
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function markFrom(card, map, from, to, kind) {
+    var h = card.querySelector("h3"), title = h ? letters(h) : null;
+    return { id: newId(), kind: kind, key: card.getAttribute("data-card-key"), date: root.getAttribute("data-date") || "",
+      title: title ? wordsOf(title, 0, title.at.length) : "", from: from, quote: wordsOf(map, from, to) };
+  }
+
+  /* A new stroke joins strokes of its own colour and covers those of another */
+  function highlight(card, map, from, to) {
+    var key = card.getAttribute("data-card-key"), rest = [], kept = [];
+    marks.forEach(function (m) {
+      var a = m.key === key && m.kind === "hl" ? placeOf(map, m) : -1, b = a + m.quote.replace(/\s+/g, "").length;
+      if (a < 0 || b <= from || a >= to) { kept.push(m); return; }
+      if (m.ink === ink) { from = Math.min(from, a); to = Math.max(to, b); return; }
+      if (a < from) rest.push([a, from, m.ink]);
+      if (b > to) rest.push([to, b, m.ink]);
+    });
+    marks = kept;
+    rest.concat([[from, to, ink]]).forEach(function (r) { var m = markFrom(card, map, r[0], r[1], "hl"); m.ink = r[2]; marks.push(m); });
+    save();
+    paint();
+  }
+
+  function markAt(x, y, card, kind) {
+    var map = letters(card), n = pointAt(x, y, card, map), key = card.getAttribute("data-card-key");
+    if (n < 0) return null;
+    return marks.filter(function (m) {
+      if (m.key !== key || m.gone || m.kind !== kind) return false;
+      var a = placeOf(map, m);
+      return a >= 0 && n >= a && n <= a + m.quote.replace(/\s+/g, "").length;
+    }).pop() || null;
+  }
+
+  /* ---- Drawing ---- */
+  var stroke = null, drawnAt = 0;
+  function cardAt(target) {
+    if (!target.closest || !target.closest(ROOTS) || target.closest("button, .figs, .src") || !target.closest(BLOCKS)) return null;
+    return target.closest("[data-card-key]");
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (!tool || !e.isPrimary || e.button || !sheet.hidden) return;
+    var card = cardAt(e.target);
+    if (!card) return;
+    var map = letters(card), n = pointAt(e.clientX, e.clientY, card, map);
+    if (n >= 0) stroke = { id: e.pointerId, card: card, map: map, start: n, end: n, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, finger: e.pointerType !== "mouse", on: false };
+  });
+  function follow() {
+    var n = pointAt(stroke.px, stroke.py, stroke.card, stroke.map);
+    if (n >= 0) stroke.end = n;
+    var s = span();
+    paint(s && rangeOf(stroke.map, s[0], s[1]));
+  }
+  function span() { /* a finger is blunt, so its stroke takes whole words */
+    var a = Math.min(stroke.start, stroke.end), b = Math.max(stroke.start, stroke.end), gap = stroke.map.gap;
+    if (stroke.finger) {
+      a = Math.min(a, gap.length - 1);
+      while (a > 0 && !gap[a]) a--;
+      if (b <= a) b = a + 1;
+      while (b < gap.length && !gap[b]) b++;
+    }
+    return b > a ? [a, b] : null;
+  }
+  function drift() { /* near the edge of the screen the paper moves on by itself */
+    if (!stroke || !stroke.on) return;
+    var low = window.innerHeight - 100 - stroke.py, high = stroke.py - 70;
+    var by = low < 0 ? 5 : high < 0 ? -5 : 0;
+    if (by) { window.scrollBy({ top: by, behavior: "instant" }); follow(); }
+    requestAnimationFrame(drift);
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    stroke.px = e.clientX;
+    stroke.py = e.clientY;
+    if (!stroke.on) {
+      if (Math.abs(e.clientX - stroke.x) + Math.abs(e.clientY - stroke.y) < 6) return;
+      stroke.on = true;
+      requestAnimationFrame(drift);
+    }
+    follow();
+  });
+  document.addEventListener("pointercancel", function () { if (stroke) { stroke = null; paint(); } }); /* the finger was turning the page */
+  document.addEventListener("pointerup", function (e) {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    var s = stroke, reach = s.on ? span() : null;
+    stroke = null;
+    if (!s.on) return;
+    drawnAt = Date.now();
+    if (!reach) { paint(); return; }
+    if (tool === "hl") highlight(s.card, s.map, reach[0], reach[1]);
+    else write(markFrom(s.card, s.map, reach[0], reach[1], "pen"), true);
+  });
+  ["selectstart", "dragstart", "contextmenu"].forEach(function (name) {
+    document.addEventListener(name, function (e) {
+      var at = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+      if (tool && at && at.closest(ROOTS)) e.preventDefault();
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(ROOTS) || e.target.closest("button")) return;
+    var card = cardAt(e.target);
+    if (!tool) { /* a corrected passage opens its note */
+      var old = card && !e.target.closest("a") && window.getSelection().isCollapsed && sheet.hidden && markAt(e.clientX, e.clientY, card, "pen");
+      if (old) { e.stopPropagation(); write(old); }
+      return;
+    }
+    e.preventDefault(); /* a title does not lead away while a pen is in hand */
+    e.stopPropagation();
+    if (!card || Date.now() - drawnAt < 400 || !sheet.hidden) return;
+    var hit = markAt(e.clientX, e.clientY, card, tool);
+    if (tool === "hl") {
+      if (!hit) return;
+      if (hit.ink === ink) marks.splice(marks.indexOf(hit), 1); else hit.ink = ink;
+      save();
+      paint();
+      return;
+    }
+    if (hit) { write(hit); return; }
+    var map = letters(card), block = e.target.closest(BLOCKS), from = -1, to = -1; /* a tap takes the whole paragraph */
+    map.at.forEach(function (at, i) { if (block.contains(at[0])) { if (from < 0) from = i; to = i + 1; } });
+    if (from >= 0) write(markFrom(card, map, from, to, "pen"), true);
+  }, true);
+
+  /* ---- The note ---- */
+  var sheet = el("form", "mark-sheet"), quote = el("p", "mark-quote"), field = el("textarea"), answer = el("p", "mark-answer");
+  var foot = el("div", "mark-foot"), state = el("span", "mark-state"), drop = el("button", "", "지우기"), shut = el("button", "", "닫기"), done = el("button", "mark-save", "저장");
+  sheet.hidden = answer.hidden = true;
+  sheet.setAttribute("aria-label", "첨삭");
+  field.placeholder = "의견이나 고친 문장";
+  field.setAttribute("aria-label", "의견");
+  field.maxLength = 3000;
+  done.type = "submit";
+  [state, drop, shut, done].forEach(function (n) { foot.appendChild(n); });
+  [quote, field, answer, foot].forEach(function (n) { sheet.appendChild(n); });
+  document.body.appendChild(sheet);
+  var open = null, fresh = false;
+
+  function write(m, isNew) {
+    open = m;
+    fresh = !!isNew;
+    quote.textContent = m.quote;
+    field.value = m.note || "";
+    answer.textContent = m.answer ? "답: " + m.answer : "";
+    answer.hidden = !m.answer;
+    state.textContent = fresh ? "" : m.sent ? "맥에 보냄" : m.shared ? "내보냄" : "이 기기에만 있음";
+    drop.hidden = fresh;
+    sheet.hidden = false;
+    document.getElementById("app-toast").classList.remove("is-visible");
+    if (fresh) { marks.push(m); paint(); marks.pop(); }
+    seat();
+    if (fresh) field.focus({ preventScroll: true });
+  }
+  function away() { sheet.hidden = true; open = null; field.blur(); paint(); }
+  shut.addEventListener("click", away);
+  drop.addEventListener("click", function () {
+    if (open.sent) { open.gone = true; open.sent = false; } else marks.splice(marks.indexOf(open), 1);
+    save();
+    away();
+    send();
+  });
+  sheet.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var note = field.value.trim();
+    if (fresh || note !== open.note) {
+      open.note = note;
+      open.sent = open.shared = false;
+      open.answer = "";
+      if (fresh) marks.push(open);
+      save();
+    }
+    away();
+    send();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.isComposing) return;
+    if (!sheet.hidden) away(); else if (tool) take("");
+  });
+  function seat() { /* above the phone's keyboard */
+    var vv = window.visualViewport;
+    if (vv) root.style.setProperty("--mark-kb", (vv.scale > 1.05 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))) + "px");
+  }
+  if (window.visualViewport) ["resize", "scroll"].forEach(function (n) { window.visualViewport.addEventListener(n, function () { if (!sheet.hidden) seat(); }); });
+
+  /* ---- The two pens ---- */
+  var PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.3L16.2 4.5a1.7 1.7 0 0 1 2.4 0l.9.9a1.7 1.7 0 0 1 0 2.4L8.8 18.5z"></path><path d="M14.3 6.4l3.3 3.3"></path></svg>';
+  var MARKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 14.8l-1.4-1.4a1.3 1.3 0 0 1 0-1.8L15.6 4l4.4 4.4-7.6 7.8a1.3 1.3 0 0 1-1.8 0z"></path><path d="M8.3 13.9L5.6 16.6l1.8 1.8 2.7-2.7"></path><path d="M4 21h16"></path></svg>';
+  var tools = el("div", "mark-tools"), inks = el("div", "mark-inks"), buttons = {};
+  tools.setAttribute("role", "group");
+  tools.setAttribute("aria-label", "펜");
+  [["pen", "첨삭", PEN], ["hl", "형광펜", MARKER]].forEach(function (t) {
+    var b = buttons[t[0]] = el("button", "mark-tool is-" + t[0]);
+    b.innerHTML = t[2];
+    b.title = t[1];
+    b.setAttribute("aria-label", t[1]);
+    b.addEventListener("click", function () { take(tool === t[0] ? "" : t[0]); });
+    tools.appendChild(b);
+  });
+  INKS.forEach(function (i) {
+    var b = el("button", "mark-ink");
+    b.style.setProperty("--c", "var(--hl-" + i[0] + ")");
+    b.title = i[1];
+    b.setAttribute("aria-label", i[1]);
+    b.addEventListener("click", function () { ink = i[0]; keep(INK_KEY, ink); take("hl"); });
+    b.dataset.ink = i[0];
+    inks.appendChild(b);
+  });
+  tools.appendChild(inks);
+  document.body.appendChild(tools);
+  function take(next) {
+    if (!sheet.hidden) away();
+    if (next && next !== tool) { window.getSelection().removeAllRanges(); say(next === "pen" ? "고칠 글자를 옆으로 쓸기" : "칠할 글자를 옆으로 쓸기"); }
+    tool = next;
+    root.classList.toggle("marking", !!tool);
+    ["pen", "hl"].forEach(function (k) { buttons[k].classList.toggle("is-on", tool === k); buttons[k].setAttribute("aria-pressed", String(tool === k)); });
+    inks.hidden = tool !== "hl";
+    inks.querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.ink === ink); b.setAttribute("aria-pressed", String(b.dataset.ink === ink)); });
+  }
+  take("");
+  document.querySelector(".bottom-nav").addEventListener("click", function () { take(""); });
+
+  /* ---- To the Mac ---- */
+  function macPath() {
+    if (ON_MAC) return "/api/marks";
+    var host = "";
+    try { host = localStorage.getItem(MAC_KEY) || ""; } catch (e) {}
+    return host ? "https://" + host + "/api/marks" : "";
+  }
+  var sending = false;
+  function send() {
+    var path = macPath();
+    var pens = marks.filter(function (m) { return m.kind === "pen"; });
+    var out = pens.filter(function (m) { return !m.sent; });
+    var asked = pens.filter(function (m) { return !m.gone && !m.answer; }).map(function (m) { return m.id; });
+    if (!path || sending || !(out.length || asked.length)) return;
+    sending = true;
+    var said = out.map(function (m) { return [m, m.note, !!m.gone]; });
+    fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-News-Ask": "1" }, cache: "no-store",
+      body: JSON.stringify({ asked: asked, marks: out.map(function (m) { return m.gone ? { id: m.id, gone: true } : { id: m.id, date: m.date, title: m.title, quote: m.quote, note: m.note }; }) }) })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (d) {
+        said.forEach(function (s) { if (s[0].note === s[1] && !!s[0].gone === s[2]) s[0].sent = true; });
+        marks = marks.filter(function (m) { return !(m.gone && m.sent); });
+        marks.forEach(function (m) { if (d.answers && d.answers[m.id]) m.answer = d.answers[m.id]; });
+        save();
+      })
+      .catch(function () {}) /* it goes with the next one */
+      .then(function () { sending = false; });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) send(); });
+
+  /* 설정: what has not reached the Mac goes out as text */
+  var row = el("div", "setting-row"), about = el("div"), count = el("div", "setting-desc"), out = el("button", "ctrl-btn", "보내기");
+  about.appendChild(el("div", "setting-label", "첨삭"));
+  about.appendChild(count);
+  row.appendChild(about);
+  row.appendChild(out);
+  var box = el("div", "setting-card"), cards = document.querySelectorAll("#view-settings .setting-card");
+  box.appendChild(row);
+  if (cards.length) cards[cards.length - 1].before(box);
+  function left() { return marks.filter(function (m) { return m.kind === "pen" && !m.gone && !m.sent && !m.shared; }); }
+  function showCount() {
+    var all = marks.filter(function (m) { return m.kind === "pen" && !m.gone; }).length, n = left().length;
+    count.textContent = !all ? "아직 없음" : n ? "보내지 않은 것 " + n + "개" : all + "개 모두 보냄";
+    out.hidden = !n;
+  }
+  out.addEventListener("click", function () {
+    var list = left();
+    var text = "신문 첨삭입니다. marks.py add로 넣어 주세요.\n\n" + list.map(function (m) { return "[첨삭 " + m.id + "] " + m.date + " · " + m.title + "\n“" + m.quote + "”\n→ " + (m.note || ""); }).join("\n\n");
+    var gone = function () { list.forEach(function (m) { m.shared = true; }); save(); };
+    var copy = function () { navigator.clipboard.writeText(text).then(function () { gone(); say("복사됨"); }, function () { say("복사 실패"); }); };
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) navigator.share({ text: text }).then(gone, function (e) { if (e.name !== "AbortError") copy(); });
+    else copy();
+  });
+  showCount();
+  paint();
+  send();
 })();
   </script>
 </body>

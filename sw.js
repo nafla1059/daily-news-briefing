@@ -1,4 +1,5 @@
-const CACHE_NAME = "morning-briefing-pwa-d30fa5db";
+const CACHE_NAME = "morning-briefing-pwa-c3348993";
+const FONT_CACHE = "morning-briefing-fonts-v1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -33,7 +34,7 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          keys.filter((k) => k !== CACHE_NAME && k !== FONT_CACHE).map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
@@ -44,6 +45,25 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  /* The typeface: kept, so that a page opens in it at once and also without a network. The letters themselves never change;
+     the list of them is asked for again in the background. */
+  if (url.hostname === "fonts.gstatic.com" || url.hostname === "fonts.googleapis.com") {
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(req.url).then((cached) => {
+          if (cached && url.hostname === "fonts.gstatic.com") return cached;
+          const fetched = fetch(new Request(req.url, { mode: "cors", credentials: "omit" })).then((res) => {
+            if (res && res.ok) cache.put(req.url, res.clone());
+            return res;
+          });
+          if (!cached) return fetched;
+          event.waitUntil(fetched.catch(() => null));
+          return cached;
+        })
+      )
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   const cacheKey = url.origin + url.pathname;
