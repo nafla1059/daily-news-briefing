@@ -618,6 +618,11 @@
       overflow: visible;
     }
 
+    /* a painted picture is cut out and lies on the day's colour. One that comes in from the right reaches the edge of the page.
+       At night a thin rim of paper keeps its dark parts from sinking into the ground */
+    .plate > svg.art-right { left: auto; right: calc(-1 * var(--edge)); }
+    html[data-theme="dark"] svg.art { --rim: rgba(239, 230, 216, 0.62); filter: drop-shadow(0.8px 0 0 var(--rim)) drop-shadow(-0.8px 0 0 var(--rim)) drop-shadow(0 0.8px 0 var(--rim)) drop-shadow(0 -0.8px 0 var(--rim)); }
+
     .caption-below,
     .caption-beside,
     .plate-note,
@@ -678,7 +683,7 @@
     .long-head .src::after { padding: 4px 0; }
 
     .opening .figs { padding: 4px 0 44px; }
-    .deep .plate { overflow: clip; aspect-ratio: 640 / 700; }
+    .deep .plate { overflow: clip; aspect-ratio: 640 / var(--tallness, 700); }
     .plate-caption { padding-top: 14px; }
 
     .deep .long-body { padding: 48px 0 56px; }
@@ -1146,6 +1151,9 @@
       .cover .plate { grid-area: 1 / 2 / -1; aspect-ratio: auto; height: 100%; min-height: 380px; }
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
+      .cover .plate > svg.art-right { left: auto; right: calc(-1 * var(--edge)); transform: none; }
+      .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
+
       /* a long story keeps the day's colour to its end: its text goes on under the drawing */
       .cover.is-spread { display: block; min-height: 0; }
       .is-spread .board { grid-template-rows: auto 1fr; padding-bottom: 72px; }
@@ -1214,6 +1222,8 @@
       .has-plate .long-head { padding-bottom: 8px; }
       .has-plate .plate { flex: 1 0 380px; aspect-ratio: auto; }
       .has-plate .plate > svg { left: calc((100% - var(--column)) / 2); width: auto; height: 100%; transform: translateX(-9.375%); }
+      .has-plate .plate > svg.art { left: 50%; transform: translateX(-50%); }
+      .has-plate .plate > svg.art-right { left: auto; right: 0; transform: none; }
 
       /* a drawing of today spans the text: what it says on the left, the drawing on the right */
       .fig .pic text { font-size: 12.4px; } /* the sheet is drawn larger here; its words are not */
@@ -3069,6 +3079,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         var box = svg && svg.getClientRects().length ? svg.getBBox() : null;
         if (box && box.height) svg.parentNode.style.setProperty("--tallness", Math.round(Math.min(800, Math.max(480, 800 - box.y)) + 16));
         fadeGround(svg);
+        document.querySelectorAll(".deep .plate > svg.art").forEach(function (art) { art.parentNode.style.setProperty("--tallness", art.viewBox.baseVal.height); });
       }
 
       /* Beside the text the ground fades out before it reaches the letters, however wide the window is: gone 20px left of the
