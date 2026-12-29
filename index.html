@@ -1152,14 +1152,31 @@
       .cover .plate > svg.art { width: min(100%, calc((var(--tall) - 200px) * 0.98)); }
       .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
 
-      /* like every other story: the headline on the left, the text on the right in one column, here under the drawing.
-         Only a very long one is set in two columns, see fitSpread() */
+      /* one column in the middle of the page: headline, picture, the ground it stands on, text. The first window ends with the first lines */
+      .cover.is-one { display: block; min-height: 0; }
+      .is-one .board { display: block; }
+      .is-one .words,
+      .is-one .words-text { width: var(--column); margin: 0 auto; }
+      .is-one .words { padding: 60px 0 0; }
+      .is-one .words-text { padding: 14px 0 72px; }
+      .is-one .caption-below { display: block; }
+      .is-one .tell { margin-top: 26px; }
+      .is-one .src { margin-top: 34px; }
+      .is-one .cover-title { font-size: clamp(2rem, 4.4cqi, 2.75rem); text-wrap: balance; }
+      .is-one .line { display: inline-block; } /* the pieces were made for a narrow column: here two may share a line */
+      .cover.is-one .plate { height: clamp(360px, calc(var(--tall) - 410px), 480px); min-height: 0; margin-top: 28px; }
+      .cover.is-one .plate > svg { width: auto; height: var(--sheet, 133%); } /* a drawing leaves the top of its sheet empty, see fitDrawing() */
+      .cover.is-one .plate > svg.art { height: 100%; }
+      .is-one .plate > svg > g { mask: none; } /* its ground runs from edge to edge */
+      .cover.is-one .plate:nth-child(n)::after { content: ""; position: absolute; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); }
+
+      /* a very long story is set in two columns, see fitSpread() */
       .cover.is-spread { display: block; min-height: 0; }
       .is-spread .board { grid-template-rows: auto 1fr; padding-bottom: 72px; }
       .is-spread .words { grid-row: 1; padding-top: 72px; }
       .is-spread .words-text { grid-row: 2; padding-bottom: 0; }
       .is-spread .beside { position: relative; z-index: 1; grid-area: 1 / 2 / span 2; min-width: 0; }
-      .is-spread .plate { height: calc(var(--tall) - var(--top) - 150px); }
+      .is-spread .plate { height: calc(var(--tall) - var(--top) - 40px); }
       .is-spread .caption-beside { display: block; padding-top: 14px; }
       .is-spread .tell-on:not(:empty) { padding-top: 26px; }
       .is-spread .src { margin-top: 34px; }
@@ -3077,6 +3094,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         var svg = document.querySelector(".cover .plate > svg");
         var box = svg && svg.getClientRects().length ? svg.getBBox() : null;
         if (box && box.height) svg.parentNode.style.setProperty("--tallness", Math.round(Math.min(800, Math.max(480, 800 - box.y)) + 16));
+        if (box && box.height) svg.style.setProperty("--sheet", Math.min(133, 80000 / (800 - box.y)).toFixed(1) + "%"); /* what is drawn never reaches the headline */
         fadeGround(svg);
         document.querySelectorAll(".deep .plate > svg.art").forEach(function (art) { art.parentNode.style.setProperty("--tallness", art.viewBox.baseVal.height); });
       }
@@ -3096,11 +3114,10 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         fade.setAttribute("x2", to.toFixed(1));
       }
 
-      /* On the wide page the front story stands under the drawing in one column (2026-12-30, the reader: two columns are for a long
-         text only). From LONG_FRONT letters on it begins in the headline's column instead and goes on under the drawing, divided where both
-         columns end nearest each other: between paragraphs if that is within three lines of the best, otherwise between sentences.
+      /* On the wide page a very long front story (LONG_FRONT letters) runs down the headline's column and goes on under the drawing.
+         Any other stands in one column with its headline and its picture, as a Focus does (2026-12-30, the reader: two where two
+         suit it, otherwise one altogether). It is divided where both columns end nearest each other: between paragraphs if that is within three lines of the best, otherwise between sentences.
          A phone has it in one piece */
-      var LONG_FRONT = 1500;
       function fitSpread(again) {
         var cover = document.querySelector(".cover.is-spread"), board = cover && cover.querySelector(".board");
         if (!board || !board.clientWidth) return;
@@ -3127,8 +3144,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
           on.innerHTML = summaryParagraphs(right.join("\n\n"));
         }
         var best = [paras.length, 0];
-        if (getComputedStyle(board).display === "grid" && spreadText.length < LONG_FRONT) best = [0, 0];
-        else if (getComputedStyle(board).display === "grid") {
+        if (getComputedStyle(board).display === "grid") {
           var line = parseFloat(getComputedStyle(tell.firstChild).lineHeight) || 36;
           var tried = cuts.map(function (c) {
             divide(c);
@@ -3138,9 +3154,6 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
           var near = tried.filter(function (r) { return !r.cut[1] && r.off <= least + 3 * line; });
           best = (near.length ? near : tried).reduce(function (a, b) { return b.off < a.off ? b : a; }).cut;
         }
-        var cut = best.join();
-        if (spreadText.length < LONG_FRONT && board.getAttribute("data-cut") === cut) return; /* it stands there already; its letters are left alone */
-        board.setAttribute("data-cut", cut);
         divide(best);
         (best[0] === paras.length ? tell : on).after(src); /* the sources close the text, wherever it ends */
       }
@@ -3439,7 +3452,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
-      var spreadText = ""; /* the front story, when a drawing stands beside it */
+      var LONG_FRONT = 1500, spreadText = ""; /* the front story, when it is long enough for two columns */
 
       function renderCover(day, lead) {
         var item = lead.item, front = lead.front;
@@ -3450,16 +3463,16 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         var plate = front.plate, caption = plate ? PLATE_CREDIT : "";
-        spreadText = plate ? String(item.summary || "").trim() : ""; /* where it stands, see fitSpread() */
+        spreadText = plate && String(item.summary || "").trim().length >= LONG_FRONT ? item.summary.trim() : ""; /* two columns, see fitSpread() */
         if (spreadText) plate = '<div class="plate">' + plate + "</div>" + (caption ? '<div class="small caption-beside">' + caption + "</div>" : "") + '<div class="tell-on"></div>';
-        return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
+        return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : plate ? " is-one" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
           '<h3 class="cover-title' + (parts.head.length > 38 ? " is-long" : "") + '">' + renderLinkedTitle(parts.head, item.url, k, item.summary, front.lines) + "</h3>" +
           /* on a phone the drawing comes between headline and text, with its credit below it; the wide page has the credit under the cover */
           (plate
             ? deck + '</div><div class="' + (spreadText ? "beside" : "plate") + '">' + plate + '</div><div class="words-text">' + (caption ? '<div class="small caption-below">' + caption + "</div>" : "") + tell + source
             : '<div class="under"><div>' + deck + source + "</div>" + tell + "</div>") + "</div></div></section>" +
-          (caption && !spreadText ? '<p class="small plate-note">' + caption + "</p>" : "");
+          "";
       }
 
       /* Headline and figure on the left page, the text on the right */
