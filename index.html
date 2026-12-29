@@ -1153,7 +1153,7 @@
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
       .cover .plate > svg.art { width: min(100%, calc((var(--tall) - 200px) * 0.98)); }
-      .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
+      .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
 
       /* one column in the middle of the page: headline, picture, the ground it stands on, text. The first window ends with the first lines */
       .cover.is-one { display: block; min-height: 0; }
@@ -1174,7 +1174,8 @@
       .cover.is-one .plate { width: var(--column); margin-inline: auto; overflow: clip; } /* the ground is as wide as the text, no wider */
       .cover.is-one .plate:nth-child(n)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); }
 
-      /* a very long story is set in two columns, see fitSpread() */
+      /* a day set in two columns, see fitSpread(). The two are equally wide, so that the left one is not crowded */
+      .cover.is-spread { --right: calc(var(--leaf) / 2 - var(--inner)); --text-at: calc(var(--leaf) - var(--right)); --left: calc(var(--text-at) - 2 * var(--inner)); }
       .cover.is-spread { display: block; min-height: 0; }
       .is-spread .board { grid-template-rows: auto 1fr; padding-bottom: 72px; }
       .is-spread .words { grid-row: 1; padding-top: 72px; }
@@ -3118,7 +3119,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         fade.setAttribute("x2", to.toFixed(1));
       }
 
-      /* On the wide page a very long front story (LONG_FRONT letters) runs down the headline's column and goes on under the drawing.
+      /* On the wide page a front story set in two columns (day.front.columns, chosen each morning) runs down the headline's column and goes on under the drawing.
          Any other stands in one column with its headline and its picture, as a Focus does (2026-12-30, the reader: two where two
          suit it, otherwise one altogether). It is divided where both columns end nearest each other: between paragraphs if that is within three lines of the best, otherwise between sentences.
          A phone has it in one piece */
@@ -3456,7 +3457,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
-      var LONG_FRONT = 1500, spreadText = ""; /* the front story, when it is long enough for two columns */
+      var spreadText = ""; /* the front story, on a day that is set in two columns */
 
       function renderCover(day, lead) {
         var item = lead.item, front = lead.front;
@@ -3467,7 +3468,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         var plate = front.plate, caption = plate ? PLATE_CREDIT : "";
-        spreadText = plate && String(item.summary || "").trim().length >= LONG_FRONT ? item.summary.trim() : ""; /* two columns, see fitSpread() */
+        spreadText = plate && front.columns === 2 ? String(item.summary || "").trim() : ""; /* the editor chooses each day, see fitSpread() */
         if (spreadText) plate = '<div class="plate">' + plate + "</div>" + (caption ? '<div class="small caption-beside">' + caption + "</div>" : "") + '<div class="tell-on"></div>';
         return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : plate ? " is-one" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
