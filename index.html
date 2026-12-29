@@ -650,6 +650,8 @@
     /* ---- Long pieces: one column in the middle of the page, and nothing beside it ---- */
     .opening { padding-top: var(--pad); }
     .has-plate .opening { border-bottom: 1px solid var(--ink); } /* the ground the drawing stands on */
+    .has-plate .opening:has(svg.art) { border-bottom: 0; }
+    .deep .plate:has(> svg.art) { width: var(--column); margin-inline: auto; border-bottom: 1px solid var(--ink); } /* as wide as the text, no wider */
     .deep .section-name { margin: 0 var(--edge); }
     /* Focus 사회, 지정학, 경제, 과학, 문화: an older letter, the field small beside it (2026-12-29, chosen by the reader) */
     .focus-name { font-family: "Goudy Bookletter 1911", var(--serif); font-size: 1.24em; letter-spacing: 0; }
@@ -1115,6 +1117,7 @@
       .cover:not(.is-type) { border-bottom: 0; }
       .cover:not(.is-type) .words { padding-bottom: 12px; }
       .words-text { margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 36px; border-top: 1px solid var(--ink); }
+      .plate:has(> svg.art) + .words-text { margin: 0; padding: 14px 0 36px; }
     }
 
     /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
@@ -1167,8 +1170,9 @@
       .cover.is-one .plate { height: clamp(360px, calc(var(--tall) - 410px), 480px); min-height: 0; margin-top: 28px; }
       .cover.is-one .plate > svg { width: auto; height: var(--sheet, 133%); } /* a drawing leaves the top of its sheet empty, see fitDrawing() */
       .cover.is-one .plate > svg.art { height: 100%; }
-      .is-one .plate > svg > g { mask: none; } /* its ground runs from edge to edge */
-      .cover.is-one .plate:nth-child(n)::after { content: ""; position: absolute; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); }
+      .is-one .plate > svg > g { mask: none; }
+      .cover.is-one .plate { width: var(--column); margin-inline: auto; overflow: clip; } /* the ground is as wide as the text, no wider */
+      .cover.is-one .plate:nth-child(n)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); }
 
       /* a very long story is set in two columns, see fitSpread() */
       .cover.is-spread { display: block; min-height: 0; }
