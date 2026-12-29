@@ -618,9 +618,7 @@
       overflow: visible;
     }
 
-    /* a painted picture is cut out and lies on the day's colour. One that comes in from the right reaches the edge of the page.
-       At night a thin rim of paper keeps its dark parts from sinking into the ground */
-    .plate > svg.art-right { left: auto; right: calc(-1 * var(--edge)); }
+    /* a painted picture is cut out and lies on the day's colour, in the middle of its column. At night a thin rim of paper keeps its dark parts from sinking into the ground */
     html[data-theme="dark"] svg.art { --rim: rgba(239, 230, 216, 0.62); filter: drop-shadow(0.8px 0 0 var(--rim)) drop-shadow(-0.8px 0 0 var(--rim)) drop-shadow(0 0.8px 0 var(--rim)) drop-shadow(0 -0.8px 0 var(--rim)); }
 
     .caption-below,
@@ -1151,16 +1149,17 @@
       .cover .plate { grid-area: 1 / 2 / -1; aspect-ratio: auto; height: 100%; min-height: 380px; }
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
-      .cover .plate > svg.art-right { left: auto; right: calc(-1 * var(--edge)); transform: none; }
+      .cover .plate > svg.art { width: min(100%, calc((var(--tall) - 200px) * 0.98)); }
       .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: calc(-1 * var(--edge)); bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
 
-      /* a long story keeps the day's colour to its end: its text goes on under the drawing */
+      /* like every other story: the headline on the left, the text on the right in one column, here under the drawing.
+         Only a very long one is set in two columns, see fitSpread() */
       .cover.is-spread { display: block; min-height: 0; }
       .is-spread .board { grid-template-rows: auto 1fr; padding-bottom: 72px; }
       .is-spread .words { grid-row: 1; padding-top: 72px; }
       .is-spread .words-text { grid-row: 2; padding-bottom: 0; }
       .is-spread .beside { position: relative; z-index: 1; grid-area: 1 / 2 / span 2; min-width: 0; }
-      .is-spread .plate { height: calc(var(--tall) - var(--top) - 40px); }
+      .is-spread .plate { height: calc(var(--tall) - var(--top) - 150px); }
       .is-spread .caption-beside { display: block; padding-top: 14px; }
       .is-spread .tell-on:not(:empty) { padding-top: 26px; }
       .is-spread .src { margin-top: 34px; }
@@ -1223,7 +1222,6 @@
       .has-plate .plate { flex: 1 0 380px; aspect-ratio: auto; }
       .has-plate .plate > svg { left: calc((100% - var(--column)) / 2); width: auto; height: 100%; transform: translateX(-9.375%); }
       .has-plate .plate > svg.art { left: 50%; transform: translateX(-50%); }
-      .has-plate .plate > svg.art-right { left: auto; right: 0; transform: none; }
 
       /* a drawing of today spans the text: what it says on the left, the drawing on the right */
       .fig .pic text { font-size: 12.4px; } /* the sheet is drawn larger here; its words are not */
@@ -2167,6 +2165,7 @@ html.marking :is(#briefing-main, #bookmarks-list) :is(p, h3, h4, blockquote) { c
 .mark-tool svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .mark-tool.is-on { background: var(--ink); color: var(--bg); }
 .mark-tool.is-pen.is-on { border-color: var(--pen); background: var(--pen); }
+.mark-tool.is-hl.is-on svg path:last-child { stroke: var(--c); stroke-width: 3.4; }
 
 .mark-inks {
   position: absolute;
@@ -3097,9 +3096,11 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         fade.setAttribute("x2", to.toFixed(1));
       }
 
-      /* On the wide page a long front story runs down the headline's column and goes on under the drawing. It is divided where both
+      /* On the wide page the front story stands under the drawing in one column (2026-12-30, the reader: two columns are for a long
+         text only). From LONG_FRONT letters on it begins in the headline's column instead and goes on under the drawing, divided where both
          columns end nearest each other: between paragraphs if that is within three lines of the best, otherwise between sentences.
          A phone has it in one piece */
+      var LONG_FRONT = 1500;
       function fitSpread(again) {
         var cover = document.querySelector(".cover.is-spread"), board = cover && cover.querySelector(".board");
         if (!board || !board.clientWidth) return;
@@ -3126,7 +3127,8 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
           on.innerHTML = summaryParagraphs(right.join("\n\n"));
         }
         var best = [paras.length, 0];
-        if (getComputedStyle(board).display === "grid") {
+        if (getComputedStyle(board).display === "grid" && spreadText.length < LONG_FRONT) best = [0, 0];
+        else if (getComputedStyle(board).display === "grid") {
           var line = parseFloat(getComputedStyle(tell.firstChild).lineHeight) || 36;
           var tried = cuts.map(function (c) {
             divide(c);
@@ -3136,6 +3138,9 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
           var near = tried.filter(function (r) { return !r.cut[1] && r.off <= least + 3 * line; });
           best = (near.length ? near : tried).reduce(function (a, b) { return b.off < a.off ? b : a; }).cut;
         }
+        var cut = best.join();
+        if (spreadText.length < LONG_FRONT && board.getAttribute("data-cut") === cut) return; /* it stands there already; its letters are left alone */
+        board.setAttribute("data-cut", cut);
         divide(best);
         (best[0] === paras.length ? tell : on).after(src); /* the sources close the text, wherever it ends */
       }
@@ -3434,7 +3439,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         return '<p class="small late">오늘 신문 지연, ' + esc(shortDate(day).replace(/ \S+요일$/, "")) + " 자</p>";
       }
 
-      var spreadText = ""; /* the front story, when it is told in several paragraphs */
+      var spreadText = ""; /* the front story, when a drawing stands beside it */
 
       function renderCover(day, lead) {
         var item = lead.item, front = lead.front;
@@ -3445,8 +3450,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
         var tell = '<div class="tell">' + summaryParagraphs(item.summary) + "</div>";
         var source = renderSource(item, k, item.is_followup ? "후속. " : "");
         var plate = front.plate, caption = plate ? PLATE_CREDIT : "";
-        /* a story told in several paragraphs goes on under the drawing, see fitSpread() */
-        spreadText = plate && /\n{2,}/.test(String(item.summary || "").trim()) ? item.summary.trim() : "";
+        spreadText = plate ? String(item.summary || "").trim() : ""; /* where it stands, see fitSpread() */
         if (spreadText) plate = '<div class="plate">' + plate + "</div>" + (caption ? '<div class="small caption-beside">' + caption + "</div>" : "") + '<div class="tell-on"></div>';
         return '<section class="cover briefing-section' + (plate ? "" : " is-type") + (spreadText ? " is-spread" : "") + '" id="sec-front" aria-label="1면" data-card-key="' + esc(k) + '">' +
           '<div class="board"><div class="words">' + lateNote(day) + '<p class="kicker">' + esc(lead.label) + (item.is_flash ? '<span class="flash">속보</span>' : "") + "</p>" +
@@ -5846,6 +5850,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
     if (!stroke.on) {
       if (Math.abs(e.clientX - stroke.x) + Math.abs(e.clientY - stroke.y) < 6) return;
       stroke.on = true;
+      inks.hidden = true;
       requestAnimationFrame(drift);
     }
     follow();
@@ -5964,7 +5969,10 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
     b.innerHTML = t[2];
     b.title = t[1];
     b.setAttribute("aria-label", t[1]);
-    b.addEventListener("click", function () { take(tool === t[0] ? "" : t[0]); });
+    b.addEventListener("click", function () {
+      if (t[0] === "hl" && tool === "hl" && inks.hidden) { inks.hidden = false; return; } /* in hand already: the colours come back first */
+      take(tool === t[0] ? "" : t[0]);
+    });
     tools.appendChild(b);
   });
   INKS.forEach(function (i) {
@@ -5972,7 +5980,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
     b.style.setProperty("--c", "var(--hl-" + i[0] + ")");
     b.title = i[1];
     b.setAttribute("aria-label", i[1]);
-    b.addEventListener("click", function () { ink = i[0]; keep(INK_KEY, ink); take("hl"); });
+    b.addEventListener("click", function () { ink = i[0]; keep(INK_KEY, ink); take("hl"); inks.hidden = true; }); /* chosen, and out of the way */
     b.dataset.ink = i[0];
     inks.appendChild(b);
   });
@@ -5985,6 +5993,7 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
     root.classList.toggle("marking", !!tool);
     ["pen", "hl"].forEach(function (k) { buttons[k].classList.toggle("is-on", tool === k); buttons[k].setAttribute("aria-pressed", String(tool === k)); });
     inks.hidden = tool !== "hl";
+    buttons.hl.style.setProperty("--c", "var(--hl-" + ink + ")"); /* the line under the pen has its colour */
     inks.querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.ink === ink); b.setAttribute("aria-pressed", String(b.dataset.ink === ink)); });
   }
   take("");
