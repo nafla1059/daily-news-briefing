@@ -1117,7 +1117,8 @@
       .cover:not(.is-type) { border-bottom: 0; }
       .cover:not(.is-type) .words { padding-bottom: 12px; }
       .words-text { margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 36px; border-top: 1px solid var(--ink); }
-      .plate:has(> svg.art) + .words-text { margin: 0; padding: 14px 0 36px; }
+      .plate:has(> svg.art) + .words-text,
+      .beside:has(svg.art) + .words-text { margin: 0; padding: 14px 0 36px; }
     }
 
     /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
