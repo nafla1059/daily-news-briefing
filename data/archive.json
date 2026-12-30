@@ -15,7 +15,7 @@
       "breaking": [],
       "domestic": [
         {
-          "title": "물가가 오른 만큼 소득세도 덜 내게 된다…과표 하위 두 구간 4년 만에 상향, 국회 통과하면 내년 소득분부터",
+          "title": "물가는 올랐지만 소득세는 덜 낸다…과표 하위 두 구간 4년 만에 상향, 국회 통과하면 내년 소득분부터",
           "source": "연합뉴스·동아일보·경향신문",
           "sentiment": null,
           "is_followup": false,
@@ -25,7 +25,7 @@
           "access_tags": []
         },
         {
-          "title": "외국인 정보 약 40만 건이 법무부에서 새어 나갔다…의사협회·카카오클라우드도 해킹",
+          "title": "외국인 정보 약 40만 건 법무부에서 새어나가…의사협회·카카오클라우드도 해킹",
           "source": "연합뉴스·KBS",
           "sentiment": null,
           "is_followup": true,
@@ -45,7 +45,7 @@
           "access_tags": []
         },
         {
-          "title": "해적 막던 청해부대, 호르무즈 길목까지 간다…초계기 1대도 함께, 파견 연장안 국회 통과",
+          "title": "해적 막던 청해부대, 이제 호르무즈 길목까지…초계기 1대도 함께, 파견 연장안 국회 통과",
           "source": "연합뉴스",
           "sentiment": null,
           "is_followup": false,
@@ -108,7 +108,7 @@
           "access_tags": []
         },
         {
-          "title": "제미나이 4의 코드를 해커가 훔쳐 갔다…구글은 고객·학습 데이터 접근 흔적 없다고 밝혀",
+          "title": "해커가 제미나이 4 코드 훔쳐가…구글 고객·학습 데이터 접근 흔적은 없어",
           "source": "CNBC·가디언",
           "sentiment": null,
           "is_followup": false,
@@ -118,7 +118,7 @@
           "access_tags": []
         },
         {
-          "title": "미국, 창신메모리를 군사기업 명단서 뺐다…연방 조달 제한은 예정대로 시행",
+          "title": "미국, 창신메모리를 군사기업 명단서 제외…연방 조달 제한은 예정대로 시행",
           "source": "연합뉴스·전자신문",
           "sentiment": null,
           "is_followup": false,
@@ -272,14 +272,14 @@
     "front": {
       "url": "https://www.yna.co.kr/view/AKR20261229120000002",
       "lines": [
-        "물가가 오른 만큼",
-        "소득세도 덜 내게 된다"
+        "물가는 올랐지만",
+        "소득세는 덜 낸다"
       ],
       "plate": "<svg class=\"art\" viewBox=\"0 233.5 640 566.5\" aria-hidden=\"true\"><image href=\"plates/2026-12-30-f0fbbb1b.webp\" x=\"40\" y=\"249.5\" width=\"560\" height=\"550.5\"/></svg>",
       "columns": 2,
       "deep_plate": "<svg class=\"art\" viewBox=\"0 236.9 640 563.1\" aria-hidden=\"true\"><image href=\"plates/2026-12-30-deep-b8bdb2ca.webp\" x=\"40\" y=\"252.9\" width=\"560\" height=\"547.1\"/></svg>"
     },
-    "build_id": "5960e9a3"
+    "build_id": "d3ef98ab"
   },
   {
     "date": "2026-12-29",
