@@ -15,7 +15,7 @@
       "breaking": [],
       "domestic": [
         {
-          "title": "정부, 소득세 하위 두 구간 기준 4년 만에 올린다…앞으로 2년마다 물가 반영",
+          "title": "물가가 오른 만큼 소득세도 덜 내게 된다…과표 하위 두 구간 4년 만에 상향, 국회 통과하면 내년 소득분부터",
           "source": "연합뉴스·동아일보·경향신문",
           "sentiment": null,
           "is_followup": false,
@@ -25,7 +25,7 @@
           "access_tags": []
         },
         {
-          "title": "법무부 출입국 누리집 뚫려 외국인 39만8천 건 유출…의사협회·카카오클라우드도 해킹",
+          "title": "외국인 정보 약 40만 건이 법무부에서 새어 나갔다…의사협회·카카오클라우드도 해킹",
           "source": "연합뉴스·KBS",
           "sentiment": null,
           "is_followup": true,
@@ -35,7 +35,7 @@
           "access_tags": []
         },
         {
-          "title": "헌재, 조희대 탄핵심판 첫 준비기일…국회엔 소추사유 보완, 조 쪽엔 신속심리 예외 이유 물어",
+          "title": "헌재는 왜 대법원장 쪽에 '예외'의 이유를 물었나…조희대 탄핵심판 첫 준비기일, 국회엔 소추 사유 보완 요구",
           "source": "경향신문·동아일보",
           "sentiment": null,
           "is_followup": true,
@@ -45,7 +45,7 @@
           "access_tags": []
         },
         {
-          "title": "국회, 청해부대 해역 넓히고 초계기 보내기로…호르무즈로 이어지는 오만 남쪽 바다까지",
+          "title": "해적 막던 청해부대, 호르무즈 길목까지 간다…초계기 1대도 함께, 파견 연장안 국회 통과",
           "source": "연합뉴스",
           "sentiment": null,
           "is_followup": false,
@@ -55,7 +55,7 @@
           "access_tags": []
         },
         {
-          "title": "한국, 70여 년 만에 처음으로 해외 입양 없는 해…친척 입양 1명만 승인",
+          "title": "올해 승인된 해외 입양은 친척에게 가는 한 명뿐",
           "source": "CNA",
           "sentiment": null,
           "is_followup": false,
@@ -98,7 +98,7 @@
       ],
       "international": [
         {
-          "title": "유엔 사무총장, 미국의 쿠바 공습은 국제법 위반…영·프·독도 선 긋고, 트럼프는 추가 공격 시사",
+          "title": "쿠바 공습 \"끝까지 갈 수 있다\"는 트럼프…유엔 사무총장은 국제법 위반이라며 규탄",
           "source": "BBC·가디언·알자지라·동아일보",
           "sentiment": null,
           "is_followup": true,
@@ -108,7 +108,7 @@
           "access_tags": []
         },
         {
-          "title": "구글 제미나이 4 AI 모델 코드 해킹 유출…고객·학습 데이터 접근 흔적은 없다고 밝혀",
+          "title": "제미나이 4의 코드를 해커가 훔쳐 갔다…구글은 고객·학습 데이터 접근 흔적 없다고 밝혀",
           "source": "CNBC·가디언",
           "sentiment": null,
           "is_followup": false,
@@ -118,7 +118,7 @@
           "access_tags": []
         },
         {
-          "title": "미 국방부, 중국 창신메모리 군사기업 명단서 제외…연방 조달 제한은 예정대로 시행",
+          "title": "미국, 창신메모리를 군사기업 명단서 뺐다…연방 조달 제한은 예정대로 시행",
           "source": "연합뉴스·전자신문",
           "sentiment": null,
           "is_followup": false,
@@ -272,15 +272,14 @@
     "front": {
       "url": "https://www.yna.co.kr/view/AKR20261229120000002",
       "lines": [
-        "정부, 소득세",
-        "하위 두 구간 기준",
-        "4년 만에 올린다"
+        "물가가 오른 만큼",
+        "소득세도 덜 내게 된다"
       ],
       "plate": "<svg class=\"art\" viewBox=\"0 233.5 640 566.5\" aria-hidden=\"true\"><image href=\"plates/2026-12-30-f0fbbb1b.webp\" x=\"40\" y=\"249.5\" width=\"560\" height=\"550.5\"/></svg>",
       "columns": 2,
       "deep_plate": "<svg class=\"art\" viewBox=\"0 236.9 640 563.1\" aria-hidden=\"true\"><image href=\"plates/2026-12-30-deep-b8bdb2ca.webp\" x=\"40\" y=\"252.9\" width=\"560\" height=\"547.1\"/></svg>"
     },
-    "build_id": "42c1d730"
+    "build_id": "5960e9a3"
   },
   {
     "date": "2026-12-29",
