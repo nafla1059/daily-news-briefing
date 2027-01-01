@@ -1118,7 +1118,7 @@
       .cover:not(.is-type) .words { padding-bottom: 12px; }
       .words-text { margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 36px; border-top: 1px solid var(--ink); }
       .plate:has(> svg.art) + .words-text,
-      .beside:has(svg.art) + .words-text { margin: 0; padding: 14px 0 36px; }
+      .beside:has(svg.art) + .words-text { margin: 0; padding: 14px 0 36px; border-top: 0; } /* a painting stands on the page itself, without a line (2027-01-01, the reader) */
     }
 
     /* ---- The spread, wherever the page itself is wide enough, also beside the question panel ---- */
@@ -1154,7 +1154,6 @@
       .cover .plate > svg { left: 50%; width: min(calc(100% + var(--edge)), calc((var(--tall) - 92px) * 0.8)); transform: translateX(-50%); }
 
       .cover .plate > svg.art { width: min(100%, calc((var(--tall) - 200px) * 0.98)); }
-      .cover .plate:has(> svg.art)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); } /* the ground; a drawing brings its own */
 
       /* one column in the middle of the page: headline, picture, the ground it stands on, text. The first window ends with the first lines */
       .cover.is-one { display: block; min-height: 0; }
@@ -1173,7 +1172,7 @@
       .cover.is-one .plate > svg.art { height: 100%; }
       .is-one .plate > svg > g { mask: none; }
       .cover.is-one .plate { width: var(--column); margin-inline: auto; overflow: clip; } /* the ground is as wide as the text, no wider */
-      .cover.is-one .plate:nth-child(n)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); }
+      .cover.is-one .plate:not(:has(> svg.art))::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--ink); }
 
       /* a day set in two columns, see fitSpread(). The two are equally wide, so that the left one is not crowded */
       .cover.is-spread { --right: calc(var(--leaf) / 2 - var(--inner)); --text-at: calc(var(--leaf) - var(--right)); --left: calc(var(--text-at) - 2 * var(--inner)); }
