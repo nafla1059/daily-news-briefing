@@ -449,9 +449,9 @@
 
     .nameplate {
       font-weight: var(--w-head);
-      font-size: 42px;
+      font-size: 34px;
       line-height: 1.1;
-      letter-spacing: 0.02em;
+      letter-spacing: 0;
       white-space: nowrap;
     }
 
@@ -1056,16 +1056,16 @@
     @media (min-width: 960px) {
       .masthead {
         grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-rows: 64px 36px;
+        grid-template-rows: 56px 36px;
         align-items: baseline;
-        padding-top: 20px;
+        padding-top: 28px;
       }
 
-      .nameplate { grid-area: 1 / 1; font-size: 58px; }
+      .nameplate { grid-area: 1 / 1; font-size: 40px; }
       .folio-info { display: block; grid-area: 1 / 2; padding-left: 16px; }
       .folio-date,
       .head-sections { position: absolute; margin: 0; }
-      .folio-date { top: 47px; left: calc(var(--edge) + 284px); justify-content: flex-start; }
+      .folio-date { top: 46px; left: calc(var(--edge) + 284px); justify-content: flex-start; }
       .folio-date #masthead-date { order: -1; margin-right: 8px; }
       .folio-date .pager-btn { width: 32px; height: 32px; }
       .head-sections { top: 81px; left: calc(var(--edge) + 284px); gap: 32px; } /* beside the menu */
@@ -1090,15 +1090,15 @@
       .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
       /* here the bar stays once the nameplate has passed */
-      .section-pills { overflow: visible; gap: 32px; font-size: 20px; }
+      .section-pills { overflow: visible; align-items: baseline; gap: 32px; padding-top: 8px; font-size: 20px; }
       .pill { border: none; }
       .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
-      /* the name large, the date small beside it */
+      /* the name, the date small beside it and the sections stand on one line */
       .section-pills::before,
-      .section-pills::after { flex: none; align-self: center; font-family: var(--serif); }
-      .section-pills::before { content: "뉴스"; order: -2; width: 88px; font-size: 42px; font-weight: var(--w-head); letter-spacing: 0.01em; }
-      .section-pills::after { content: attr(data-date); order: -1; margin: 0 14px 0 -18px; padding-top: 15px; font-size: 13px; font-weight: var(--w-small); }
+      .section-pills::after { flex: none; font-family: var(--serif); }
+      .section-pills::before { content: "뉴스"; order: -2; font-size: 32px; font-weight: var(--w-head); line-height: 1.2; }
+      .section-pills::after { content: attr(data-date); order: -1; margin: 0 14px 0 -14px; font-size: 13px; font-weight: var(--w-small); }
 
       html.ask-open .section-pills { right: var(--ask-width); }
 
