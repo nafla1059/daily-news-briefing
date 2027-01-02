@@ -42,6 +42,7 @@
       --raw: #FFFDF7; /* the sheet before its grain is laid over it */
       --bg: #F6F4EE;  /* the sheet as it is seen, for whatever carries no grain */
       --grain: url("./grain.jpg") 0 0 / 220px;
+      --grain-dim: 3.5%; /* what the grain takes of the light, where there is glass instead of grain */
       --blend: multiply; /* by day the grain lies over everything; at night, as an overlay, it ripples the dark ground and leaves the pale letters clean */
       --ink: #1D1219;
       --ink-body: #21161E;
@@ -99,6 +100,7 @@
       color-scheme: dark;
       --bg: #1A1418;
       --grain: url("./grain-night.jpg") 0 0 / 220px;
+      --grain-dim: 0%;
       --blend: overlay;
       --ink: #F4EEEC;
       --ink-body: #EAE2E1;
@@ -952,6 +954,23 @@
       font-weight: var(--w-small);
     }
 
+    /* ---- The section bar and, on a phone, the menu let what passes under them show through, blurred (the user's choice,
+       2027-01-02). Only these two: nothing that is read lies on glass. Without the means, or when the reader has asked for
+       less transparency, they stay paper ---- */
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, red 50%, blue)) {
+      @media (prefers-reduced-transparency: no-preference) {
+        .section-pills,
+        .bottom-nav {
+          background: color-mix(in srgb, color-mix(in srgb, var(--under, var(--raw)), #000 var(--grain-dim)) 62%, transparent);
+          background-blend-mode: normal;
+          -webkit-backdrop-filter: blur(16px) saturate(1.25);
+          backdrop-filter: blur(16px) saturate(1.25);
+        }
+        .section-pills .pill,
+        .bottom-nav .nav-tab { color: var(--ink); } /* a dark picture may be passing under the word */
+      }
+    }
+
     .bottom-nav-inner {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1059,6 +1078,8 @@
         z-index: 6;
         padding: 0;
         background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         border: none;
       }
 
