@@ -42,6 +42,7 @@
       --raw: #FFFDF7; /* the sheet before its grain is laid over it */
       --bg: #F6F4EE;  /* the sheet as it is seen, for whatever carries no grain */
       --grain: url("./grain.jpg") 0 0 / 220px;
+      --glow: 1;
       --grain-dim: 3.5%; /* what the grain takes of the light, where there is glass instead of grain */
       --blend: multiply; /* by day the grain lies over everything; at night, as an overlay, it ripples the dark ground and leaves the pale letters clean */
       --ink: #1D1219;
@@ -100,6 +101,7 @@
       color-scheme: dark;
       --bg: #1A1418;
       --grain: url("./grain-night.jpg") 0 0 / 220px;
+      --glow: 0.75; /* so that a light picture under the bar does not swallow the light words on it */
       --grain-dim: 0%;
       --blend: overlay;
       --ink: #F4EEEC;
@@ -961,10 +963,10 @@
       @media (prefers-reduced-transparency: no-preference) {
         .section-pills,
         .bottom-nav {
-          background: color-mix(in srgb, color-mix(in srgb, var(--under, var(--raw)), #000 var(--grain-dim)) 62%, transparent);
+          background: color-mix(in srgb, color-mix(in srgb, var(--under, var(--raw)), #000 var(--grain-dim)) var(--sheet-left, 62%), transparent);
           background-blend-mode: normal;
-          -webkit-backdrop-filter: blur(16px) saturate(1.25);
-          backdrop-filter: blur(16px) saturate(1.25);
+          -webkit-backdrop-filter: blur(var(--blur, 16px)) saturate(1.25) brightness(var(--glow));
+          backdrop-filter: blur(var(--blur, 16px)) saturate(1.25) brightness(var(--glow));
         }
         .section-pills .pill,
         .bottom-nav .nav-tab { color: var(--ink); } /* a dark picture may be passing under the word */
@@ -1071,6 +1073,8 @@
       .head-sections a { padding: 7px 0; }
       .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
+
+      .section-pills { --sheet-left: 46%; --blur: 7px; } /* so low a bar shows nothing of the words under it otherwise */
 
       .bottom-nav {
         position: absolute;
@@ -2312,6 +2316,25 @@ html[data-tab="settings"] .mark-tools { visibility: hidden; }
 @media (max-width: 350px) {
   .bottom-nav-inner { padding: 0 142px 0 8px; }
   .nav-tab { font-size: 12px; }
+}
+
+/* The round buttons are glass like the section bar (the user's wish, 2027-01-02): they take the colour of the sheet under them.
+   A button in use, or one that carries words, stays solid. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, red 50%, blue)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .ask-fab:not(.is-picked, :hover) {
+      background: color-mix(in srgb, var(--bg) 36%, transparent);
+      -webkit-backdrop-filter: blur(5px) saturate(1.25) brightness(var(--glow));
+      backdrop-filter: blur(5px) saturate(1.25) brightness(var(--glow));
+    }
+  }
+  @media (prefers-reduced-transparency: no-preference) and (min-width: 960px) {
+    .mark-tool:not(.is-on) {
+      background: color-mix(in srgb, var(--bg) 36%, transparent);
+      -webkit-backdrop-filter: blur(5px) saturate(1.25) brightness(var(--glow));
+      backdrop-filter: blur(5px) saturate(1.25) brightness(var(--glow));
+    }
+  }
 }
   </style>
 </head>
