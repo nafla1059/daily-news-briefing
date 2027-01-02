@@ -28,7 +28,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&family=Song+Myung&display=swap" rel="stylesheet" />
   <!-- only the letters of the five Focus names -->
   <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Nanum+Myeongjo&text=Focus%20%EC%82%AC%ED%9A%8C%EC%A7%80%EC%A0%95%ED%95%99%EA%B2%BD%EC%A0%9C%EA%B3%BC%EB%AC%B8%ED%99%94&display=swap" rel="stylesheet" />
   <style>
@@ -87,9 +87,10 @@
       --text-at: calc(var(--leaf) - var(--right)); /* where the right-hand text starts, from the edge of the leaf */
       --left: calc(var(--text-at) - 2 * var(--inner));
       --pad: 52px;
-      --bar: 46px;  /* the section bar */
+      --menu-face: "Song Myung", var(--serif); /* the names of the sections in the bar and the masthead */
+      --bar: 48px;  /* the section bar */
       --menu: 54px;
-      --top: 104px; /* where a view starts under the masthead */
+      --top: 114px; /* where a view starts under the masthead */
       --radius: 2px;
       --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
       --sans: var(--serif);
@@ -440,8 +441,8 @@
 
     .nameplate {
       font-weight: var(--w-head);
-      font-size: 28px;
-      line-height: 1.2;
+      font-size: 42px;
+      line-height: 1.1;
       letter-spacing: 0.02em;
       white-space: nowrap;
     }
@@ -475,7 +476,8 @@
       white-space: nowrap;
     }
 
-    .head-sections a { padding: 10px 0; }
+    .head-sections a { padding: 8px 0; font-family: var(--menu-face); font-size: 18px; font-weight: 400; }
+    #masthead-date { font-size: 13px; }
 
     .tools {
       display: flex;
@@ -515,7 +517,7 @@
       inset: 0 0 auto;
       z-index: 25;
       display: flex;
-      gap: 24px;
+      gap: 26px;
       padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
@@ -527,8 +529,9 @@
       padding-bottom: 16px;
       -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
       mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
-      font-size: 14px;
-      font-weight: var(--w-small);
+      font-family: var(--menu-face);
+      font-size: 20px;
+      font-weight: 400;
       line-height: 1;
       transform: translateY(-101%);
       visibility: hidden;
@@ -1039,7 +1042,7 @@
     }
 
     @media (min-width: 960px) {
-      :root { --gutter: 32px; --top: 100px; --fab: 28px; --bar: 40px; }
+      :root { --gutter: 32px; --top: 132px; --fab: 28px; --bar: 76px; }
       html.ask-open { --room: calc(100vw - var(--ask-width)); }
     }
 
@@ -1052,26 +1055,26 @@
     @media (min-width: 960px) {
       .masthead {
         grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-rows: 42px 36px;
+        grid-template-rows: 64px 36px;
         align-items: baseline;
         padding-top: 20px;
       }
 
-      .nameplate { grid-area: 1 / 1; font-size: 34px; }
+      .nameplate { grid-area: 1 / 1; font-size: 58px; }
       .folio-info { display: block; grid-area: 1 / 2; padding-left: 16px; }
       .folio-date,
       .head-sections { position: absolute; margin: 0; }
-      .folio-date { top: 31px; left: calc(var(--edge) + var(--text-at)); justify-content: flex-start; }
+      .folio-date { top: 47px; left: calc(var(--edge) + var(--text-at)); justify-content: flex-start; }
       .folio-date #masthead-date { order: -1; margin-right: 8px; }
       .folio-date .pager-btn { width: 32px; height: 32px; }
-      .head-sections { top: 63px; left: calc(var(--edge) + max(var(--text-at), 284px)); gap: 22px; } /* never under the menu beside it */
-      .head-sections a { padding: 7px 0; }
+      .head-sections { top: 80px; left: calc(var(--edge) + max(var(--text-at), 284px)); gap: 30px; } /* never under the menu beside it */
+      .head-sections a { padding: 7px 0; font-size: 22px; }
       .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
 
       .bottom-nav {
         position: absolute;
-        inset: 65px auto auto var(--edge);
+        inset: 87px auto auto var(--edge);
         z-index: 6;
         padding: 0;
         background: none;
@@ -1087,16 +1090,15 @@
       .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
       /* here the bar stays once the nameplate has passed */
-      .section-pills { overflow: visible; }
+      .section-pills { overflow: visible; gap: 38px; font-size: 22px; }
       .pill { border: none; }
-      .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+      .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
-      .section-pills::before {
-        content: "뉴스\00a0\00a0\00a0" attr(data-date);
-        flex: none;
-        align-self: center;
-        width: calc(var(--text-at) - 24px);
-      }
+      /* the name large, the date small beside it */
+      .section-pills::before,
+      .section-pills::after { flex: none; align-self: center; font-family: var(--serif); }
+      .section-pills::before { content: "뉴스"; order: -2; width: 88px; font-size: 42px; font-weight: var(--w-head); letter-spacing: 0.01em; }
+      .section-pills::after { content: attr(data-date); order: -1; width: calc(var(--text-at) - 88px - 76px + 24px); margin-left: -24px; padding-top: 15px; font-size: 13px; font-weight: var(--w-small); }
 
       html.ask-open .section-pills { right: var(--ask-width); }
 
@@ -1105,17 +1107,20 @@
 
       #view-archive,
       #view-bookmarks,
-      #view-settings { padding-top: 148px; }
+      #view-settings { padding-top: 178px; }
     }
 
     /* On a phone the paper looks for a newer one by itself; without the button the sections and the tools stand apart */
     @media (max-width: 959px) {
       #refresh-btn { display: none; }
+      .head-sections:has(a:nth-child(4)) { gap: 10px; }
+      .head-sections:has(a:nth-child(4)) a { font-size: 15px; } /* four names and the tools share one row */
     }
 
     /* ---- Small and folding phones: the two menus share the row without touching ---- */
     @container page (max-width: 372px) {
       .head-sections { gap: 9px; }
+      .head-sections a { font-size: 16px; }
       .tools { gap: 0; margin-right: -4px; }
       .tools button { min-width: 0; padding: 0 5px; }
       .folio-date .pager-btn { width: 34px; }
@@ -2026,7 +2031,7 @@ html[data-theme="dark"] { --ask-highlight: rgba(241, 236, 228, 0.18); }
 .ask-pop svg { display: none; }
 .ask-pop { padding: 0 14px; }
 
-.ask-head { height: var(--bar); padding: 0 8px 0 20px; border-bottom-color: var(--border-strong); } /* its line goes on where the section bar's ends */
+.ask-head { height: 48px; padding: 0 8px 0 20px; border-bottom-color: var(--border-strong); }
 .ask-switcher { align-self: stretch; padding: 0; gap: 20px; border: none; border-radius: 0; background: none; }
 .ask-seg {
   height: auto;
@@ -4237,7 +4242,7 @@ html[data-theme="dark"] { --shine: rgba(255, 255, 255, 0.2); }
           updateActiveSectionPill();
           var cover = document.getElementById("sec-front");
           if (y < 40) offerPaper();
-          document.documentElement.classList.toggle("bar-on", wide.matches ? y > 96 :
+          document.documentElement.classList.toggle("bar-on", wide.matches ? y > 124 :
             !document.documentElement.classList.contains("topbar-hidden") && y > (cover ? cover.offsetHeight : 120));
         } else {
           document.documentElement.classList.remove("topbar-hidden");

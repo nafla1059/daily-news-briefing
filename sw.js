@@ -1,4 +1,4 @@
-const CACHE_NAME = "morning-briefing-pwa-28f6c134";
+const CACHE_NAME = "morning-briefing-pwa-28d89c8c";
 const FONT_CACHE = "morning-briefing-fonts-v1";
 const PRECACHE_URLS = [
   "./",
