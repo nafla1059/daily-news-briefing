@@ -34,8 +34,7 @@
   <style>
     /* Dyed cotton paper, one ink, one typeface, one width of text. Every section is a single sheet from its name to its end: the
        front page has the weekday's colour, 심층취재 is blue, 사설 is pearl grey, everything else is natural white. The only light
-       is the white of the paper: in the drawings, and as the small sun on the horizon, the ink line that stays on the screen,
-       where it stands as far along as the paper has been read. A small red word marks 속보; there is no other accent.
+       is the white of the paper: in the drawings. A small red word marks 속보; there is no other accent.
        News stands on two lines, headline and figure left of the fold, text right of it; a long piece stands on one,
        a single column in the middle of the page. */
     :root {
@@ -88,7 +87,7 @@
       --text-at: calc(var(--leaf) - var(--right)); /* where the right-hand text starts, from the edge of the leaf */
       --left: calc(var(--text-at) - 2 * var(--inner));
       --pad: 52px;
-      --bar: 46px;  /* the section bar; its line, or the menu's, is the horizon */
+      --bar: 46px;  /* the section bar */
       --menu: 54px;
       --top: 104px; /* where a view starts under the masthead */
       --radius: 2px;
@@ -101,7 +100,7 @@
       color-scheme: dark;
       --bg: #1A1418;
       --grain: url("./grain-night.jpg") 0 0 / 220px;
-      --glow: 0.72; /* so that a light picture under the bar does not swallow the light words on it */
+      --glow: 0.84; /* so that a light picture under the bar does not swallow the light words on it */
       --grain-dim: 0%;
       --blend: overlay;
       --ink: #F4EEEC;
@@ -510,25 +509,6 @@
     html:not([data-tab="today"])[data-tab] #skim-toggle,
     html:not([data-tab="today"])[data-tab] #refresh-btn { display: none; }
 
-    /* ---- The horizon: an ink line that stays from the first page to the last, under the section bar on a computer, over the
-       menu on a phone. The sun stands on it as far along as the paper has been read, see placeSun() ---- */
-    .sun {
-      position: fixed;
-      left: 14px;
-      bottom: calc(var(--menu) - 6px + env(safe-area-inset-bottom, 0px));
-      z-index: 52;
-      width: 12px;
-      height: 12px;
-      border: 1px solid var(--ink);
-      border-radius: 50%;
-      background: #FFFBF2;
-      transform: translateX(calc(var(--at, 0) * (100vw - 56px))); /* it sets over the question button */
-      pointer-events: none;
-    }
-
-    html[data-theme="dark"] .sun { background: var(--ink); }
-    html:not([data-tab="today"])[data-tab] .sun { display: none; }
-
     /* ---- Section bar: on a phone out of the way while reading down, back when the reader turns up ---- */
     .section-pills {
       position: fixed;
@@ -536,13 +516,17 @@
       z-index: 25;
       display: flex;
       gap: 24px;
-      height: var(--bar);
       padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
       background: var(--grain) var(--under, var(--raw)); /* the sheet it lies on, see matchFrame() */
       background-blend-mode: var(--blend);
-      border-bottom: 1px solid var(--ink);
+      /* no line: it melts into the page over its last stretch (the user's wish, 2027-01-02) */
+      box-sizing: border-box;
+      height: calc(var(--bar) + 16px);
+      padding-bottom: 16px;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+      mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
       font-size: 14px;
       font-weight: var(--w-small);
       line-height: 1;
@@ -563,14 +547,13 @@
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      border-bottom: 1px solid transparent;
       color: var(--ink-secondary);
       white-space: nowrap;
     }
 
     .pill:hover,
     .pill.is-active { color: var(--ink); }
-    .pill.is-active { border-bottom-color: var(--ink); }
+    .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
     /* ---- Cover ---- */
     .cover {
@@ -952,7 +935,10 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--grain) var(--under, var(--raw));
       background-blend-mode: var(--blend);
-      border-top: 1px solid var(--ink);
+      padding-top: 16px;
+      pointer-events: none; /* its melting edge lies over the text */
+      -webkit-mask-image: linear-gradient(transparent, #000 24px);
+      mask-image: linear-gradient(transparent, #000 24px);
       font-weight: var(--w-small);
     }
 
@@ -989,6 +975,7 @@
     }
 
     .nav-tab {
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1090,6 +1077,8 @@
         background: none;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+        -webkit-mask-image: none;
+        mask-image: none;
         border: none;
       }
 
@@ -1101,17 +1090,6 @@
       .section-pills { overflow: visible; }
       .pill { border: none; }
       .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-
-      .sun {
-        top: calc(var(--bar) - 7px);
-        bottom: auto;
-        left: calc(var(--edge) - 6px);
-        z-index: 26;
-        visibility: hidden;
-        transform: translateX(calc(var(--at, 0) * var(--leaf)));
-      }
-
-      html.bar-on .sun { visibility: visible; }
 
       .section-pills::before {
         content: "뉴스\00a0\00a0\00a0" attr(data-date);
@@ -2349,7 +2327,6 @@ html[data-theme="dark"] { --shine: rgba(255, 255, 255, 0.2); }
 </head>
 <body>
   <nav class="section-pills" id="section-pills" aria-label="구역 바로가기"></nav>
-  <i class="sun" id="sun" aria-hidden="true"></i>
 
   <div class="page-shell">
     <header class="masthead">
@@ -2646,7 +2623,7 @@ html[data-theme="dark"] { --shine: rgba(255, 255, 255, 0.2); }
       }
 
       /* What follows from the layout, whenever that changes */
-      function settle() { setHeadlines(); placeSun(); matchFrame(); }
+      function settle() { setHeadlines(); matchFrame(); }
 
       function applyTheme(mode) {
         themeMode = mode === "dark" || mode === "auto" ? mode : "light";
@@ -4242,13 +4219,6 @@ html[data-theme="dark"] { --shine: rgba(255, 255, 255, 0.2); }
         }
       }
 
-      /* The sun is as far along the horizon as the paper has been read, from the front page to the end of the last essay */
-      function placeSun() {
-        var after = document.querySelector("#briefing-main .shelf") || document.getElementById("site-footer");
-        var y = window.scrollY || 0, end = after.getBoundingClientRect().top + y - window.innerHeight;
-        document.getElementById("sun").style.setProperty("--at", end > 0 ? Math.max(0, Math.min(1, y / end)).toFixed(4) : "0");
-      }
-
       var wide = window.matchMedia("(min-width: 960px)");
       var scrollFrame = 0;
       window.addEventListener("scroll", function () { /* measured once for each picture drawn, however often it is told */
@@ -4259,7 +4229,6 @@ html[data-theme="dark"] { --shine: rgba(255, 255, 255, 0.2); }
         var y = window.scrollY || 0;
         if (activeTab === "today") {
           matchFrame(); /* measures before anything is written */
-          placeSun();
           if (y > 88 && (y - lastScrollY) > 8) {
             document.documentElement.classList.add("topbar-hidden");
           } else if ((lastScrollY - y) > 6 || y <= 60) {
