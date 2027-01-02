@@ -28,9 +28,9 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&family=Song+Myung&display=swap" rel="stylesheet" />
-  <!-- only the letters of the five Focus names -->
-  <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Nanum+Myeongjo&text=Focus%20%EC%82%AC%ED%9A%8C%EC%A7%80%EC%A0%95%ED%95%99%EA%B2%BD%EC%A0%9C%EA%B3%BC%EB%AC%B8%ED%99%94&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&family=Nanum+Myeongjo&display=swap" rel="stylesheet" />
+  <!-- only the letters of the word Focus -->
+  <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&text=Focus&display=swap" rel="stylesheet" />
   <style>
     /* Dyed cotton paper, one ink, one typeface, one width of text. Every section is a single sheet from its name to its end: the
        front page has the weekday's colour, 심층취재 is blue, 사설 is pearl grey, everything else is natural white. The only light
@@ -87,7 +87,7 @@
       --text-at: calc(var(--leaf) - var(--right)); /* where the right-hand text starts, from the edge of the leaf */
       --left: calc(var(--text-at) - 2 * var(--inner));
       --pad: 52px;
-      --menu-face: "Song Myung", var(--serif); /* the names of the sections in the bar and the masthead */
+      --menu-face: "Nanum Myeongjo", var(--serif); /* the names of the sections in the bar and the masthead */
       --bar: 48px;  /* the section bar */
       --menu: 54px;
       --top: 114px; /* where a view starts under the masthead */
@@ -517,7 +517,7 @@
       inset: 0 0 auto;
       z-index: 25;
       display: flex;
-      gap: 26px;
+      gap: 30px;
       padding: 0 var(--edge);
       overflow-x: auto;
       scrollbar-width: none;
@@ -530,7 +530,7 @@
       -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
       mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
       font-family: var(--menu-face);
-      font-size: 20px;
+      font-size: 23px;
       font-weight: 400;
       line-height: 1;
       transform: translateY(-101%);
@@ -1064,11 +1064,11 @@
       .folio-info { display: block; grid-area: 1 / 2; padding-left: 16px; }
       .folio-date,
       .head-sections { position: absolute; margin: 0; }
-      .folio-date { top: 47px; left: calc(var(--edge) + var(--text-at)); justify-content: flex-start; }
+      .folio-date { top: 41px; left: calc(var(--edge) + var(--text-at)); justify-content: flex-start; }
       .folio-date #masthead-date { order: -1; margin-right: 8px; }
       .folio-date .pager-btn { width: 32px; height: 32px; }
-      .head-sections { top: 80px; left: calc(var(--edge) + max(var(--text-at), 284px)); gap: 30px; } /* never under the menu beside it */
-      .head-sections a { padding: 7px 0; font-size: 22px; }
+      .head-sections { top: 74px; left: calc(var(--edge) + max(var(--text-at), 284px)); gap: 44px; } /* never under the menu beside it */
+      .head-sections a { padding: 7px 0; font-size: 28px; }
       .tools { grid-area: 1 / 3; }
       .tools button { height: 32px; }
 
@@ -1090,7 +1090,7 @@
       .nav-tab.is-active { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
       /* here the bar stays once the nameplate has passed */
-      .section-pills { overflow: visible; gap: 38px; font-size: 22px; }
+      .section-pills { overflow: visible; gap: 60px; font-size: 28px; }
       .pill { border: none; }
       .pill.is-active { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
@@ -1098,7 +1098,7 @@
       .section-pills::before,
       .section-pills::after { flex: none; align-self: center; font-family: var(--serif); }
       .section-pills::before { content: "뉴스"; order: -2; width: 88px; font-size: 42px; font-weight: var(--w-head); letter-spacing: 0.01em; }
-      .section-pills::after { content: attr(data-date); order: -1; width: calc(var(--text-at) - 88px - 76px + 24px); margin-left: -24px; padding-top: 15px; font-size: 13px; font-weight: var(--w-small); }
+      .section-pills::after { content: attr(data-date); order: -1; width: calc(var(--text-at) - 88px - 120px + 46px); margin-left: -46px; padding-top: 15px; font-size: 13px; font-weight: var(--w-small); }
 
       html.ask-open .section-pills { right: var(--ask-width); }
 
@@ -1116,6 +1116,8 @@
       .head-sections:has(a:nth-child(4)) { gap: 10px; }
       .head-sections:has(a:nth-child(4)) a { font-size: 15px; } /* four names and the tools share one row */
     }
+
+    @media (max-width: 372px) { .section-pills { gap: 22px; font-size: 21px; } }
 
     /* ---- Small and folding phones: the two menus share the row without touching ---- */
     @container page (max-width: 372px) {
